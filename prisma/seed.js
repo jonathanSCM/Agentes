@@ -45,8 +45,8 @@ const PLANES = [
   },
   {
     codigo: 'AGENTE_POS_PANEL', nombre: 'Agente + Punto de venta + Panel comercial', orden: 3,
-    mensualidadBs: 1990, implementacionBs: 0, primerPagoBs: 1990,
-    convIncluidas: 1500, maxProductos: 2000, maxUsuarios: 10, maxServicios: 100, maxCitasMes: 5000, maxMensajesPropios: 30,
+    mensualidadBs: 1390, implementacionBs: 0, primerPagoBs: 1390,
+    convIncluidas: 500, maxProductos: 2000, maxUsuarios: 10, maxServicios: 100, maxCitasMes: 5000, maxMensajesPropios: 30,
     modulos: ['AGENTE', 'POS', 'PANEL'], modeloIa: 'gpt-4o', marcaBlanca: true, categoria: 'PERSONAL',
     features: [
       'Todo lo del plan Agente + Punto de venta, más:', 'Panel comercial: ventas, utilidad y margen',

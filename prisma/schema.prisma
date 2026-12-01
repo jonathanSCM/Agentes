@@ -275,6 +275,8 @@ model Empresa {
   rubro       String?
   zonaHoraria String   @default("America/La_Paz")
   pais        String?
+  // Guia de configuracion inicial: null = no la usa (cuentas anteriores a la guia).
+  onboarding  Json?
   // Palabras del negocio: { cita: "turno", profesional: "estilista", ... } (usables como {{vocab.cita}}).
   vocabulario Json     @default("{}")
   // Reglas de la agenda: intervaloMin, anticipacionMin, diasMaximos, permiteElegirRecurso, cerrarFeriados, feriadosAbiertos.
@@ -653,6 +655,8 @@ model Suscripcion {
   planFin            DateTime?
   // Avisos ya enviados para este plan: { corte7, corte2, corte0, uso80, uso95 }.
   avisosEnviados     Json     @default("{}")
+  // Prueba gratis con creditos: se cobra en creditos aunque CREDITOS_MODO no este en ACTIVO.
+  pruebaCreditos     Boolean  @default(false)
   // Referencias de la pasarela de pago (se llenan al integrar Stripe / pasarela local)
   refClientePago String?
   refSuscripPago String?
@@ -1812,4 +1816,23 @@ model SolicitudOpinion {
   @@index([estado, programadaPara])
   @@index([clienteId])
   @@map("solicitudes_opinion")
+}
+
+// Numeros de WhatsApp que ya usaron una prueba gratis (una sola por numero).
+model PruebaNumero {
+  telefono  String   @id
+  empresaId Int
+  createdAt DateTime @default(now())
+
+  @@map("pruebas_numeros")
+}
+
+// Precio y creditos de cada modulo del plan a medida.
+model ModuloPrecio {
+  codigo      String   @id // AGENTE | POS | PANEL
+  precioBs    Decimal  @db.Decimal(10, 2)
+  creditosMes Int      @default(0)
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("modulos_precio")
 }

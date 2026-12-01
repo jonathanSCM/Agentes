@@ -954,10 +954,11 @@ app.use('/panel', async (req, res, next) => {
       bandeja.contarNoLeidos(agenteIdsMenu),
     ]);
     res.locals.modulos = valoresPlan.modulos;
+    if (valoresPlan.pruebaCreditos) res.locals.U = require('./lib/services/unidad').unidad({ CREDITOS_MODO: 'ACTIVO' });
     res.locals.topeTexto = planesCliente.topeTexto; // 'Ilimitado' si no hay tope
     res.locals.menu = menuPanel.construirMenu({
       esCitas: res.locals.modeloNegocio === 'CITAS', rol: req.session.clienteRol,
-      modulos: valoresPlan.modulos, vocab: res.locals.vocab, badges: { pedidos: pedidosNuevos, conversaciones: noLeidosMenu },
+      modulos: valoresPlan.modulos, vocab: res.locals.vocab, creditos: res.locals.U.activo, badges: { pedidos: pedidosNuevos, conversaciones: noLeidosMenu },
     });
     res.locals.menuPlan = {
       nombre: valoresPlan.planNombre,
@@ -2049,7 +2050,7 @@ async function renderPaquetes(req, res, { error = null, datos = null, status = 2
   if (!resumen) return res.redirect('/panel/plan?err=' + encodeURIComponent(`Para pedir más ${res.locals.U.plural} primero elegí un plan.`));
   const pais = detectarPais(req.ip);
   const cred = require('./lib/services/creditos');
-  const enCreditos = cred.modo() === 'ACTIVO' && !resumen.consumo.ilimitado;
+  const enCreditos = res.locals.U.activo && !resumen.consumo.ilimitado;
   const paquetes = paquetesDb.map((p) => ({ ...p, unidades: enCreditos ? (p.creditos || p.cantidad * cred.EQUIVALENCIA) : p.cantidad, precio: precioPaqueteParaPais(p, pais, p.preciosPais) }));
   const saldoCreditos = enCreditos ? (await cred.saldo(req.session.empresaId)).total : null;
   res.status(status).render('cliente/paquetes', {
@@ -4243,14 +4244,12 @@ app.post('/panel/agente/mensaje', requireCliente, requireRol('OWNER', 'ADMIN'), 
     if (!mensaje || !String(mensaje).trim()) {
       return res.status(400).json({ ok: false, error: 'Mensaje vacío.' });
     }
-    // Toma (o crea/activa) un agente de la empresa
+    // Toma (o crea) un agente de la empresa. Probar NO lo activa.
     let agente = await prisma.agente.findFirst({ where: { empresaId: req.session.empresaId } });
     if (!agente) {
       agente = await prisma.agente.create({
-        data: { empresaId: req.session.empresaId, nombre: 'Mi agente', estado: 'ACTIVO' },
+        data: { empresaId: req.session.empresaId, nombre: 'Mi agente' },
       });
-    } else if (agente.estado !== 'ACTIVO') {
-      agente = await prisma.agente.update({ where: { id: agente.id }, data: { estado: 'ACTIVO' } });
     }
 
     const r = await atenderMensaje({
@@ -4274,6 +4273,8 @@ app.post('/panel/agente/mensaje', requireCliente, requireRol('OWNER', 'ADMIN'), 
       const motivos = {
         SIN_SALDO: `Te quedaste sin ${res.locals.U.plural}. Compra un paquete para seguir probando.`,
         PERIODO_VENCIDO: 'Tu suscripción venció.',
+        SIN_CREDITOS: 'Te quedaste sin créditos. Contratá un plan o pedí créditos para seguir.',
+        PRUEBA_REPETIDA: 'Este número de WhatsApp ya usó la prueba gratis. Contratá un plan para seguir.',
         SUSCRIPCION_INACTIVA: 'Tu suscripción no está activa.',
       };
       return res.json({ ok: false, error: motivos[r.motivo] || 'No se pudo atender el mensaje.' });

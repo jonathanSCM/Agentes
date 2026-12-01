@@ -1,4 +1,4 @@
-// Registro: un cliente nuevo entra en PRUEBA GRATIS con un solo módulo (el Agente).
+// Registro: un cliente nuevo entra en PRUEBA GRATIS con el Agente y el Panel comercial.
 const { test, describe, after } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -15,13 +15,13 @@ after(async () => {
 });
 
 describe('registro con prueba gratis', () => {
-  test('entra en PRUEBA solo con el módulo Agente y vence en los días de prueba', async () => {
+  test('entra en PRUEBA con Agente y Panel comercial y vence en los días de prueba', async () => {
     const { empresa } = await registrarCliente({ empresa: 'Tienda Nueva', nombre: 'Ana', email: correo(), password: 'clave-segura-1' });
     const v = await P.valoresDe(empresa.id);
     assert.equal(v.estado, 'PRUEBA');
-    assert.deepEqual(v.modulos, ['AGENTE']);
+    assert.deepEqual(v.modulos, ['AGENTE', 'PANEL']);
     assert.equal(await P.tieneModulo(empresa.id, 'POS'), false);
-    assert.equal(await P.tieneModulo(empresa.id, 'PANEL'), false);
+    assert.equal(await P.tieneModulo(empresa.id, 'PANEL'), true);
     const dias = Math.round((v.planFin - Date.now()) / 86400000);
     assert.ok(dias >= P.DIAS_PRUEBA - 1 && dias <= P.DIAS_PRUEBA, `vence en ${dias} días`);
   });
