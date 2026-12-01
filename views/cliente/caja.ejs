@@ -1,8 +1,8 @@
 <%- include('partials/inicio') %>
 
 <%
-  var m = function (n) { return simboloCatalogo + ' ' + Number(n).toFixed(2); };
-  var c = function (cent) { return simboloCatalogo + ' ' + (cent / 100).toFixed(2); };
+  var m = function (n) { return simboloCatalogo + ' ' + dinero(Number(n)); };
+  var c = function (cent) { return simboloCatalogo + ' ' + dinero((cent / 100)); };
   var esCajero = (typeof usuarioRol !== 'undefined' && usuarioRol === 'CAJERO');
   var fecha = function (f) { return new Date(f).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }); };
 %>

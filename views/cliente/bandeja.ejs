@@ -194,10 +194,10 @@
         <ul class="ficha-lista">
           <% ficha.pedidos.forEach(function (p) { %>
             <li><a href="/panel/pedidos/<%= p.id %>">#<%= p.id %> · <%= new Date(p.createdAt).toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit' }) %></a>
-              <span><%= simboloCatalogo %> <%= Number(p.total).toFixed(2) %> <span class="badge"><%= p.estado.toLowerCase() %></span></span></li>
+              <span><%= simboloCatalogo %> <%= dinero(Number(p.total)) %> <span class="badge"><%= p.estado.toLowerCase() %></span></span></li>
           <% }); %>
         </ul>
-        <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Total comprado: <strong><%= simboloCatalogo %> <%= ficha.totalComprado.toFixed(2) %></strong></p>
+        <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Total comprado: <strong><%= simboloCatalogo %> <%= dinero(ficha.totalComprado) %></strong></p>
       <% } %>
     </section>
 
@@ -396,7 +396,7 @@
             var miniatura = p.foto ? '<img src="' + p.foto + '" alt="" />' : '<div class="prod-item-sin-foto">📦</div>';
             btn.innerHTML = miniatura + '<div><div class="prod-item-nombre"></div><div class="prod-item-precio"></div></div>';
             btn.querySelector('.prod-item-nombre').textContent = p.nombre;
-            btn.querySelector('.prod-item-precio').textContent = 'Bs ' + Number(p.precio).toFixed(2);
+            btn.querySelector('.prod-item-precio').textContent = 'Bs ' + Number(Number(p.precio)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             btn.addEventListener('click', function () { inputId.value = p.id; form.submit(); });
             listaProd.appendChild(btn);
           });

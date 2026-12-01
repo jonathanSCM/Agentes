@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/legal.css" />
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="container legal">
+    <nav class="legal-nav" aria-label="Documentos legales">
+      <% Object.keys(paginas).forEach(function (k) { %>
+        <a href="<%= paginas[k].ruta %>"<% if (k === pagina) { %> aria-current="page"<% } %>><%= paginas[k].titulo %></a>
+      <% }) %>
+    </nav>
+
+    <article>
+      <h1><%= paginas[pagina].titulo %></h1>
+      <p class="legal-meta"><strong><%= legal.sistema %> es un sistema hecho por <%= legal.empresa %></strong>. Última actualización: <%= legal.actualizado %>.</p>
+
+      <%- include('legal/' + pagina) %>
+
+      <h2>Contacto</h2>
+      <ul>
+        <li>Titular: <%= legal.empresa %><% if (legal.razonSocial) { %> (<%= legal.razonSocial %>)<% } %></li>
+        <% if (legal.identificacion) { %><li>Identificación fiscal: <%= legal.identificacion %></li><% } %>
+        <% if (legal.direccion) { %><li>Dirección: <%= legal.direccion %></li><% } %>
+        <% if (legal.pais) { %><li>País: <%= legal.pais %></li><% } %>
+        <% if (legal.correo) { %>
+          <li>Correo: <a href="mailto:<%= legal.correo %>"><%= legal.correo %></a></li>
+        <% } else { %>
+          <li><a href="/#contacto">Formulario de contacto</a></li>
+        <% } %>
+        <li>Sitio: <a href="<%= legal.sitio %>"><%= legal.sitio %></a></li>
+      </ul>
+    </article>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>

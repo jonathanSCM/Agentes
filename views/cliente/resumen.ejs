@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="/css/resumen.css" />
 <%
   var S = simboloCatalogo;
-  var m2 = function (n) { return Number(n || 0).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var m2 = function (n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var varTxt = function (v) { return v === null || v === undefined ? 'sin periodo anterior' : (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + Math.abs(v) + '% vs. periodo anterior'; };
   var varCls = function (v) { return v > 0 ? 'sube' : v < 0 ? 'baja' : ''; };
   var etiquetaMetodo = { EFECTIVO: 'Efectivo', QR: 'QR', TARJETA: 'Tarjeta', TRANSFERENCIA: 'Transferencia' };

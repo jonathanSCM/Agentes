@@ -1,4 +1,4 @@
-// Conversión de saldos de conversaciones a créditos: saldo en créditos = saldo antiguo x 5, idempotente, con informe de diferencias en cero.
+// Conversión de saldos de conversaciones a créditos: saldo en créditos = saldo antiguo x 13, idempotente, con informe de diferencias en cero.
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -33,12 +33,12 @@ after(async () => { for (const e of [a, b, c]) await prisma.empresa.delete({ whe
 const filaDe = (r, e) => r.filas.find((f) => f.empresaId === e.id);
 
 describe('planificar (simulación)', () => {
-  test('calcula x5 el cupo restante del plan y cada paquete vigente, sin escribir nada', async () => {
+  test('calcula x13 el cupo restante del plan y cada paquete vigente, sin escribir nada', async () => {
     const antes = await obtenerEstadoConsumo(subA.id);
     const r = await conv.planificar();
     const f = filaDe(r, a);
     assert.equal(f.conversaciones, antes.totalDisponible);
-    assert.equal(f.creditosEsperados, antes.totalDisponible * 5);
+    assert.equal(f.creditosEsperados, antes.totalDisponible * 13);
     assert.deepEqual(f.lotes.map((l) => l.origen).sort(), ['MIGRACION', 'PLAN']);
     assert.equal(await prisma.creditoLote.count({ where: { empresaId: a.id } }), 0, 'no escribió nada');
   });
@@ -56,12 +56,12 @@ describe('planificar (simulación)', () => {
 });
 
 describe('aplicar', () => {
-  test('crea los lotes, el saldo en créditos es el saldo antiguo x 5 y el informe da diferencia cero', async () => {
+  test('crea los lotes, el saldo en créditos es el saldo antiguo x 13 y el informe da diferencia cero', async () => {
     const antes = await obtenerEstadoConsumo(subA.id);
     const r = await conv.aplicar({ empresaId: a.id });
     assert.equal(r.verificacion.ok, true);
     assert.equal(r.verificacion.filas[0].diferencia, 0);
-    assert.equal((await C.saldo(a.id)).total, antes.totalDisponible * 5);
+    assert.equal((await C.saldo(a.id)).total, antes.totalDisponible * 13);
     assert.equal((await C.verificarCuadre(a.id)).ok, true);
   });
   test('es idempotente: correrlo de nuevo no duplica', async () => {

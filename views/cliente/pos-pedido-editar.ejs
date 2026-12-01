@@ -12,7 +12,7 @@
 </div>
 
 <% if (pago.pagadoCentavos > 0) { %>
-  <div class="alert-ok">El cliente ya pagó <%= simboloCatalogo %> <%= (pago.pagadoCentavos / 100).toFixed(2) %> (<%= etiquetasPago[pago.metodo] || pago.metodo %>). El pedido no puede quedar por debajo de ese monto; si sube, se cobra solo la diferencia.</div>
+  <div class="alert-ok">El cliente ya pagó <%= simboloCatalogo %> <%= dinero((pago.pagadoCentavos / 100)) %> (<%= etiquetasPago[pago.metodo] || pago.metodo %>). El pedido no puede quedar por debajo de ese monto; si sube, se cobra solo la diferencia.</div>
 <% } %>
 <div class="alert-err" id="pedError" role="alert" hidden></div>
 

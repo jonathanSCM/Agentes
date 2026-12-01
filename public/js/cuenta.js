@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var base = '/panel/cuentas/' + C.id;
   var aC = function (v) { return Math.round(parseFloat(String(v).replace(',', '.')) * 100) || 0; };
-  var fmt = function (c) { return C.simbolo + ' ' + (c / 100).toFixed(2); };
+  var fmt = function (c) { return C.simbolo + ' ' + Number((c / 100)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var timer = null;
 
   function error(msg) { var e = $('cuError'); if (!msg) { e.hidden = true; return; } e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: 'nearest' }); }

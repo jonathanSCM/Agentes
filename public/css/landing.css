@@ -142,3 +142,12 @@
   .lp-marquee-track, .lp-toast.on, .lp-pill i, .lp-typing i, .lp-bars i { animation: none !important; }
   .lp-msg, .lp-toast { opacity: 1 !important; transform: none !important; }
 }
+
+/* Calculadora de creditos */
+.calc-cred { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; margin-top: 2.5rem; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: 16px; }
+.calc-cred label { display: block; margin: 1.2rem 0 .4rem; }
+.calc-cred input { width: 100%; }
+.calc-cred-res { display: flex; flex-direction: column; justify-content: center; gap: .5rem; text-align: center; padding: 1.4rem; border-radius: 12px; background: var(--bg-2); }
+.calc-cred-res b { font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .calc-cred { grid-template-columns: 1fr; } }
+.calc-cred .muted-text { margin: 0; }

@@ -18,7 +18,7 @@ const aplicarCambios = args.includes('--aplicar');
 const emp = args.find((a) => a.startsWith('--empresa='));
 const empresaId = emp ? Number(emp.split('=')[1]) : null;
 
-const fmt = (n) => Number(n).toLocaleString('es-BO');
+const fmt = (n) => Number(n).toLocaleString('en-US');
 const pad = (t, n) => String(t).padEnd(n).slice(0, n);
 
 (async () => {

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title><%= title %></title>
   <%
-    var m = function (n) { return simbolo + ' ' + Number(n).toFixed(2); };
+    var m = function (n) { return simbolo + ' ' + dinero(Number(n)); };
     var num = 'V-' + String(venta.numero).padStart(4, '0');
     var nombre = empresa.marca || empresa.nombre;
     var fecha = new Date(venta.createdAt).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' });

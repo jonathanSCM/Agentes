@@ -22,7 +22,7 @@
 
   // ---------- utilidades ----------
   function aC(n) { return Math.round((Number(n) || 0) * 100); }           // a centavos enteros
-  function fmtC(c) { return SIMBOLO + ' ' + (c / 100).toFixed(2); }
+  function fmtC(c) { return SIMBOLO + ' ' + Number((c / 100)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento: sigue funcionando */ } }
   function leerLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function nuevaClave() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2)); }

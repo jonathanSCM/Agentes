@@ -1,8 +1,8 @@
 <%- include('partials/inicio') %>
 <%
-  var nf = function (n) { return Number(n).toLocaleString('es-BO'); };
-  var bs = function (n) { return 'Bs ' + Number(n).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var usd = function (n) { return 'US$ ' + Number(n).toFixed(4); };
+  var nf = function (n) { return Number(n).toLocaleString('en-US'); };
+  var bs = function (n) { return 'Bs ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var usd = function (n) { return 'US$ ' + dinero(Number(n), 4); };
   var t = r.totales;
 %>
 
@@ -23,8 +23,8 @@
 <% } else if (r.cobertura.mesesSinIA.length) { %>
   <div class="alert-err" role="alert">El registro de llamadas a la IA empieza el <strong><%= r.cobertura.desde.toLocaleDateString('es-BO') %></strong>. En <%= r.cobertura.mesesSinIA.join(', ') %> hay conversaciones pero no sabemos cuántas respuestas con IA hubo ni cuánto costaron: esos meses subestiman créditos y costo.</div>
 <% } %>
-<% if (r.cambioAproximado) { %><div class="alert-err" role="alert">US$ <%= r.cambioAproximado.usd.toFixed(4) %> de costo son de días anteriores al primer tipo de cambio guardado (<%= r.cambioAproximado.desde %>): se convirtieron con ese primer valor (Bs <%= r.cambioAproximado.bobPorUsd.toFixed(2) %>), así que su costo en Bs es <strong>aproximado</strong>.</div><% } %>
-<% if (t.costoSinConvertirUsd > 0) { %><div class="alert-err" role="alert">US$ <%= t.costoSinConvertirUsd.toFixed(4) %> de costo son de días sin tipo de cambio guardado: no están sumados al costo en Bs.</div><% } %>
+<% if (r.cambioAproximado) { %><div class="alert-err" role="alert">US$ <%= dinero(r.cambioAproximado.usd, 4) %> de costo son de días anteriores al primer tipo de cambio guardado (<%= r.cambioAproximado.desde %>): se convirtieron con ese primer valor (Bs <%= dinero(r.cambioAproximado.bobPorUsd) %>), así que su costo en Bs es <strong>aproximado</strong>.</div><% } %>
+<% if (t.costoSinConvertirUsd > 0) { %><div class="alert-err" role="alert">US$ <%= dinero(t.costoSinConvertirUsd, 4) %> de costo son de días sin tipo de cambio guardado: no están sumados al costo en Bs.</div><% } %>
 
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= nf(t.creditos) %></span><span class="stat-label">Créditos que se habrían gastado</span></div>
@@ -33,7 +33,7 @@
   <div class="stat-card"><span class="stat-num"><%= usd(t.costoUsd) %></span><span class="stat-label">Costo de IA · <%= bs(t.costoBs) %></span></div>
   <div class="stat-card"><span class="stat-num"><%= bs(t.ingresosBs) %></span><span class="stat-label">Pagos confirmados</span></div>
   <div class="stat-card <%= t.margenBs < 0 ? 'stat-alerta' : '' %>"><span class="stat-num"><%= bs(t.margenBs) %></span><span class="stat-label">Margen sobre el costo de IA</span></div>
-  <div class="stat-card"><span class="stat-num"><%= t.costoBsPorCredito === null ? '—' : 'Bs ' + t.costoBsPorCredito.toFixed(4) %></span><span class="stat-label">Costo de IA por crédito</span></div>
+  <div class="stat-card"><span class="stat-num"><%= t.costoBsPorCredito === null ? '—' : 'Bs ' + dinero(t.costoBsPorCredito, 4) %></span><span class="stat-label">Costo de IA por crédito</span></div>
 </div>
 
 <% if (!r.filas.length) { %>
@@ -46,7 +46,7 @@
 
 <div class="page-head"><h2 style="font-size:1.2rem">Por empresa (todo el período)</h2></div>
 <div class="table-wrap"><table class="leads-table"><thead><tr><th>Empresa</th><th class="num">Conversaciones</th><th class="num">Resp. con IA</th><th class="num">Créditos</th><th class="num">Costo de IA</th><th class="num">Costo Bs</th><th class="num">Pagos Bs</th><th class="num">Margen Bs</th><th class="num">Bs por crédito</th></tr></thead><tbody>
-  <% r.porEmpresa.forEach(function (e) { %><tr class="<%= e.margenBs < 0 ? 'is-alert' : '' %>"><td><%= e.nombre %></td><td class="num"><%= nf(e.conversaciones) %></td><td class="num"><%= nf(e.turnos) %></td><td class="num"><%= nf(e.creditos) %></td><td class="num"><%= usd(e.costoUsd) %></td><td class="num"><%= bs(e.costoBs) %></td><td class="num"><%= bs(e.ingresosBs) %></td><td class="num"><%= bs(e.margenBs) %></td><td class="num"><%= e.costoBsPorCredito === null ? '—' : e.costoBsPorCredito.toFixed(4) %></td></tr><% }); %>
+  <% r.porEmpresa.forEach(function (e) { %><tr class="<%= e.margenBs < 0 ? 'is-alert' : '' %>"><td><%= e.nombre %></td><td class="num"><%= nf(e.conversaciones) %></td><td class="num"><%= nf(e.turnos) %></td><td class="num"><%= nf(e.creditos) %></td><td class="num"><%= usd(e.costoUsd) %></td><td class="num"><%= bs(e.costoBs) %></td><td class="num"><%= bs(e.ingresosBs) %></td><td class="num"><%= bs(e.margenBs) %></td><td class="num"><%= e.costoBsPorCredito === null ? '—' : dinero(e.costoBsPorCredito, 4) %></td></tr><% }); %>
 </tbody></table></div>
 
 <div class="page-head"><h2 style="font-size:1.2rem">Detalle por mes y empresa</h2></div>

@@ -18,9 +18,9 @@
     <tbody>
       <% paquetes.forEach(function (p) { %>
         <tr class="<%= !p.activo ? 'is-done' : '' %>">
-          <td><strong><%= p.cantidad.toLocaleString('es-BO') %></strong></td>
-          <td class="num">US$ <%= Number(p.precioUsd).toFixed(2) %></td>
-          <td class="num muted">US$ <%= Number(p.costoUnitarioUsd).toFixed(4) %></td>
+          <td><strong><%= p.cantidad.toLocaleString('en-US') %></strong></td>
+          <td class="num">US$ <%= dinero(Number(p.precioUsd)) %></td>
+          <td class="num muted">US$ <%= dinero(Number(p.costoUnitarioUsd), 4) %></td>
           <td><span class="badge <%= p.activo ? 'badge-new' : 'badge-off' %>"><%= p.activo ? 'Activo' : 'Inactivo' %></span></td>
           <td class="actions-cell">
             <a class="icon-btn" title="Editar" href="/admin/paquetes/<%= p.id %>/editar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16.5 3.5 4 4L7 21l-4.5 1L3.5 17.5 16.5 3.5Z"/></svg></a>

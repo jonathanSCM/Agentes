@@ -45,7 +45,7 @@
 
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= stats.total %></span><span class="stat-label">Compras registradas</span></div>
-  <div class="stat-card stat-new"><span class="stat-num"><%= stats.saldoTotal.toLocaleString('es-BO') %></span><span class="stat-label">Saldo total disponible</span></div>
+  <div class="stat-card stat-new"><span class="stat-num"><%= stats.saldoTotal.toLocaleString('en-US') %></span><span class="stat-label">Saldo total disponible</span></div>
   <div class="stat-card stat-done"><span class="stat-num"><%= stats.porVencer %></span><span class="stat-label">Renuevan en ≤ 7 días</span></div>
 </div>
 
@@ -70,14 +70,14 @@
           <tr class="<%= c.estado !== 'ACTIVA' ? 'is-done' : '' %>">
             <td><strong><%= c.empresa.nombre %></strong></td>
             <td>
-              <%= c.paquete ? c.paquete.cantidad.toLocaleString('es-BO') + ' conv.' : 'Personalizado' %>
-              <br /><span class="muted">US$ <%= Number(c.precioUsd).toFixed(2) %></span>
+              <%= c.paquete ? c.paquete.cantidad.toLocaleString('en-US') + ' conv.' : 'Personalizado' %>
+              <br /><span class="muted">US$ <%= dinero(Number(c.precioUsd)) %></span>
             </td>
-            <td class="num"><%= c.cantidad.toLocaleString('es-BO') %></td>
-            <td class="num"><%= c.consumidas.toLocaleString('es-BO') %></td>
+            <td class="num"><%= c.cantidad.toLocaleString('en-US') %></td>
+            <td class="num"><%= c.consumidas.toLocaleString('en-US') %></td>
             <td style="min-width:150px">
               <div class="bar"><span style="width:<%= pct %>%"></span></div>
-              <strong class="<%= saldo === 0 ? 'muted' : 'saldo-ok' %>"><%= saldo.toLocaleString('es-BO') %></strong>
+              <strong class="<%= saldo === 0 ? 'muted' : 'saldo-ok' %>"><%= saldo.toLocaleString('en-US') %></strong>
               <span class="muted">restantes</span>
             </td>
             <td class="nowrap muted"><%= new Date(c.fechaCompra).toLocaleDateString('es-BO') %></td>

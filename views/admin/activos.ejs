@@ -7,7 +7,7 @@
 
 <div class="admin-stats">
   <div class="stat-card stat-new"><span class="stat-num"><%= stats.activos %></span><span class="stat-label">Clientes activos</span></div>
-  <div class="stat-card"><span class="stat-num"><%= stats.convDisponibles.toLocaleString('es-BO') %></span><span class="stat-label">Conversaciones disponibles</span></div>
+  <div class="stat-card"><span class="stat-num"><%= stats.convDisponibles.toLocaleString('en-US') %></span><span class="stat-label">Conversaciones disponibles</span></div>
   <div class="stat-card stat-done"><span class="stat-num"><%= stats.alLimite %></span><span class="stat-label">Al 80% o más del plan</span></div>
 </div>
 
@@ -35,8 +35,8 @@
               <div class="bar"><span class="<%= e.consumo.porcentajeUsado >= 80 ? 'bar-alert' : '' %>" style="width:<%= e.consumo.porcentajeUsado %>%"></span></div>
               <span class="muted"><%= e.consumo.incluidasUsadas %> / <%= e.consumo.incluidasTotal %> (<%= e.consumo.porcentajeUsado %>%)</span>
             </td>
-            <td class="num"><%= e.consumo.extraDisponible.toLocaleString('es-BO') %></td>
-            <td class="num"><strong class="saldo-ok"><%= e.consumo.totalDisponible.toLocaleString('es-BO') %></strong></td>
+            <td class="num"><%= e.consumo.extraDisponible.toLocaleString('en-US') %></td>
+            <td class="num"><strong class="saldo-ok"><%= e.consumo.totalDisponible.toLocaleString('en-US') %></strong></td>
             <td class="nowrap muted"><%= new Date(e.suscripcion.periodoFin).toLocaleDateString('es-BO') %></td>
           </tr>
         <% }); %>

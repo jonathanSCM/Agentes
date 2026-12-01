@@ -31,7 +31,7 @@
       <% paquetes.forEach(function (p) { %>
         <option value="<%= p.id %>" data-cantidad="<%= p.cantidad %>" data-precio="<%= p.precioUsd %>"
           <%= compra && compra.paqueteId === p.id ? 'selected' : '' %>>
-          <%= p.cantidad.toLocaleString('es-BO') %> conversaciones — US$ <%= Number(p.precioUsd).toFixed(2) %>
+          <%= p.cantidad.toLocaleString('en-US') %> conversaciones — US$ <%= dinero(Number(p.precioUsd)) %>
         </option>
       <% }); %>
     </select>

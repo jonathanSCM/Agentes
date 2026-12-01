@@ -89,7 +89,7 @@
     <span class="stat-label">Pedidos de hoy</span>
   </div>
   <div class="stat-card stat-done">
-    <span class="stat-num"><%= simboloCatalogo %> <%= kpi.ventasHoy.toLocaleString('es-BO') %></span>
+    <span class="stat-num"><%= simboloCatalogo %> <%= kpi.ventasHoy.toLocaleString('en-US') %></span>
     <span class="stat-label">Vendido hoy</span>
   </div>
   <div class="stat-card">
@@ -146,13 +146,18 @@
       <a href="/panel/consumo">Ver detalle</a>
     </div>
     <div style="text-align:center;padding:.5rem 0">
-      <div class="gauge-num" style="font-size:2.2rem"><%= consumo.ilimitado ? 'Ilimitadas' : consumo.totalDisponible.toLocaleString('es-BO') %></div>
-      <span class="gauge-sub">conversaciones disponibles</span>
+      <% var cred = locals.U && locals.U.activo; %>
+      <div class="gauge-num" style="font-size:2.2rem"><%= consumo.ilimitado ? (cred ? 'Ilimitados' : 'Ilimitadas') : (cred ? (locals.creditos ? creditos.total : 0) : consumo.totalDisponible).toLocaleString('en-US') %></div>
+      <span class="gauge-sub"><%= cred ? 'créditos' : 'conversaciones' %> disponibles</span>
+      <% if (!cred) { %>
       <div class="bar-lg" style="margin-top:.8rem">
         <span class="<%= consumo.porcentajeUsado >= 100 ? 'bar-full' : (consumo.porcentajeUsado >= 80 ? 'bar-alert' : '') %>"
               style="width:<%= consumo.porcentajeUsado %>%"></span>
       </div>
       <span class="muted" style="font-size:.82rem"><%= consumo.ilimitado ? 'Tu plan no tiene tope de conversaciones' : 'Usaste ' + consumo.porcentajeUsado + '% de tu plan' %></span>
+      <% } else if (locals.creditos && creditos.diasAlcanza !== null) { %>
+      <p class="muted" style="font-size:.82rem">Alcanzan para unos <%= creditos.diasAlcanza %> días al ritmo actual</p>
+      <% } %>
     </div>
   </div>
 
@@ -168,7 +173,7 @@
       <div style="text-align:center;padding:.5rem 0">
         <div class="gauge-num" style="font-size:2.2rem"><%= ventasAnuncios.cantidad %></div>
         <span class="gauge-sub">ventas desde un anuncio en los últimos 30 días</span>
-        <p class="muted" style="font-size:.82rem;margin-top:.4rem"><%= simboloCatalogo %> <%= ventasAnuncios.total.toFixed(2) %> en total</p>
+        <p class="muted" style="font-size:.82rem;margin-top:.4rem"><%= simboloCatalogo %> <%= dinero(ventasAnuncios.total) %> en total</p>
       </div>
     <% } %>
   </div>

@@ -90,7 +90,7 @@
                     <div class="card-body">
                       <% if (marca) { %><span class="marca"><%= marca %></span><% } %>
                       <h3><%= p.nombre %></h3>
-                      <span class="precio"><%= simboloCatalogo %> <%= Number(p.precio).toFixed(2) %></span>
+                      <span class="precio"><%= simboloCatalogo %> <%= dinero(Number(p.precio)) %></span>
                       <span class="stock <%= p.stockMostrado === 0 ? 'agotado' : (p.stockMostrado <= 5 ? 'bajo' : '') %>">
                         <%= p.stockMostrado === 0 ? 'Agotado' : (p.stockMostrado <= 5 ? 'Últimas unidades' : 'Disponible') %>
                       </span>

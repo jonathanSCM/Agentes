@@ -20,7 +20,7 @@
   <% if (turno.error) { %><tr><th>Error</th><td><%= turno.error %></td></tr><% } %>
   <tr><th>Modelo</th><td><%= turno.modelo || '—' %></td></tr>
   <tr><th>Llamadas a la IA</th><td><%= turno.llamadasIA %> completadas, <%= turno.fallidasIA %> fallidas · <%= turno.tokensEntrada %> tokens de entrada, <%= turno.tokensSalida %> de salida</td></tr>
-  <tr><th>Costo estimado</th><td><%= turno.costoUsd === null ? '—' : 'US$ ' + Number(turno.costoUsd).toFixed(4) %></td></tr>
+  <tr><th>Costo estimado</th><td><%= turno.costoUsd === null ? '—' : 'US$ ' + dinero(Number(turno.costoUsd), 4) %></td></tr>
   <tr><th>Tiempo total</th><td><%= turno.latenciaMs === null ? '—' : (turno.latenciaMs / 1000).toFixed(1) + ' s' %></td></tr>
 </tbody></table></div>
 
@@ -41,7 +41,7 @@
 <% } else { %>
 <div class="table-wrap"><table class="leads-table"><thead><tr><th>#</th><th>Modelo</th><th>Propósito</th><th>Estado</th><th class="num">Tokens (entrada / salida)</th><th class="num">Tiempo</th><th class="num">Costo</th></tr></thead><tbody>
   <% usos.forEach(function (u, i) { %>
-    <tr><td><%= i + 1 %></td><td><%= u.proveedor %> · <%= u.modelo %></td><td><%= u.proposito %></td><td><%= u.estado === 'FALLIDA' ? 'Fallida' + (u.error ? ' (' + u.error + ')' : '') : 'Completada' %></td><td class="num"><%= u.promptTokens %> / <%= u.completionTokens %></td><td class="num"><%= u.latenciaMs === null ? '—' : (u.latenciaMs / 1000).toFixed(1) + ' s' %></td><td class="num"><%= u.costoUsd === null ? '—' : 'US$ ' + Number(u.costoUsd).toFixed(6) %></td></tr>
+    <tr><td><%= i + 1 %></td><td><%= u.proveedor %> · <%= u.modelo %></td><td><%= u.proposito %></td><td><%= u.estado === 'FALLIDA' ? 'Fallida' + (u.error ? ' (' + u.error + ')' : '') : 'Completada' %></td><td class="num"><%= u.promptTokens %> / <%= u.completionTokens %></td><td class="num"><%= u.latenciaMs === null ? '—' : (u.latenciaMs / 1000).toFixed(1) + ' s' %></td><td class="num"><%= u.costoUsd === null ? '—' : 'US$ ' + dinero(Number(u.costoUsd), 6) %></td></tr>
   <% }); %>
 </tbody></table></div>
 <% } %>

@@ -24,7 +24,7 @@
             <td class="nowrap muted"><%= new Date(p.fecha).toLocaleDateString('es-BO') %></td>
             <td><%= p.empresa.nombre %></td>
             <td><%= p.tipo.replace('_', ' ') %></td>
-            <td class="num"><%= p.moneda %> <%= Number(p.monto).toFixed(2) %></td>
+            <td class="num"><%= p.moneda %> <%= dinero(Number(p.monto)) %></td>
             <td>
               <span class="badge <%= p.estado === 'CONFIRMADO' ? 'badge-new' : (p.estado === 'FALLIDO' ? 'badge-off' : 'badge-done') %>"><%= p.estado %></span>
             </td>

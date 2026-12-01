@@ -28,15 +28,15 @@
             <tr>
               <td><%= item.nombre %></td>
               <td class="num"><%= item.cantidad %></td>
-              <td class="num"><%= simboloCatalogo %> <%= Number(item.precio).toFixed(2) %></td>
-              <td class="num"><%= simboloCatalogo %> <%= (Number(item.precio) * item.cantidad).toFixed(2) %></td>
+              <td class="num"><%= simboloCatalogo %> <%= dinero(Number(item.precio)) %></td>
+              <td class="num"><%= simboloCatalogo %> <%= dinero((Number(item.precio) * item.cantidad)) %></td>
             </tr>
           <% }); %>
         </tbody>
         <tfoot>
           <tr>
             <td colspan="3" style="text-align:right;font-weight:700">Total</td>
-            <td class="num" style="font-weight:700"><%= simboloCatalogo %> <%= Number(pedido.total).toFixed(2) %></td>
+            <td class="num" style="font-weight:700"><%= simboloCatalogo %> <%= dinero(Number(pedido.total)) %></td>
           </tr>
         </tfoot>
       </table>
@@ -95,7 +95,7 @@
       <p style="font-size:.95rem"><%= pedido.formaPago ? pedido.formaPago.charAt(0) + pedido.formaPago.slice(1).toLowerCase() : 'No registrada' %></p>
       <% var abierto = pedido.estado === 'NUEVO' || pedido.estado === 'CONFIRMADO'; var pagadoTodo = Number(pedido.pagadoMonto) > 0 && Number(pedido.pagadoMonto) >= Number(pedido.total); %>
       <% if (Number(pedido.pagadoMonto) > 0) { %>
-        <p style="font-size:.9rem"><span class="badge badge-new">Pago confirmado</span> <%= simboloCatalogo %> <%= Number(pedido.pagadoMonto).toFixed(2) %> por <%= String(pedido.pagoMetodo || '').toLowerCase() %><%= pagadoTodo ? '' : ' (falta el resto)' %></p>
+        <p style="font-size:.9rem"><span class="badge badge-new">Pago confirmado</span> <%= simboloCatalogo %> <%= dinero(Number(pedido.pagadoMonto)) %> por <%= String(pedido.pagoMetodo || '').toLowerCase() %><%= pagadoTodo ? '' : ' (falta el resto)' %></p>
         <% if (abierto) { %>
           <form method="POST" action="/panel/pedidos/<%= pedido.id %>/pago" class="inline-form" onsubmit="return confirm('¿Quitar el pago confirmado?')">
             <input type="hidden" name="accion" value="quitar" />

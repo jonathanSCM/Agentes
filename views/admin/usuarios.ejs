@@ -35,7 +35,7 @@
                 <% if (plan.recomendado) { %><span class="badge badge-star">★</span><% } %>
               <% } else { %><span class="muted">Sin plan</span><% } %>
             </td>
-            <td class="num"><%= plan ? 'Bs ' + Number(plan.mensualidadBs).toLocaleString('es-BO') : '—' %></td>
+            <td class="num"><%= plan ? 'Bs ' + Number(plan.mensualidadBs).toLocaleString('en-US') : '—' %></td>
             <td>
               <% if (sub) { %>
                 <span class="badge <%= sub.estado === 'ACTIVA' ? 'badge-new' : (sub.estado === 'PRUEBA' ? 'badge-done' : 'badge-off') %>"><%= sub.estado %></span>

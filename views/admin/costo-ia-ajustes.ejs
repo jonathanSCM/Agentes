@@ -11,7 +11,7 @@
 <div class="page-head"><h2 style="font-size:1.2rem">Tipo de cambio (Bs por dólar)</h2></div>
 <div class="dash-card" style="max-width:640px">
   <% if (tipoCambio) { %>
-    <p style="font-size:1.6rem;font-weight:800;margin:.2rem 0">Bs <%= tipoCambio.bobPorUsd.toFixed(2) %></p>
+    <p style="font-size:1.6rem;font-weight:800;margin:.2rem 0">Bs <%= dinero(tipoCambio.bobPorUsd) %></p>
     <p class="muted" style="margin:0">Fuente: <strong><%= tipoCambio.fuente === 'BCB' ? 'Banco Central de Bolivia (oficial)' : (tipoCambio.fuente === 'API' ? 'API gratuita (referencia)' : 'Valor manual') %></strong> · vigente el <%= tipoCambio.fecha %><%= tipoCambio.diasAntiguedad > 2 ? ' · ⚠ tiene ' + tipoCambio.diasAntiguedad + ' días' : '' %></p>
   <% } else { %>
     <p class="dash-empty">Todavía no hay un tipo de cambio guardado.</p>
@@ -33,7 +33,7 @@
       <% tarifas.forEach(function (t) { %>
         <tr class="<%= t.vigenteHasta ? 'is-done' : '' %>">
           <td><%= t.proveedor %></td><td><%= t.modelo %></td><td><%= t.servicio %></td>
-          <td class="num"><%= Number(t.entradaUsdPorM).toFixed(4) %></td><td class="num"><%= Number(t.cacheUsdPorM).toFixed(4) %></td><td class="num"><%= Number(t.salidaUsdPorM).toFixed(4) %></td>
+          <td class="num"><%= dinero(Number(t.entradaUsdPorM), 4) %></td><td class="num"><%= dinero(Number(t.cacheUsdPorM), 4) %></td><td class="num"><%= dinero(Number(t.salidaUsdPorM), 4) %></td>
           <td class="nowrap"><%= t.vigenteDesde.getFullYear() <= 2000 ? 'desde siempre' : 'desde ' + t.vigenteDesde.toLocaleDateString('es-BO') %><%= t.vigenteHasta ? ' hasta ' + t.vigenteHasta.toLocaleDateString('es-BO') : ' · vigente' %></td>
         </tr>
       <% }); %>

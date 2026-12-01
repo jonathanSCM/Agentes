@@ -24,7 +24,7 @@ const PREGUNTAS = [
 ];
 
 function fmt(n) {
-  return Number(n).toLocaleString('es-BO');
+  return Number(n).toLocaleString('en-US');
 }
 
 async function listarEmpresas() {

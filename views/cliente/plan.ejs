@@ -5,7 +5,7 @@
   var est = estado ? ESTADO[estado] : null;
   var fecha = function (f) { return new Date(f).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' }); };
   var pendientes = solicitudes.filter(function (s) { return s.estado === 'PENDIENTE'; });
-  var bs = function (n) { return 'Bs ' + Number(n).toLocaleString('es-BO', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
+  var bs = function (n) { return 'Bs ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
   var ETQ_SOL = { PENDIENTE: ['En revisión', 'badge-done'], APROBADA: ['Aprobado', 'badge-new'], RECHAZADA: ['Rechazado', 'badge-off'] };
 %>
 
@@ -25,10 +25,16 @@
       Incluye: <%= valores.modulos.map(function (m) { return nombresModulo[m] || m; }).join(' + ') %>.
       <% if (valores.planFin) { %>
         <%= valores.vigencia.estado === 'VENCIDO' || valores.vigencia.estado === 'GRACIA' ? 'Venció' : 'Vence' %> el <strong><%= fecha(valores.planFin) %></strong><% if (valores.vigencia.diasRestantes !== null && valores.vigencia.diasRestantes >= 0) { %> (faltan <%= valores.vigencia.diasRestantes %> días)<% } %>.
-      <% } else if (valores.ilimitado) { %>Acceso total, sin vencimiento.<% } else if (valores.origen === 'BASE') { %>Todavía no tenés un plan: solo está el módulo Agente, sin conversaciones incluidas.<% } %>
+      <% } else if (valores.ilimitado) { %>Acceso total, sin vencimiento.<% } else if (valores.origen === 'BASE') { %>Todavía no tenés un plan: solo está el módulo Agente, sin saldo incluido.<% } %>
     </p>
   </div>
-  <% if (consumo) { %>
+  <% if (locals.U && locals.U.activo) { %>
+    <div class="plan-uso">
+      <small class="plan-etq">Créditos</small>
+      <a href="/panel/consumo">Ver mi saldo y en qué se usa →</a>
+      <a href="/panel/paquetes">Pedir más créditos →</a>
+    </div>
+  <% } else if (consumo) { %>
     <div class="plan-uso">
       <small class="plan-etq">Conversaciones este mes</small>
       <strong><%= consumo.incluidasUsadas %> <span class="muted">/ <%= consumo.ilimitado ? 'ilimitadas' : consumo.incluidasTotal %></span></strong>
@@ -63,7 +69,7 @@
           <% p.modulos.forEach(function (m) { %><li><span aria-hidden="true">✓</span> <%= nombresModulo[m] || m %></li><% }); %>
         </ul>
         <ul class="plan-limites">
-          <li><strong><%= topeTexto(p.convIncluidas) %></strong> conversaciones por mes</li>
+          <li><strong><%= topeTexto(locals.U ? U.delPlan(p) : p.convIncluidas) %></strong> <%= locals.U ? U.plural : 'conversaciones' %> por mes</li>
           <li><strong><%= topeTexto(p.maxProductos) %></strong> productos</li>
           <li><strong><%= topeTexto(p.maxUsuarios) %></strong> usuario<%= Number(p.maxUsuarios) === 1 ? '' : 's' %></li>
           <% [['maxAdmins', 'administrador', 'administradores'], ['maxCajeros', 'cajero', 'cajeros'], ['maxStaff', 'colaborador', 'colaboradores'], ['maxProfesionales', 'profesional', 'profesionales']].forEach(function (r) { if (p[r[0]] !== null && p[r[0]] !== undefined) { %>

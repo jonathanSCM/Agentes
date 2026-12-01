@@ -17,7 +17,7 @@
   <div class="stat-card"><span class="stat-num"><%= stats.total %></span><span class="stat-label">Clientes</span></div>
   <div class="stat-card stat-new"><span class="stat-num"><%= stats.nuevosHoy %></span><span class="stat-label">Nuevos hoy</span></div>
   <div class="stat-card"><span class="stat-num"><%= stats.compradores %></span><span class="stat-label">Ya compraron</span></div>
-  <div class="stat-card stat-done"><span class="stat-num"><%= simboloCatalogo %> <%= Math.round(stats.comprado).toLocaleString('es-BO') %></span><span class="stat-label">Comprado en total</span></div>
+  <div class="stat-card stat-done"><span class="stat-num"><%= simboloCatalogo %> <%= Math.round(stats.comprado).toLocaleString('en-US') %></span><span class="stat-label">Comprado en total</span></div>
 </div>
 
 <% if (clientes.length === 0) { %>
@@ -56,7 +56,7 @@
         </div>
         <div class="cli-datos">
           <div><strong><%= c._count.pedidos %></strong><span>Pedidos</span></div>
-          <div><strong><%= c.comprado > 0 ? simboloCatalogo + ' ' + Math.round(c.comprado).toLocaleString('es-BO') : '—' %></strong><span>Comprado</span></div>
+          <div><strong><%= c.comprado > 0 ? simboloCatalogo + ' ' + Math.round(c.comprado).toLocaleString('en-US') : '—' %></strong><span>Comprado</span></div>
           <div><strong><%= hace(c.ultimaActividad) %></strong><span>Última vez</span></div>
         </div>
         <% if (c.categoriaInteres || (c.ubicacionLat && c.ubicacionLng)) { %>

@@ -1,7 +1,7 @@
 <%- include('partials/inicio') %>
 
 <%
-  var m = function (n) { return simboloCatalogo + ' ' + Number(n).toFixed(2); };
+  var m = function (n) { return simboloCatalogo + ' ' + dinero(Number(n)); };
   var num = 'V-' + String(venta.numero).padStart(4, '0');
 %>
 

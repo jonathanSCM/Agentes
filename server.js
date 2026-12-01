@@ -1,5 +1,7 @@
 // Proshop - servidor web (Express)
 // Sirve la landing, la API de contacto (leads) y el panel de administracion.
+const formato = require('./public/js/formato');
+const { dinero } = formato;
 const path = require('path');
 const fs = require('fs');
 
@@ -118,6 +120,8 @@ const { fijarCantidad, totalCarrito } = require('./lib/services/carrito');
 if (process.env.SIMULAR_CAIDA_IA) console.warn(`[ATENCION] SIMULAR_CAIDA_IA=${process.env.SIMULAR_CAIDA_IA}: la IA está simulada como caída; los clientes se atienden en modo menú.`);
 
 const app = express();
+// Formato de numeros en todas las vistas: coma para miles, punto para decimales.
+Object.assign(app.locals, { dinero, num: formato.num });
 const PORT = process.env.PORT || 3000;
 
 app.get('/health', (_req, res) => {
@@ -240,6 +244,7 @@ app.use(sessionMiddleware);
 // Hace disponible "site" en todas las vistas
 app.use((req, res, next) => {
   res.locals.site = site;
+  res.locals.U = require('./lib/services/unidad').unidad();
   next();
 });
 
@@ -283,8 +288,16 @@ app.get('/', async (req, res, next) => {
     const destacadasPersonal = destacadasDe('PERSONAL');
     const destacadasEmpresarial = destacadasDe('EMPRESARIAL');
 
+    // Calculadora de creditos: precios vigentes del tarifario.
+    const cred = require('./lib/services/creditos');
+    const tarifa = res.locals.U.activo ? {
+      conversacion: (await cred.precio('CONVERSACION_NUEVA')) ?? 5,
+      turno: (await cred.precio('TURNO_IA')) ?? 1,
+      plantilla: (await cred.precio('PLANTILLA_SALIENTE')) ?? 2,
+    } : null;
+
     res.render('index', {
-      title: `${site.name} - ${site.tagline}`, planes, paquetes, pais, simboloMoneda,
+      title: `${site.name} - ${site.tagline}`, planes, paquetes, pais, simboloMoneda, tarifa,
       destacadasPersonal, destacadasEmpresarial,
     });
   } catch (err) { next(err); }
@@ -458,7 +471,7 @@ app.get('/catalogo/:slug/producto/:id', async (req, res, next) => {
     const stockTotal = producto.variantes.length ? producto.variantes.reduce((n, v) => n + v.stock, 0) : producto.stock;
     const unicos = (clave) => [...new Set(producto.variantes.filter((v) => v.stock > 0 && v.atributos && v.atributos[clave]).map((v) => String(v.atributos[clave])))];
     const tallasOg = unicos('Talla'); const coloresOg = unicos('Color');
-    const ogTitle = `${producto.nombre} · ${simboloMoneda(empresa.moneda)} ${desde.toFixed(2)}`;
+    const ogTitle = `${producto.nombre} · ${simboloMoneda(empresa.moneda)} ${dinero(desde)}`;
     const ogDescripcion = [
       stockTotal > 0 ? 'Disponible' : 'Agotado',
       tallasOg.length ? `Tallas ${tallasOg.slice(0, 8).join(', ')}` : null,
@@ -719,6 +732,15 @@ app.post('/catalogo/:slug/carrito/linea', limiteEdicionCarritoWeb, async (req, r
 // Tabla comparativa publica de planes, agrupados por categoria (los planes
 // SOLO se comparan contra otros de su mismo grupo, nunca personal vs
 // empresarial mezclados - ver plan de "calculadora + comparador").
+// ==================== PAGINAS LEGALES (publicas: se cargan en la app de Meta) ====================
+const legalSrv = require('./lib/services/legal');
+for (const [pagina, { ruta, titulo }] of Object.entries(legalSrv.PAGINAS)) {
+  app.get(ruta, (_req, res) => {
+    res.render('legal', { title: `${titulo} - Agentes, de Graphie`, pagina, paginas: legalSrv.PAGINAS, legal: legalSrv.datosLegales() });
+  });
+}
+for (const [alias, destino] of Object.entries(legalSrv.ALIAS)) app.get(alias, (_req, res) => res.redirect(301, destino));
+
 app.get('/planes/:categoria', async (req, res, next) => {
   try {
     const categoria = String(req.params.categoria || '').toUpperCase();
@@ -1037,7 +1059,7 @@ app.get('/panel', requireCliente, async (req, res, next) => {
     const avisoSaldo = credPanel
       ? (credPanel.total <= 0 ? 'Te quedaste sin créditos: tu agente sigue atendiendo con menús, pero sin IA.' : (credPanel.diasAlcanza !== null && credPanel.diasAlcanza <= 3 ? 'Tus créditos alcanzan para unos ' + credPanel.diasAlcanza + ' días al ritmo actual.' : null))
       : resumen.consumo.totalDisponible === 0
-      ? 'Te quedaste sin conversaciones: tu agente dejó de atender.'
+      ? (res.locals.U.activo ? 'Te quedaste sin créditos.' : 'Te quedaste sin conversaciones: tu agente dejó de atender.')
       : (resumen.consumo.porcentajeUsado >= 80 && resumen.consumo.extraDisponible === 0
         ? 'Ya usaste el ' + resumen.consumo.porcentajeUsado + '% de tu plan.' : null);
 
@@ -1062,6 +1084,7 @@ app.get('/panel', requireCliente, async (req, res, next) => {
     res.render('cliente/inicio', {
       title: 'Inicio - Proshop', tituloPagina: 'Inicio', activo: 'inicio',
       primerosPasos,
+      creditos: credPanel,
       consumo: resumen.consumo,
       avisoSaldo,
       kpi: {
@@ -1674,7 +1697,7 @@ app.post('/panel/pedidos/:id/estado', requireCliente, async (req, res, next) => 
       mensajeOk = notificado ? `Pedido ${etiqueta} y cliente avisado por WhatsApp.` : `Pedido ${etiqueta} (no se pudo avisar por WhatsApp: sin conexión o fuera de la ventana de 24hs).`;
     }
 
-    if (estadoNuevo === 'CANCELADO' && Number(pedido.pagadoMonto) > 0) mensajeOk += ` Ojo: el cliente ya había pagado ${Number(pedido.pagadoMonto).toFixed(2)} (${String(pedido.pagoMetodo || '').toLowerCase()}): hay que devolverle el dinero.`;
+    if (estadoNuevo === 'CANCELADO' && Number(pedido.pagadoMonto) > 0) mensajeOk += ` Ojo: el cliente ya había pagado ${dinero(Number(pedido.pagadoMonto))} (${String(pedido.pagoMetodo || '').toLowerCase()}): hay que devolverle el dinero.`;
     res.redirect(`${volverA}?ok=` + encodeURIComponent(mensajeOk));
   } catch (err) { next(err); }
 });
@@ -2023,7 +2046,7 @@ async function renderPaquetes(req, res, { error = null, datos = null, status = 2
     solicitudesConv.delCliente(req.session.empresaId),
   ]);
   // Sin plan (estado base) no hay conversaciones que ampliar: primero se elige un plan.
-  if (!resumen) return res.redirect('/panel/plan?err=' + encodeURIComponent('Para pedir más conversaciones primero elegí un plan.'));
+  if (!resumen) return res.redirect('/panel/plan?err=' + encodeURIComponent(`Para pedir más ${res.locals.U.plural} primero elegí un plan.`));
   const pais = detectarPais(req.ip);
   const cred = require('./lib/services/creditos');
   const enCreditos = cred.modo() === 'ACTIVO' && !resumen.consumo.ilimitado;
@@ -2046,7 +2069,7 @@ app.get('/panel/paquetes', requireCliente, requireRol('OWNER'), async (req, res,
 app.post('/panel/paquetes/pedir', requireCliente, requireRol('OWNER'), async (req, res, next) => {
   try {
     await solicitudesConv.crear(req.session.empresaId, { cantidad: req.body.cantidad, nota: req.body.nota });
-    res.redirect('/panel/paquetes?ok=' + encodeURIComponent('Pedido enviado. Apenas confirmemos tu pago, las conversaciones se cargan a tu saldo.'));
+    res.redirect('/panel/paquetes?ok=' + encodeURIComponent(`Pedido enviado. Apenas confirmemos tu pago, tus ${res.locals.U.plural} se cargan a tu saldo.`));
   } catch (err) {
     if (err.codigo === 'SOLICITUD') return renderPaquetes(req, res, { error: err.message, datos: req.body, status: 400 });
     next(err);
@@ -2057,6 +2080,7 @@ app.get('/panel/compras', requireCliente, requireRol('OWNER'), async (req, res, 
   try {
     const compras = await prisma.compraPaquete.findMany({
       where: { empresaId: req.session.empresaId },
+      include: { paquete: true },
       orderBy: { fechaCompra: 'desc' },
     });
     res.render('cliente/compras', {
@@ -4248,7 +4272,7 @@ app.post('/panel/agente/mensaje', requireCliente, requireRol('OWNER', 'ADMIN'), 
 
     if (!r.ok) {
       const motivos = {
-        SIN_SALDO: 'Te quedaste sin conversaciones. Compra un paquete para seguir probando.',
+        SIN_SALDO: `Te quedaste sin ${res.locals.U.plural}. Compra un paquete para seguir probando.`,
         PERIODO_VENCIDO: 'Tu suscripción venció.',
         SUSCRIPCION_INACTIVA: 'Tu suscripción no está activa.',
       };
@@ -4762,13 +4786,13 @@ app.get('/admin/costo-ia/empresa/:id(\\d+)', requireAuth, async (req, res, next)
 app.post('/admin/costo-ia/tipo-cambio/actualizar', requireAuth, async (req, res, next) => {
   try {
     const r = await tipoCambioSrv.actualizar();
-    res.redirect('/admin/costo-ia/ajustes?' + (r.ok ? 'ok=' + encodeURIComponent(`Tipo de cambio actualizado: Bs ${r.valor.toFixed(2)} (${r.fuente}, ${r.fecha}).`) : 'err=' + encodeURIComponent('No se pudo actualizar: ' + r.errores.join(' | '))));
+    res.redirect('/admin/costo-ia/ajustes?' + (r.ok ? 'ok=' + encodeURIComponent(`Tipo de cambio actualizado: Bs ${dinero(r.valor)} (${r.fuente}, ${r.fecha}).`) : 'err=' + encodeURIComponent('No se pudo actualizar: ' + r.errores.join(' | '))));
   } catch (err) { next(err); }
 });
 app.post('/admin/costo-ia/tipo-cambio/manual', requireAuth, async (req, res, next) => {
   try {
     const f = await tipoCambioSrv.ponerManual({ valor: req.body.valor, fecha: req.body.fecha || null, nota: req.body.nota || null });
-    res.redirect('/admin/costo-ia/ajustes?ok=' + encodeURIComponent(`Tipo de cambio manual guardado: Bs ${Number(f.bobPorUsd).toFixed(2)}.`));
+    res.redirect('/admin/costo-ia/ajustes?ok=' + encodeURIComponent(`Tipo de cambio manual guardado: Bs ${dinero(Number(f.bobPorUsd))}.`));
   } catch (err) {
     if (err.codigo === 'CAMBIO') return res.redirect('/admin/costo-ia/ajustes?err=' + encodeURIComponent(err.message));
     next(err);
@@ -5640,7 +5664,7 @@ const accionSolicitud = (okTexto, fn) => async (req, res, next) => {
     next(err);
   }
 };
-app.post('/admin/solicitudes/:id/aprobar', requireAuth, accionSolicitud('Pedido aprobado: se cargaron las conversaciones al cliente.', (id, b) => solicitudesConv.aprobar(id, { cantidad: b.cantidad, vigenciaDias: b.vigenciaDias || undefined, respuesta: b.respuesta })));
+app.post('/admin/solicitudes/:id/aprobar', requireAuth, accionSolicitud('Pedido aprobado: se cargó el saldo al cliente.', (id, b) => solicitudesConv.aprobar(id, { cantidad: b.cantidad, vigenciaDias: b.vigenciaDias || undefined, respuesta: b.respuesta })));
 app.post('/admin/solicitudes/:id/rechazar', requireAuth, accionSolicitud('Pedido rechazado.', (id, b) => solicitudesConv.rechazar(id, { respuesta: b.respuesta })));
 app.post('/admin/solicitudes-plan/:id/aprobar', requireAuth, accionSolicitud('Pedido aprobado: el plan del cliente ya está cambiado.', (id, b) => solicitudesPlan.aprobar(id, { meses: b.meses || null, respuesta: b.respuesta })));
 app.post('/admin/solicitudes-plan/:id/rechazar', requireAuth, accionSolicitud('Pedido de plan rechazado.', (id, b) => solicitudesPlan.rechazar(id, { respuesta: b.respuesta })));
@@ -5695,7 +5719,7 @@ app.post('/admin/pagos/:id/confirmar', requireAuth, async (req, res, next) => {
       await require('./lib/services/creditosConsumo').acreditarCompra(pago.compraPaqueteId);
       await notif.crear(pago.empresaId, {
         titulo: 'Tu paquete ya está disponible',
-        mensaje: 'Confirmamos tu pago: las conversaciones del paquete ya se sumaron a tu saldo.',
+        mensaje: 'Confirmamos tu pago: tu paquete ya se sumó a tu saldo.',
         tipo: 'PAGO_CONFIRMADO',
       });
     }

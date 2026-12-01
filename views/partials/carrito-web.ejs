@@ -36,7 +36,7 @@
     <div class="cw-toast" id="cw-toast" role="status" aria-live="polite">
       <strong>✓ Añadido a tu carrito</strong>
       <small>
-        <%= _cw.cantidad %> producto<%= _cw.cantidad === 1 ? '' : 's' %> · <%= _simbolo %> <%= Number(_cw.total).toFixed(2) %>
+        <%= _cw.cantidad %> producto<%= _cw.cantidad === 1 ? '' : 's' %> · <%= _simbolo %> <%= dinero(Number(_cw.total)) %>
         <% if (_aviso) { %><br />También te lo mandamos por WhatsApp.<% } %>
       </small>
       <div class="cw-acciones">

@@ -16,8 +16,8 @@
 
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= totales.compras %></span><span class="stat-label">Compras registradas</span></div>
-  <div class="stat-card"><span class="stat-num"><%= simboloCatalogo %> <%= totales.comprado.toFixed(2) %></span><span class="stat-label">Total comprado</span></div>
-  <div class="stat-card <%= totales.deuda > 0 ? 'stat-new' : '' %>"><span class="stat-num"><%= simboloCatalogo %> <%= totales.deuda.toFixed(2) %></span><span class="stat-label">Por pagar (<%= totales.porPagar %>)</span></div>
+  <div class="stat-card"><span class="stat-num"><%= simboloCatalogo %> <%= dinero(totales.comprado) %></span><span class="stat-label">Total comprado</span></div>
+  <div class="stat-card <%= totales.deuda > 0 ? 'stat-new' : '' %>"><span class="stat-num"><%= simboloCatalogo %> <%= dinero(totales.deuda) %></span><span class="stat-label">Por pagar (<%= totales.porPagar %>)</span></div>
 </div>
 
 <form method="GET" action="/panel/compras-proveedor" class="filtros-ventas">
@@ -48,7 +48,7 @@
             <td><%= c.proveedorNombre || '—' %></td>
             <td><%= c.referencia || '—' %></td>
             <td class="num"><%= c._count.items %></td>
-            <td class="num"><strong><%= simboloCatalogo %> <%= Number(c.total).toFixed(2) %></strong></td>
+            <td class="num"><strong><%= simboloCatalogo %> <%= dinero(Number(c.total)) %></strong></td>
             <td>
               <% if (c.estado === 'ANULADA') { %><span class="badge badge-anulada">Anulada</span>
               <% } else if (c.pagoEstado === 'PENDIENTE') { %><span class="badge badge-pendiente">Por pagar</span>

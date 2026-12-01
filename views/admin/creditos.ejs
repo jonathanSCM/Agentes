@@ -2,7 +2,7 @@
 <%
   var ETQ = { CONVERSACION_NUEVA: 'Conversación nueva', TURNO_IA: 'Respuesta con IA (un turno)', PLANTILLA_SALIENTE: 'Plantilla saliente' };
   var ETQ_MODO = { APAGADO: 'Apagado: manda el sistema de conversaciones', SOMBRA: 'Modo sombra: se anota en créditos sin cobrar', ACTIVO: 'Activo: los créditos son la fuente de verdad' };
-  var usd = function (n) { return 'US$ ' + Number(n).toFixed(4); };
+  var usd = function (n) { return 'US$ ' + dinero(Number(n), 4); };
   var vigentes = tarifario.filter(function (t) { return !t.vigenteHasta; });
 %>
 

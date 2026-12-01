@@ -1,7 +1,7 @@
 <%- include('partials/inicio') %>
 <%
-  var usd = function (n, dec) { return 'US$ ' + Number(n).toFixed(dec === undefined ? 4 : dec); };
-  var nf = function (n) { return Math.round(Number(n)).toLocaleString('es-BO'); };
+  var usd = function (n, dec) { return 'US$ ' + dinero(Number(n), dec === undefined ? 4 : dec); };
+  var nf = function (n) { return Math.round(Number(n)).toLocaleString('en-US'); };
   var barra = function (p) { return '<span style="display:block;height:6px;border-radius:3px;background:var(--primary-2,var(--rust));width:' + Math.max(2, Math.min(100, p)) + '%"></span>'; };
 %>
 

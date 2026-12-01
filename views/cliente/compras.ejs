@@ -2,10 +2,11 @@
 
 <div class="page-head">
   <h2>Mis compras</h2>
-  <p>Paquetes que has adquirido, con su saldo y fecha de renovación.</p>
+  <% var cred = locals.U && locals.U.activo; %>
+  <p><%= cred ? 'Paquetes que has adquirido. Tu saldo de créditos está en «Mi plan y consumo».' : 'Paquetes que has adquirido, con su saldo y fecha de renovación.' %></p>
 </div>
 
-<p><a class="btn btn-primary" href="/panel/paquetes">Pedir más conversaciones</a> <a class="btn btn-ghost" href="/panel/paquetes#historial">Ver mis pedidos</a></p>
+<p><a class="btn btn-primary" href="/panel/paquetes">Pedir más <%= cred ? 'créditos' : 'conversaciones' %></a> <a class="btn btn-ghost" href="/panel/paquetes#historial">Ver mis pedidos</a></p>
 
 <% if (compras.length === 0) { %>
   <div class="empty-state">
@@ -18,8 +19,8 @@
     <table class="leads-table">
       <thead>
         <tr>
-          <th>Paquete</th><th class="num">Precio</th><th class="num">Usadas</th>
-          <th>Saldo restante</th><th>Compra</th><th>Renueva</th><th>Estado</th>
+          <th>Paquete</th><th class="num">Precio</th><% if (!cred) { %><th class="num">Usadas</th>
+          <th>Saldo restante</th><% } %><th>Compra</th><th>Renueva</th><th>Estado</th>
         </tr>
       </thead>
       <tbody>
@@ -27,14 +28,16 @@
           <% var saldo = c.cantidad - c.consumidas;
              var pct = c.cantidad > 0 ? Math.round((c.consumidas / c.cantidad) * 100) : 0; %>
           <tr class="<%= c.estado !== 'ACTIVA' ? 'is-done' : '' %>">
-            <td><strong><%= c.cantidad.toLocaleString('es-BO') %></strong> conversaciones</td>
-            <td class="num">US$ <%= Number(c.precioUsd).toFixed(2) %></td>
-            <td class="num"><%= c.consumidas.toLocaleString('es-BO') %></td>
+            <td><strong><%= (cred ? U.delPaquete(c.paquete || c) : c.cantidad).toLocaleString('en-US') %></strong> <%= cred ? 'créditos' : 'conversaciones' %></td>
+            <td class="num">US$ <%= dinero(Number(c.precioUsd)) %></td>
+            <% if (!cred) { %>
+            <td class="num"><%= c.consumidas.toLocaleString('en-US') %></td>
             <td style="min-width:150px">
               <div class="bar"><span style="width:<%= pct %>%"></span></div>
-              <strong class="<%= saldo === 0 ? 'muted' : 'saldo-ok' %>"><%= saldo.toLocaleString('es-BO') %></strong>
+              <strong class="<%= saldo === 0 ? 'muted' : 'saldo-ok' %>"><%= saldo.toLocaleString('en-US') %></strong>
               <span class="muted">restantes</span>
             </td>
+            <% } %>
             <td class="nowrap muted"><%= new Date(c.fechaCompra).toLocaleDateString('es-BO') %></td>
             <td class="nowrap">
               <%= new Date(c.fechaRenovacion).toLocaleDateString('es-BO') %>

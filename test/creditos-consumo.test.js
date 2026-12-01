@@ -156,12 +156,12 @@ describe('avisos', () => {
 });
 
 describe('acreditación', () => {
-  test('un paquete comprado se acredita una sola vez (por defecto conversaciones x 5) y vence en 12 meses', async () => {
+  test('un paquete comprado se acredita una sola vez (por defecto conversaciones x 13) y vence en 12 meses', async () => {
     modo('ACTIVO');
     const compra = await registrarCompraPaquete({ empresaId: empresa.id, cantidad: 10, precioUsd: 5 });
-    assert.equal(await saldo(), 50);
+    assert.equal(await saldo(), 130);
     assert.equal((await K.acreditarCompra(compra.id)).repetido, true);
-    assert.equal(await saldo(), 50);
+    assert.equal(await saldo(), 130);
     const lote = await prisma.creditoLote.findFirst({ where: { empresaId: empresa.id, origen: 'COMPRA' } });
     assert.ok(lote.vence.getTime() > Date.now() + 300 * dia);
   });
@@ -169,7 +169,7 @@ describe('acreditación', () => {
     await registrarCompraPaquete({ empresaId: empresa.id, cantidad: 10, precioUsd: 5 });
     assert.equal(await prisma.creditoLote.count({ where: { empresaId: empresa.id } }), 0);
   });
-  test('los créditos del plan se entregan una vez por período (conversaciones incluidas x 5 si no hay creditosMes)', async () => {
+  test('los créditos del plan se entregan una vez por período (conversaciones incluidas x 13 si no hay creditosMes)', async () => {
     await prisma.suscripcion.update({ where: { id: sus.id }, data: { creditosMes: 300 } });
     await K.otorgarPlanes(new Date(), { empresaId: empresa.id }); await K.otorgarPlanes(new Date(), { empresaId: empresa.id });
     const lotes = await prisma.creditoLote.findMany({ where: { empresaId: empresa.id, origen: 'PLAN' } });

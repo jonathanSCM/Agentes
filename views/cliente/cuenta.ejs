@@ -26,7 +26,7 @@
     <h3 class="cmp-form-titulo">Sumar un servicio</h3>
     <div class="field"><label for="cuServicio">Servicio</label>
       <select id="cuServicio">
-        <% catalogo.servicios.forEach(function (s) { %><option value="<%= s.id %>"><%= s.nombre %><%= s.precio === null ? ' (sin precio)' : ' · ' + simboloCatalogo + ' ' + s.precio.toFixed(2) %></option><% }); %>
+        <% catalogo.servicios.forEach(function (s) { %><option value="<%= s.id %>"><%= s.nombre %><%= s.precio === null ? ' (sin precio)' : ' · ' + simboloCatalogo + ' ' + dinero(s.precio) %></option><% }); %>
       </select></div>
     <% if (catalogo.profesionales.length) { %>
       <div class="field"><label for="cuRecurso">Lo hizo</label>
@@ -49,9 +49,9 @@
           <% cuenta.items.forEach(function (i) { %>
             <tr data-id="<%= i.id %>" data-libre="<%= i.precioLibre ? '1' : '0' %>" data-precio="<%= Number(i.precioUnitario) %>" data-cant="<%= i.cantidad %>" data-nombre="<%= i.nombre %>">
               <td><strong><%= i.nombre %></strong><br><span class="muted cmp-nota"><%= i.tipo === 'SERVICIO' ? 'Servicio' : 'Producto' %></span></td>
-              <td class="num" data-celda="precio"><%= simboloCatalogo %> <%= Number(i.precioUnitario).toFixed(2) %></td>
+              <td class="num" data-celda="precio"><%= simboloCatalogo %> <%= dinero(Number(i.precioUnitario)) %></td>
               <td class="num" data-celda="cant"><%= i.cantidad %></td>
-              <td class="num"><%= simboloCatalogo %> <%= (Number(i.precioUnitario) * i.cantidad).toFixed(2) %></td>
+              <td class="num"><%= simboloCatalogo %> <%= dinero((Number(i.precioUnitario) * i.cantidad)) %></td>
               <td></td>
             </tr>
           <% }); %>
@@ -59,7 +59,7 @@
       </table>
     </div>
     <p class="muted" id="cuVacia" <%= cuenta.items.length ? 'hidden' : '' %>>Todavía no hay nada en la cuenta.</p>
-    <p class="cmp-total-linea">Total: <strong><%= simboloCatalogo %> <span id="cuTotal"><%= (cuenta.totalCentavos / 100).toFixed(2) %></span></strong></p>
+    <p class="cmp-total-linea">Total: <strong><%= simboloCatalogo %> <span id="cuTotal"><%= dinero((cuenta.totalCentavos / 100)) %></span></strong></p>
 
     <% if (abierta) { %>
       <% if (!sesion) { %>

@@ -1,6 +1,6 @@
 <%- include('partials/inicio') %>
 <%
-  var m = function (n) { return simboloCatalogo + ' ' + Number(n).toFixed(2); };
+  var m = function (n) { return simboloCatalogo + ' ' + dinero(Number(n)); };
   var nombreDe = function (p) { return p.cliente ? (p.cliente.nombre || p.cliente.nombrePerfil || p.cliente.telefono) : 'Sin cliente'; };
 %>
 

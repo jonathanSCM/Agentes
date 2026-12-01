@@ -337,7 +337,7 @@
                 <select id="calcPlan">
                   <option value="" data-simbolo="Bs">Elegí un plan...</option>
                   <% planes.forEach(function (p) { %>
-                    <option value="<%= p.precio.mensualidad %>" data-simbolo="<%= simboloMoneda(p.precio.moneda) %>"><%= p.nombre %> — <%= simboloMoneda(p.precio.moneda) %> <%= p.precio.mensualidad.toLocaleString('es-BO') %>/mes</option>
+                    <option value="<%= p.precio.mensualidad %>" data-simbolo="<%= simboloMoneda(p.precio.moneda) %>"><%= p.nombre %> — <%= simboloMoneda(p.precio.moneda) %> <%= p.precio.mensualidad.toLocaleString('en-US') %>/mes</option>
                   <% }); %>
                   <option value="manual">Otro monto...</option>
                 </select>
@@ -365,14 +365,19 @@
           </div>
         </div>
 
+        <% if (locals.tarifa) { %><%- include('partials/calc-creditos', { planes: planes, tarifa: tarifa }) %><% } %>
+
         <!-- Paquetes adicionales -->
         <div class="packs reveal">
           <h3>¿Tu empresa necesita mayor capacidad?</h3>
-          <p class="muted-text">Puedes ampliar tu capacidad en cualquier momento. Mientras mayor sea el paquete, menor será el costo por conversación.</p>
+          <p class="muted-text">Puedes ampliar tu capacidad en cualquier momento. Mientras mayor sea el paquete, menor será el costo por <%= locals.U && U.activo ? 'crédito' : 'conversación' %>.</p>
 
+          <% var cred = locals.U && locals.U.activo; %>
           <% if (paquetes.length) { %>
             <%
-              var costoBase = Math.max.apply(null, paquetes.map(function (p) { return p.precio.costoUnitario; }));
+              var unidades = function (q) { return cred ? U.delPaquete(q) : q.cantidad; };
+              var unitario = function (q) { return cred ? q.precio.precio / unidades(q) * 1000 : q.precio.costoUnitario; };
+              var costoBase = Math.max.apply(null, paquetes.map(function (p) { return unitario(p); }));
               var indiceInicial = Math.floor((paquetes.length - 1) / 2);
             %>
             <div class="slider-card" id="sliderPaqueteLanding">
@@ -380,7 +385,7 @@
 
               <div class="slider-marcas">
                 <% paquetes.forEach(function (q) { %>
-                  <span><%= q.cantidad.toLocaleString('es-BO') %></span>
+                  <span><%= unidades(q).toLocaleString('en-US') %></span>
                 <% }); %>
               </div>
 
@@ -388,7 +393,7 @@
                 <div>
                   <div class="slider-cantidad">
                     <span id="slCantidadLanding"></span>
-                    <span class="slider-cantidad-lbl">conversaciones</span>
+                    <span class="slider-cantidad-lbl"><%= cred ? 'créditos' : 'conversaciones' %></span>
                   </div>
                   <div class="slider-detalle">
                     <span id="slUnitarioLanding"></span>
@@ -405,7 +410,7 @@
             <script>
               (function () {
                 var paquetes = <%- JSON.stringify(paquetes.map(function (p) {
-                  return { cantidad: p.cantidad, precio: p.precio.precio, unitario: p.precio.costoUnitario, simbolo: simboloMoneda(p.precio.moneda) };
+                  return { cantidad: unidades(p), precio: p.precio.precio, unitario: unitario(p), simbolo: simboloMoneda(p.precio.moneda) };
                 })) %>;
                 var costoBase = <%- costoBase %>;
 
@@ -414,14 +419,14 @@
                 var elUnitario = document.getElementById('slUnitarioLanding');
                 var elAhorro = document.getElementById('slAhorroLanding');
                 var elPrecio = document.getElementById('slPrecioLanding');
-                var fmt = function (n) { return Number(n).toLocaleString('es-BO'); };
+                var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
 
                 function pintar() {
                   var idx = Number(rango.value);
                   var p = paquetes[idx];
                   elCantidad.textContent = fmt(p.cantidad);
-                  elUnitario.textContent = p.simbolo + ' ' + p.unitario.toFixed(4) + ' por conversación';
-                  elPrecio.textContent = p.simbolo + ' ' + p.precio.toFixed(2);
+                  elUnitario.textContent = p.simbolo + ' ' + Number(p.unitario).toLocaleString('en-US', { minimumFractionDigits: <%= cred ? 2 : 4 %>, maximumFractionDigits: <%= cred ? 2 : 4 %> }) + ' <%= cred ? "por cada 1.000 créditos" : "por conversación" %>';
+                  elPrecio.textContent = p.simbolo + ' ' + Number(p.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
                   var pct = paquetes.length > 1 ? (idx / (paquetes.length - 1)) * 100 : 0;
                   rango.style.setProperty('--pct', pct + '%');
@@ -429,7 +434,7 @@
                   var ahorro = costoBase > 0 ? Math.round((1 - p.unitario / costoBase) * 100) : 0;
                   if (ahorro > 0) {
                     elAhorro.style.display = '';
-                    elAhorro.textContent = 'Ahorras ' + ahorro + '% por conversación';
+                    elAhorro.textContent = 'Ahorras ' + ahorro + '% por <%= cred ? "crédito" : "conversación" %>';
                   } else {
                     elAhorro.style.display = 'none';
                   }
@@ -525,7 +530,10 @@
           <details><summary>¿Qué pasa si la inteligencia artificial falla?</summary><p>Tus clientes siguen atendidos: el sistema responde con menús y reglas de tu negocio, sin depender de la IA.</p></details>
           <details><summary>¿El agente puede inventar precios o stock?</summary><p>No. Precios, stock, horarios y disponibilidad salen de tu información cargada, no de lo que "recuerda" la IA. Lo que no sabe, lo pasa a tu equipo.</p></details>
           <details><summary>¿Puedo vender productos y agendar citas a la vez?</summary><p>Sí. Elige el modo de tu negocio y puedes sumar el punto de venta, el catálogo web y los reportes según tu plan.</p></details>
-          <details><summary>¿Cuánto cuesta empezar?</summary><p>Puedes empezar a probar sin costo. Los planes y los paquetes de conversaciones están más arriba, con una calculadora para ver cuántas ventas necesitas para pagarlos.</p></details>
+          <% if (locals.tarifa) { %>
+          <details><summary>¿Qué es un crédito?</summary><p>Es la unidad de consumo. Una conversación nueva usa <%= tarifa.conversacion %> créditos, cada respuesta con inteligencia artificial <%= tarifa.turno %> y cada mensaje de plantilla, como un recordatorio, <%= tarifa.plantilla %>. Si se terminan, tu agente sigue atendiendo con menús, sin IA.</p></details>
+          <% } %>
+          <details><summary>¿Cuánto cuesta empezar?</summary><p>Puedes empezar a probar sin costo. Los planes y los paquetes de <%= locals.U ? U.plural : 'conversaciones' %> están más arriba, con una calculadora para ver cuántas ventas necesitas para pagarlos.</p></details>
           <details><summary>¿Mis clientes reciben mensajes que yo no autoricé?</summary><p>No. Los recordatorios y los pedidos de comentarios los activas tú, por negocio, y respetan horarios de descanso.</p></details>
         </div>
       </div>

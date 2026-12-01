@@ -40,12 +40,12 @@
 <div class="gauge">
   <div class="gauge-top">
     <div>
-      <span class="gauge-num"><%= consumo.totalDisponible.toLocaleString('es-BO') %></span>
+      <span class="gauge-num"><%= consumo.totalDisponible.toLocaleString('en-US') %></span>
       <span class="gauge-sub">conversaciones disponibles</span>
     </div>
     <span class="gauge-sub">
-      Del plan: <strong><%= consumo.incluidasUsadas.toLocaleString('es-BO') %></strong> de
-      <strong><%= consumo.ilimitado ? 'Ilimitado' : consumo.incluidasTotal.toLocaleString('es-BO') %></strong> usadas<% if (!consumo.ilimitado) { %> (<%= consumo.porcentajeUsado %>%)<% } %>
+      Del plan: <strong><%= consumo.incluidasUsadas.toLocaleString('en-US') %></strong> de
+      <strong><%= consumo.ilimitado ? 'Ilimitado' : consumo.incluidasTotal.toLocaleString('en-US') %></strong> usadas<% if (!consumo.ilimitado) { %> (<%= consumo.porcentajeUsado %>%)<% } %>
     </span>
   </div>
   <div class="bar-lg">
@@ -67,21 +67,21 @@
 <% } %>
 
 <div class="admin-stats">
-  <div class="stat-card"><span class="stat-num"><%= consumo.ilimitado ? 'Sin tope' : consumo.incluidasDisponibles.toLocaleString('es-BO') %></span><span class="stat-label">Del plan (este mes)</span></div>
-  <div class="stat-card stat-new"><span class="stat-num"><%= consumo.extraDisponible.toLocaleString('es-BO') %></span><span class="stat-label">Saldo de paquetes (de <%= consumo.extraComprado.toLocaleString('es-BO') %> comprados)</span></div>
+  <div class="stat-card"><span class="stat-num"><%= consumo.ilimitado ? 'Sin tope' : consumo.incluidasDisponibles.toLocaleString('en-US') %></span><span class="stat-label">Del plan (este mes)</span></div>
+  <div class="stat-card stat-new"><span class="stat-num"><%= consumo.extraDisponible.toLocaleString('en-US') %></span><span class="stat-label">Saldo de paquetes (de <%= consumo.extraComprado.toLocaleString('en-US') %> comprados)</span></div>
   <div class="stat-card stat-done"><span class="stat-num"><%= consumo.paquetesVigentes %></span><span class="stat-label">Paquetes vigentes</span></div>
   <div class="stat-card"><span class="stat-num"><%= valores.planFin ? new Date(valores.planFin).toLocaleDateString('es-BO') : 'Sin fecha' %></span><span class="stat-label">Vence el</span></div>
 </div>
 
 <% } else { %>
 <%
-  var nf = function (n) { return Number(n).toLocaleString('es-BO'); };
+  var nf = function (n) { return Number(n).toLocaleString('en-US'); };
 %>
 <div class="gauge">
   <div class="gauge-top">
     <div>
       <span class="gauge-num"><%= nf(creditos.total) %></span>
-      <span class="gauge-sub">créditos disponibles · equivale a unas <%= nf(creditos.equivaleConversaciones) %> conversaciones</span>
+      <span class="gauge-sub">créditos disponibles · alcanza para unas <%= nf(creditos.equivaleConversaciones) %> conversaciones</span>
     </div>
     <span class="gauge-sub">Del plan: <strong><%= nf(creditos.delPlan) %></strong> · Comprados y otros: <strong><%= nf(creditos.comprados) %></strong></span>
   </div>
@@ -115,7 +115,7 @@
       <tr><td>Plan</td><td><strong><%= valores.planNombre %></strong></td></tr>
       <tr><td>Módulos</td><td><%= valores.modulos.map(function (m) { return nombresModulo[m] || m; }).join(' + ') %></td></tr>
       <tr><td>Vigencia</td><td><%= valores.planInicio ? new Date(valores.planInicio).toLocaleDateString('es-BO') : '—' %> → <%= valores.planFin ? new Date(valores.planFin).toLocaleDateString('es-BO') : 'sin vencimiento' %></td></tr>
-      <tr><td><%= creditos ? 'Créditos incluidos' : 'Conversaciones incluidas' %></td><td><%= valores.limites.convIncluidas === null ? 'Ilimitados' : (creditos ? (suscripcion.creditosMes !== null && suscripcion.creditosMes !== undefined ? suscripcion.creditosMes : (plan.creditosMes !== null && plan.creditosMes !== undefined ? plan.creditosMes : valores.limites.convIncluidas * 5)).toLocaleString('es-BO') : valores.limites.convIncluidas.toLocaleString('es-BO')) + ' por mes' %></td></tr>
+      <tr><td><%= creditos ? 'Créditos incluidos' : 'Conversaciones incluidas' %></td><td><%= valores.limites.convIncluidas === null ? 'Ilimitados' : (creditos ? (suscripcion.creditosMes !== null && suscripcion.creditosMes !== undefined ? suscripcion.creditosMes : (plan.creditosMes !== null && plan.creditosMes !== undefined ? plan.creditosMes : valores.limites.convIncluidas * 5)).toLocaleString('en-US') : valores.limites.convIncluidas.toLocaleString('en-US')) + ' por mes' %></td></tr>
       <tr><td>Productos permitidos</td><td><%= topeTexto(valores.limites.maxProductos) %></td></tr>
       <tr><td>Usuarios permitidos</td><td><%= topeTexto(valores.limites.maxUsuarios) %></td></tr>
       <% [['maxAdmins', 'Administradores'], ['maxCajeros', 'Cajeros'], ['maxStaff', 'Colaboradores'], ['maxProfesionales', 'Profesionales']].forEach(function (r) { if (valores.limites[r[0]] !== null && valores.limites[r[0]] !== undefined) { %>

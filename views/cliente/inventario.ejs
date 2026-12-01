@@ -57,7 +57,7 @@
           <tr class="<%= p.stockMostrado === 0 ? 'is-done' : '' %>" data-item data-texto="<%= p.nombre %> <%= p.sku || '' %> <%= p.categoria ? p.categoria.nombre : '' %>" data-categoria="<%= p.categoria ? p.categoria.nombre : '' %>" data-tags="<%= estadoDe(p) %>">
             <td><strong><%= p.nombre %></strong><% if (p.tieneVariantes) { %> <span class="muted" style="font-size:.75rem">(por variante)</span><% } %></td>
             <td class="muted"><%= p.categoria ? p.categoria.nombre : '—' %></td>
-            <td class="num"><%= simboloCatalogo %> <%= Number(p.precio).toFixed(2) %></td>
+            <td class="num"><%= simboloCatalogo %> <%= dinero(Number(p.precio)) %></td>
             <td>
               <span class="badge <%= p.stockMostrado === 0 ? 'badge-off' : (p.stockMostrado <= 5 ? 'badge-star' : 'badge-new') %>">
                 <%= p.stockMostrado %> unidades

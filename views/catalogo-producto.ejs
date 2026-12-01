@@ -187,7 +187,7 @@
         <% var stockBase = variantes.length ? variantes.reduce(function(s,v){return s+v.stock}, 0) : producto.stock; %>
 
         <div class="compra-card">
-          <p class="precio" id="precio-mostrado"><%= simboloCatalogo %> <%= Number(producto.precio).toFixed(2) %></p>
+          <p class="precio" id="precio-mostrado"><%= simboloCatalogo %> <%= dinero(Number(producto.precio)) %></p>
 
           <% if (variantes.length > 1 && colores && colores.length > 1) { %>
             <div class="campo">
@@ -331,7 +331,7 @@
       var tallaSeleccionada = null;
 
       function capitalizar(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t; }
-      function formatearPrecio(n) { return simbolo + ' ' + Number(n).toFixed(2); }
+      function formatearPrecio(n) { return simbolo + ' ' + Number(Number(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
       function variantesDeColor(color) { return variantes.filter(function (v) { return !color || v.color === color; }); }
 
       function pintarSwatches() {

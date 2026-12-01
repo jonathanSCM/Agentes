@@ -11,7 +11,7 @@
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= stats.total %></span><span class="stat-label">Pedidos</span></div>
   <div class="stat-card stat-new"><span class="stat-num"><%= stats.nuevos %></span><span class="stat-label">Nuevos</span></div>
-  <div class="stat-card stat-done"><span class="stat-num"><%= simboloCatalogo %> <%= stats.total_bs.toLocaleString('es-BO') %></span><span class="stat-label">Total vendido</span></div>
+  <div class="stat-card stat-done"><span class="stat-num"><%= simboloCatalogo %> <%= stats.total_bs.toLocaleString('en-US') %></span><span class="stat-label">Total vendido</span></div>
 </div>
 
 <% if (pedidos.length === 0) { %>
@@ -41,7 +41,7 @@
                 <% } %>
               <% } %>
             </td>
-            <td class="num"><%= simboloCatalogo %> <%= Number(p.total).toFixed(2) %></td>
+            <td class="num"><%= simboloCatalogo %> <%= dinero(Number(p.total)) %></td>
             <td><span class="badge <%= p.estado === 'ENTREGADO' ? 'badge-new' : (p.estado === 'CANCELADO' ? 'badge-off' : 'badge-done') %>"><%= p.estado %></span></td>
             <td class="actions-cell" onclick="event.stopPropagation()">
               <% if (p.estado === 'NUEVO') { %>

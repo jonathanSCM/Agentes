@@ -13,7 +13,7 @@
 
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= cantidad %></span><span class="stat-label">Ventas cobradas</span></div>
-  <div class="stat-card stat-new"><span class="stat-num"><%= simboloCatalogo %> <%= totalVendido.toFixed(2) %></span><span class="stat-label">Total vendido</span></div>
+  <div class="stat-card stat-new"><span class="stat-num"><%= simboloCatalogo %> <%= dinero(totalVendido) %></span><span class="stat-label">Total vendido</span></div>
 </div>
 
 <form method="GET" action="/panel/ventas" class="filtros-ventas">
@@ -41,7 +41,7 @@
             <td><%= v.cajero ? v.cajero.nombre : '—' %></td>
             <td><%= v.clienteNombre || '—' %></td>
             <td><%= v.pagos.map(function (p) { return etiquetas[p.metodo]; }).join(' + ') %></td>
-            <td class="num"><strong><%= simboloCatalogo %> <%= Number(v.total).toFixed(2) %></strong></td>
+            <td class="num"><strong><%= simboloCatalogo %> <%= dinero(Number(v.total)) %></strong></td>
             <td><span class="badge <%= v.estado === 'ANULADA' ? 'badge-anulada' : 'badge-new' %>"><%= v.estado === 'ANULADA' ? 'Anulada' : 'Cobrada' %></span></td>
           </tr>
         <% }); %>

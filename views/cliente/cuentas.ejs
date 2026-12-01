@@ -1,6 +1,6 @@
 <%- include('partials/inicio') %>
 <%
-  var m = function (c) { return simboloCatalogo + ' ' + (c / 100).toFixed(2); };
+  var m = function (c) { return simboloCatalogo + ' ' + dinero((c / 100)); };
 %>
 
 <div class="page-head page-head-row">
@@ -50,7 +50,7 @@
             <td class="nowrap"><strong><%= c.hora %></strong></td>
             <td><%= c.cliente %></td>
             <td><%= c.servicio %><% if (c.recurso) { %> <span class="muted">· <%= c.recurso %></span><% } %></td>
-            <td class="num"><%= c.precio === null ? '—' : simboloCatalogo + ' ' + c.precio.toFixed(2) %></td>
+            <td class="num"><%= c.precio === null ? '—' : simboloCatalogo + ' ' + dinero(c.precio) %></td>
             <td><form method="POST" action="/panel/cuentas/cita/<%= c.id %>" class="inline-form"><button class="btn btn-primary btn-chico" type="submit">Abrir cuenta</button></form></td>
           </tr>
         <% }); %>

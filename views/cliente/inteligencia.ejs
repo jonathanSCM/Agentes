@@ -1,7 +1,7 @@
 <%- include('partials/inicio') %>
 <%
   var S = simbolo;
-  var m2 = function (n) { return Number(n || 0).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var m2 = function (n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var K = d.kpis;
   var serieConDatos = d.serieTicket.filter(function (x) { return x.ticket !== null; });
   var maxT = Math.max.apply(null, serieConDatos.map(function (x) { return x.ticket; }).concat([1]));

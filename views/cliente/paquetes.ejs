@@ -12,7 +12,7 @@
 <div class="gauge">
   <div class="gauge-top">
     <div>
-      <span class="gauge-num"><%= enCreditos ? saldoCreditos.toLocaleString('es-BO') : (consumo.ilimitado ? 'Ilimitadas' : consumo.totalDisponible.toLocaleString('es-BO')) %></span>
+      <span class="gauge-num"><%= enCreditos ? saldoCreditos.toLocaleString('en-US') : (consumo.ilimitado ? 'Ilimitadas' : consumo.totalDisponible.toLocaleString('en-US')) %></span>
       <span class="gauge-sub"><%= U %> disponibles ahora</span>
     </div>
   </div>
@@ -27,9 +27,9 @@
       <div class="buy-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
         <% paquetes.forEach(function (p) { %>
           <button type="button" class="buy-card" data-cantidad="<%= p.unidades %>" style="text-align:left;cursor:pointer">
-            <span class="buy-qty"><%= p.unidades.toLocaleString('es-BO') %></span>
+            <span class="buy-qty"><%= p.unidades.toLocaleString('en-US') %></span>
             <span class="buy-lbl"><%= U %></span>
-            <span class="buy-unit">≈ <%= simboloMoneda(p.precio.moneda) %> <%= p.precio.precio.toFixed(2) %></span>
+            <span class="buy-unit">≈ <%= simboloMoneda(p.precio.moneda) %> <%= dinero(p.precio.precio) %></span>
           </button>
         <% }); %>
       </div>
@@ -60,7 +60,7 @@
         <% solicitudes.forEach(function (s) { %>
           <tr>
             <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleDateString('es-BO') %></td>
-            <td class="num"><%= s.cantidad.toLocaleString('es-BO') %><%= s.estado === 'APROBADA' && s.cantidadAprobada !== s.cantidad ? ' (cargadas ' + s.cantidadAprobada.toLocaleString('es-BO') + ')' : '' %></td>
+            <td class="num"><%= s.cantidad.toLocaleString('en-US') %><%= s.estado === 'APROBADA' && s.cantidadAprobada !== s.cantidad ? ' (cargadas ' + s.cantidadAprobada.toLocaleString('en-US') + ')' : '' %></td>
             <td><span class="badge <%= s.estado === 'APROBADA' ? 'badge-new' : (s.estado === 'RECHAZADA' ? 'badge-off' : 'badge-done') %>"><%= s.estado === 'PENDIENTE' ? 'Esperando confirmación' : (s.estado === 'APROBADA' ? 'Cargado' : 'Rechazado') %></span></td>
             <td class="muted"><%= s.respuesta || '' %></td>
           </tr>

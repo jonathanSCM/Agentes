@@ -34,7 +34,7 @@
                       <div class="tc-nombre"><%= p.nombre %></div>
                       <div class="tc-precio">
                         <span class="tc-cur"><%= simboloMoneda(p.precio.moneda) %></span>
-                        <span class="tc-num"><%= p.precio.mensualidad.toLocaleString('es-BO') %></span>
+                        <span class="tc-num"><%= p.precio.mensualidad.toLocaleString('en-US') %></span>
                         <span class="tc-per">/mes</span>
                       </div>
                       <a class="btn <%= p.recomendado ? 'btn-primary' : 'btn-ghost' %>" href="/registro?plan=<%= p.id %>">
@@ -46,12 +46,12 @@
               </thead>
               <tbody>
                 <tr>
-                  <td class="col-fila">Conversaciones incluidas / mes</td>
-                  <% planes.forEach(function (p) { %><td class="<%= p.recomendado ? 'col-reco' : '' %>"><%= p.convIncluidas.toLocaleString('es-BO') %></td><% }); %>
+                  <td class="col-fila"><%= locals.U && U.activo ? 'Créditos incluidos' : 'Conversaciones incluidas' %> / mes</td>
+                  <% planes.forEach(function (p) { %><td class="<%= p.recomendado ? 'col-reco' : '' %>"><%= (locals.U ? U.delPlan(p) : p.convIncluidas).toLocaleString('en-US') %></td><% }); %>
                 </tr>
                 <tr>
                   <td class="col-fila">Productos en el catálogo</td>
-                  <% planes.forEach(function (p) { %><td class="<%= p.recomendado ? 'col-reco' : '' %>">Hasta <%= p.maxProductos.toLocaleString('es-BO') %></td><% }); %>
+                  <% planes.forEach(function (p) { %><td class="<%= p.recomendado ? 'col-reco' : '' %>">Hasta <%= p.maxProductos.toLocaleString('en-US') %></td><% }); %>
                 </tr>
                 <tr>
                   <td class="col-fila">Usuarios del panel</td>

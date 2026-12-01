@@ -72,9 +72,9 @@
         <li>
           <div>
             <div class="nombre"><%= i.nombre %></div>
-            <div class="precio"><%= simboloCatalogo %> <%= Number(i.precio).toFixed(2) %> c/u</div>
+            <div class="precio"><%= simboloCatalogo %> <%= dinero(Number(i.precio)) %> c/u</div>
           </div>
-          <div class="subtotal"><%= simboloCatalogo %> <%= (Number(i.precio) * i.cantidad).toFixed(2) %></div>
+          <div class="subtotal"><%= simboloCatalogo %> <%= dinero((Number(i.precio) * i.cantidad)) %></div>
           <div class="controles">
             <% ['menos', 'mas'].forEach(function (op) { %>
               <% if (op === 'mas') { %><span class="cant" aria-label="Cantidad"><%= i.cantidad %></span><% } %>
@@ -100,7 +100,7 @@
       <% }); %>
     </ul>
 
-    <div class="total"><span>Total</span><strong><%= simboloCatalogo %> <%= Number(cw.total).toFixed(2) %></strong></div>
+    <div class="total"><span>Total</span><strong><%= simboloCatalogo %> <%= dinero(Number(cw.total)) %></strong></div>
 
     <div class="acciones">
       <% if (numeroWhatsapp) { %>

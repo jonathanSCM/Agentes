@@ -162,11 +162,11 @@ async function main() {
   for (const p of PAQUETES) {
     const existente = await prisma.paquete.findFirst({ where: { cantidad: p.cantidad } });
     if (existente) {
-      console.log(`  - ${p.cantidad.toLocaleString('es')} conv. (ya existia, no se toco)`);
+      console.log(`  - ${p.cantidad.toLocaleString('en-US')} conv. (ya existia, no se toco)`);
       continue;
     }
     await prisma.paquete.create({ data: p });
-    console.log(`  - ${p.cantidad.toLocaleString('es')} conv. -> US$ ${p.precioUsd} (creado)`);
+    console.log(`  - ${p.cantidad.toLocaleString('en-US')} conv. -> US$ ${p.precioUsd} (creado)`);
   }
 
   const totalPlanes = await prisma.plan.count();

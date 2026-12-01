@@ -1,0 +1,14 @@
+/* Paginas legales: texto de lectura larga. */
+.legal { max-width: 760px; padding-block: 2.5rem 4rem; line-height: 1.7; }
+.legal h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 1.6rem 0 .4rem; }
+.legal h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+.legal ul, .legal ol { padding-left: 1.2rem; }
+.legal ul { list-style: disc; }
+.legal ol { list-style: decimal; }
+.legal li { margin-bottom: .35rem; }
+.legal article a { text-decoration: underline; overflow-wrap: anywhere; }
+.legal-meta { color: var(--muted); }
+.legal-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; padding-bottom: .8rem; border-bottom: 1px solid var(--border); }
+.legal-nav a { color: var(--muted); }
+.legal-nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.legal-en { margin-top: 2.5rem; border-top: 1px solid var(--border); }

@@ -5,7 +5,7 @@
   var lineas = P.items.map(function (i) { return { itemId: i.itemId, productoId: i.productoId, varianteId: i.varianteId, nombre: i.nombre, precio: i.precio, cantidad: String(i.cantidad), editable: i.editable, original: i.cantidad }; });
   var guardando = false; var timer = null;
   var aC = function (n) { return Math.round(Number(n) * 100); };
-  var fmt = function (c) { return P.simbolo + ' ' + (c / 100).toFixed(2); };
+  var fmt = function (c) { return P.simbolo + ' ' + Number((c / 100)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   function error(msg) { var e = $('pedError'); if (!msg) { e.hidden = true; return; } e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: 'nearest' }); }
 
   function calcular() {
@@ -21,7 +21,7 @@
   }
   function pie() {
     var r = calcular();
-    $('pedTotal').textContent = (r.total / 100).toFixed(2);
+    $('pedTotal').textContent = Number((r.total / 100)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     var d = r.total - P.totalOriginal;
     $('pedDiferencia').textContent = r.pagadoAlto ? 'Con estos cambios el total queda por debajo de lo que el cliente ya pagó (' + fmt(P.pagado) + ').'
       : (d === 0 ? '' : (d > 0 ? 'Sube ' + fmt(d) : 'Baja ' + fmt(-d)) + ' respecto del pedido original' + (P.pagado > 0 && d > 0 ? ' (se cobra solo esa diferencia).' : '.'));

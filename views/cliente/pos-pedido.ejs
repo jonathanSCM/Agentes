@@ -1,6 +1,6 @@
 <%- include('partials/inicio') %>
 <%
-  var m = function (n) { return simboloCatalogo + ' ' + Number(n).toFixed(2); };
+  var m = function (n) { return simboloCatalogo + ' ' + dinero(Number(n)); };
   var cobrable = ['NUEVO', 'CONFIRMADO'].indexOf(pedido.estado) !== -1;
   var cliente = pedido.cliente ? (pedido.cliente.nombre || pedido.cliente.nombrePerfil || pedido.cliente.telefono) : '';
   var eligio = pedido.formaPago && pedido.formaPago !== 'EFECTIVO' ? pedido.formaPago : '';
@@ -102,7 +102,7 @@
     var clave = 'ped-' + <%= pedido.id %> + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     var cont = document.getElementById('pagosPedido');
     var aC = function (v) { return Math.round(parseFloat(String(v).replace(',', '.')) * 100) || 0; };
-    var fmt = function (c) { return SIMBOLO + ' ' + (c / 100).toFixed(2); };
+    var fmt = function (c) { return SIMBOLO + ' ' + Number((c / 100)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
     function fila(metodo, centavos) {
       var f = document.createElement('div'); f.className = 'pos-pago';
@@ -203,7 +203,7 @@
           btn.textContent = <%- JSON.stringify(ventaDelPedido ? 'Marcar como entregado' : 'Entregar pedido') %>;
           if (!d.ok) { err.textContent = d.error || 'No se pudo entregar.'; err.hidden = false; btn.disabled = false; return; }
           document.getElementById('formEntregaPedido').hidden = true;
-          document.getElementById('resumenListo').textContent = 'Venta V-' + String(d.venta.numero).padStart(4, '0') + ' por ' + <%- JSON.stringify(simboloCatalogo) %> + ' ' + Number(d.venta.total).toFixed(2) + ', ya pagada. El cliente recibió el aviso de entrega por WhatsApp si la conversación sigue abierta.';
+          document.getElementById('resumenListo').textContent = 'Venta V-' + String(d.venta.numero).padStart(4, '0') + ' por ' + <%- JSON.stringify(simboloCatalogo) %> + ' ' + Number(Number(d.venta.total)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ', ya pagada. El cliente recibió el aviso de entrega por WhatsApp si la conversación sigue abierta.';
           document.getElementById('verRecibo').href = d.venta.reciboUrl + '?imprimir=1';
           document.getElementById('listoPedido').hidden = false;
         })

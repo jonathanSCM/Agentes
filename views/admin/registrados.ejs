@@ -50,7 +50,7 @@
                 <span class="muted"><%= e.consumo.incluidasUsadas %> / <%= e.consumo.ilimitado ? 'Ilimitado' : e.consumo.incluidasTotal %></span>
               <% } else { %>—<% } %>
             </td>
-            <td class="num"><%= e.consumo ? e.consumo.extraDisponible.toLocaleString('es-BO') : '—' %></td>
+            <td class="num"><%= e.consumo ? e.consumo.extraDisponible.toLocaleString('en-US') : '—' %></td>
             <td class="nowrap muted"><%= new Date(e.createdAt).toLocaleDateString('es-BO') %></td>
             <td class="actions-cell">
               <% if (e.suscripcion && ['MOROSA', 'CANCELADA'].includes(e.suscripcion.estado)) { %>

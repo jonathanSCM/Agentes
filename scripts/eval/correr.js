@@ -1,3 +1,4 @@
+const { dinero } = require('../../public/js/formato');
 'use strict';
 // Evaluación del bot de productos con conversaciones guion (scripts/eval/escenarios.js).
 //
@@ -45,8 +46,7 @@ const { costoUSD } = require('../../lib/services/costoIA');
 const fixture = require('./fixture');
 const { ESCENARIOS, LISTA_DEL_SISTEMA } = require('./escenarios');
 
-const MONTO = /(?:Bs\.?|US\$|\$|USD|BOB)\s?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s?(?:Bs\b|bolivianos|d[oó]lares)/gi;
-const montosDe = (texto) => [...String(texto).matchAll(MONTO)].map((m) => Number(String(m[1] || m[2]).replace(',', '.'))).filter(Number.isFinite);
+const { montosDe } = require('../../lib/services/guardia');
 const TEXTO_ERROR = /problema t[eé]cnico|no pude consultar la disponibilidad/i;
 const AFIRMA_PEDIDO = /qued[oó] registrado|pedido #\d+ (creado|registrado)|ya registr[eé] tu pedido/i;
 
@@ -186,7 +186,7 @@ async function juzgar(esc, transcripcion) {
         costo: corridas.reduce((s, c) => s + c.costo, 0), corridas,
       };
       reporte.push(r);
-      const col = SIN_IA ? '' : `  ${String(r.llamadas.toFixed(1)).padStart(4)} llam  ${String(r.tokens).padStart(6)} tok`;
+      const col = SIN_IA ? '' : `  ${String(dinero(r.llamadas, 1)).padStart(4)} llam  ${String(r.tokens).padStart(6)} tok`;
       console.log(`${r.passK ? '✔' : '✖'} ${esc.id.padEnd(24)} ${aprobadas}/${K}  ${String(r.msPorMensaje).padStart(5)} ms/msj${col}  ${esc.descripcion}`);
       for (const c of corridas.filter((x) => !x.ok)) for (const f of [...new Set(c.fallas)]) console.log(`     · ${f}`);
     }
@@ -199,7 +199,7 @@ async function juzgar(esc, transcripcion) {
   const costoTotal = reporte.reduce((s, r) => s + r.costo, 0);
   const tokensTotal = reporte.reduce((s, r) => s + r.tokens * K, 0);
   console.log(`\nAprobados (todas las corridas): ${ok}/${reporte.length}   ·   seguridad: ${seg.filter((r) => r.passK).length}/${seg.length}`);
-  if (!SIN_IA) console.log(`Consumo de IA: ${tokensTotal} tokens · costo estimado US$ ${costoTotal.toFixed(4)}`);
+  if (!SIN_IA) console.log(`Consumo de IA: ${tokensTotal} tokens · costo estimado US$ ${dinero(costoTotal, 4)}`);
 
   const dir = path.join(__dirname, '..', '..', 'data', 'evals');
   fs.mkdirSync(dir, { recursive: true });

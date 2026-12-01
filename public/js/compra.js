@@ -7,7 +7,7 @@
   var timer = null;
 
   function aCentavos(v) { var n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) : NaN; }
-  function dinero(c) { return (c / 100).toFixed(2); }
+  function dinero(c) { return Number((c / 100)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function error(msg) { var e = $('cmpError'); if (!msg) { e.hidden = true; return; } e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: 'nearest' }); }
 
   function dibujar() {
@@ -64,7 +64,7 @@
     if (!productos.length) { var li = document.createElement('li'); li.className = 'muted'; li.textContent = 'No encontré productos con eso.'; ul.appendChild(li); return; }
     productos.forEach(function (p) {
       var li = document.createElement('li'); var b = document.createElement('button'); b.type = 'button'; b.className = 'cmp-resultado';
-      var n = document.createElement('span'); n.textContent = p.nombre; var m = document.createElement('small'); m.textContent = 'Stock ' + p.stock + (p.costo !== null ? ' · costo ' + window.COMPRA.simbolo + ' ' + Number(p.costo).toFixed(2) : '');
+      var n = document.createElement('span'); n.textContent = p.nombre; var m = document.createElement('small'); m.textContent = 'Stock ' + p.stock + (p.costo !== null ? ' · costo ' + window.COMPRA.simbolo + ' ' + Number(Number(p.costo)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
       b.appendChild(n); b.appendChild(m); b.addEventListener('click', function () { agregar(p); }); li.appendChild(b); ul.appendChild(li);
     });
   }

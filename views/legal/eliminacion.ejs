@@ -1,0 +1,45 @@
+<p>Aquí se explica cómo pedir que se borren los datos tratados por <%= legal.sistema %>, el sistema de <%= legal.empresa %>.</p>
+
+<h2>Cómo pedir la eliminación</h2>
+<ol>
+  <li>
+    <% if (legal.correo) { %>
+      Escribe a <a href="mailto:<%= legal.correo %>?subject=Eliminaci%C3%B3n%20de%20datos"><%= legal.correo %></a> con el asunto “Eliminación de datos”.
+    <% } else { %>
+      Envía tu pedido desde el <a href="/#contacto">formulario de contacto</a> indicando “Eliminación de datos”.
+    <% } %>
+  </li>
+  <li>Indica quién eres:
+    <ul>
+      <li><strong>Cliente de un negocio:</strong> tu número de WhatsApp y el nombre del negocio al que escribiste.</li>
+      <li><strong>Titular de una cuenta:</strong> el nombre del negocio y el correo con el que te registraste.</li>
+    </ul>
+  </li>
+  <li>Verificaremos que el pedido venga de la persona titular. Podemos pedirte que confirmes desde ese número o correo.</li>
+  <li>Eliminaremos los datos en un plazo máximo de 30 días y te lo confirmaremos por el mismo medio.</li>
+</ol>
+
+<h2>Otras formas</h2>
+<ul>
+  <li><strong>Clientes:</strong> puedes pedírselo directamente al negocio. Desde su panel puede borrar por completo tu conversación y tus datos de cliente.</li>
+  <li><strong>Negocios:</strong> puedes desconectar tu número en la sección WhatsApp del panel y quitar el acceso de la aplicación en la configuración de tu cuenta de Meta Business (integraciones empresariales). Eso detiene el acceso; para borrar lo ya guardado, envíanos el pedido.</li>
+</ul>
+
+<h2>Qué se elimina</h2>
+<ul>
+  <li><strong>Cliente:</strong> conversaciones, mensajes, archivos, datos de contacto, preferencias y citas.</li>
+  <li><strong>Cuenta de negocio:</strong> usuarios, catálogo, configuración, conexión y token de WhatsApp, clientes, conversaciones, pedidos y citas.</li>
+</ul>
+
+<h2>Qué puede conservarse</h2>
+<p>Los registros de ventas, pagos o facturación que la ley obligue a guardar se conservan solo para ese fin y durante el plazo exigido. Las copias de seguridad se sobrescriben según su ciclo normal. Los mensajes que ya están en tu teléfono o en los servidores de WhatsApp dependen de WhatsApp y no se borran desde nuestro sistema.</p>
+
+<div class="legal-en" lang="en">
+  <h2>Data deletion instructions (English)</h2>
+  <% if (legal.correo) { %>
+    <p>Email <a href="mailto:<%= legal.correo %>?subject=Data%20deletion%20request"><%= legal.correo %></a> with the subject “Data deletion request”.</p>
+  <% } else { %>
+    <p>Send your request through our <a href="/#contacto">contact form</a>, stating “Data deletion request”.</p>
+  <% } %>
+  <p>Include your WhatsApp number and the business you contacted, or, if you own an account, your business name and sign-up email. After verifying your identity we delete the data within 30 days and confirm it. Records that the law requires us to keep are retained only for that purpose.</p>
+</div>

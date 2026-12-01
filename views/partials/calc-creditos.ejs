@@ -1,0 +1,57 @@
+<%
+  var opciones = planes.map(function (p) {
+    return { nombre: p.nombre, creditos: U.delPlan(p), precio: p.precio.mensualidad, simbolo: simboloMoneda(p.precio.moneda) };
+  }).filter(function (p) { return p.creditos > 0; }).sort(function (a, b) { return a.creditos - b.creditos; });
+%>
+<div class="calc-cred reveal" id="calcCreditos">
+  <div>
+    <h3>¿Cuántos créditos necesitas?</h3>
+    <p class="muted-text">Mueve los controles según tu negocio. Es una estimación: el consumo real depende de cada conversación.</p>
+
+    <label for="ccClientes">Clientes que te escriben al mes: <strong id="ccClientesVal"></strong></label>
+    <input id="ccClientes" class="slider-rango" type="range" min="20" max="2000" step="10" value="200" />
+
+    <label for="ccTurnos">Respuestas con IA por conversación: <strong id="ccTurnosVal"></strong></label>
+    <input id="ccTurnos" class="slider-rango" type="range" min="0" max="20" step="1" value="6" />
+
+    <label for="ccPlantillas">Recordatorios o avisos por cliente: <strong id="ccPlantillasVal"></strong></label>
+    <input id="ccPlantillas" class="slider-rango" type="range" min="0" max="4" step="1" value="1" />
+  </div>
+
+  <div class="calc-cred-res" aria-live="polite">
+    <span>Necesitas aproximadamente</span>
+    <b id="ccTotal"></b>
+    <span>créditos al mes</span>
+    <p id="ccPlan"></p>
+    <small>Conversación nueva: <%= tarifa.conversacion %> · Respuesta con IA: <%= tarifa.turno %> · Plantilla: <%= tarifa.plantilla %></small>
+    <a class="btn btn-primary btn-block" href="/registro">Probar gratis</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var tarifa = <%- JSON.stringify(tarifa) %>;
+    var planes = <%- JSON.stringify(opciones).replace(/</g, '\\u003c') %>;
+    var el = function (id) { return document.getElementById(id); };
+    var campos = ['ccClientes', 'ccTurnos', 'ccPlantillas'].map(el);
+    var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+
+    function pintar() {
+      var v = campos.map(function (c) {
+        var n = Number(c.value);
+        el(c.id + 'Val').textContent = fmt(n);
+        c.style.setProperty('--pct', ((n - c.min) / (c.max - c.min) * 100) + '%');
+        return n;
+      });
+      var total = v[0] * (tarifa.conversacion + v[1] * tarifa.turno + v[2] * tarifa.plantilla);
+      el('ccTotal').textContent = fmt(total);
+      var plan = planes.filter(function (p) { return p.creditos >= total; })[0];
+      var mayor = planes[planes.length - 1];
+      el('ccPlan').textContent = plan
+        ? 'Te alcanza con el plan ' + plan.nombre + ' (' + fmt(plan.creditos) + ' créditos, ' + plan.simbolo + ' ' + fmt(plan.precio) + ' al mes).'
+        : (mayor ? 'Supera nuestros planes: toma ' + mayor.nombre + ' y súmale un paquete de créditos.' : '');
+    }
+    campos.forEach(function (c) { c.addEventListener('input', pintar); });
+    pintar();
+  })();
+</script>

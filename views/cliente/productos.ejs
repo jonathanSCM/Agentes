@@ -69,7 +69,7 @@
         <div class="cat-cuerpo">
           <h3><%= p.nombre %></h3>
           <span class="cat-cat"><%= p.categoria ? p.categoria.nombre : 'Sin categoría' %></span>
-          <span class="cat-precio"><%= simboloCatalogo %> <%= Number(p.precio).toFixed(2) %></span>
+          <span class="cat-precio"><%= simboloCatalogo %> <%= dinero(Number(p.precio)) %></span>
           <div class="cat-stock"><strong><%= p.stockMostrado %></strong><span>en stock<%= p.tieneVariantes ? ' · con opciones' : '' %></span></div>
           <% if (!porCitas) { %>
             <% if (p.motivoOculto) { %><span class="badge badge-off" title="<%= p.motivoOculto %>" style="align-self:flex-start">El agente no lo ofrece</span><span class="cat-agente"><%= p.motivoOculto %></span>

@@ -1,6 +1,6 @@
 <%- include('partials/inicio') %>
 <%
-  var bs = function (n) { return 'Bs ' + Number(n).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var bs = function (n) { return 'Bs ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var pct = function (n) { return n === null ? '—' : n + '%'; };
   var ETQ = { OK: 'Rentable', PERDIDA: 'En pérdida', SIN_INGRESOS: 'Sin pagos en el período' };
   var t = r.totales;
@@ -19,8 +19,8 @@
 </form>
 
 <% if (!tipoCambio) { %><div class="alert-err" role="alert">No hay tipo de cambio guardado: los costos en dólares no se pueden pasar a bolivianos. Cargalo en <a href="/admin/costo-ia">Costo de IA</a>.</div><% } %>
-<% if (t.costoSinConvertirUsd > 0) { %><div class="alert-err" role="alert">US$ <%= t.costoSinConvertirUsd.toFixed(4) %> de costo son de días sin tipo de cambio: no están sumados al costo en Bs (no se inventa una conversión).</div><% } %>
-<% if (t.ingresosSinConvertir > 0) { %><div class="alert-err" role="alert">US$ <%= t.ingresosSinConvertir.toFixed(2) %> de pagos en dólares no se pudieron pasar a Bs por falta de tipo de cambio.</div><% } %>
+<% if (t.costoSinConvertirUsd > 0) { %><div class="alert-err" role="alert">US$ <%= dinero(t.costoSinConvertirUsd, 4) %> de costo son de días sin tipo de cambio: no están sumados al costo en Bs (no se inventa una conversión).</div><% } %>
+<% if (t.ingresosSinConvertir > 0) { %><div class="alert-err" role="alert">US$ <%= dinero(t.ingresosSinConvertir) %> de pagos en dólares no se pudieron pasar a Bs por falta de tipo de cambio.</div><% } %>
 
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= bs(t.ingresosBs) %></span><span class="stat-label">Ingresos (pagos confirmados)</span></div>

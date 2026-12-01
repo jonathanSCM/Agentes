@@ -1,6 +1,6 @@
 <%- include('partials/inicio') %>
 <%
-  var usd = function (n, d) { return 'US$ ' + Number(n).toFixed(d === undefined ? 2 : d); };
+  var usd = function (n, d) { return 'US$ ' + dinero(Number(n), d === undefined ? 2 : d); };
   var ETQ_ERROR = { SIN_SALDO: 'Sin saldo', LIMITE: 'Límite de velocidad', CAIDA: 'Caída del proveedor', TIMEOUT: 'Tiempo agotado', CLAVE_INVALIDA: 'Clave inválida', SOLICITUD_INVALIDA: 'Solicitud rechazada', DESCONOCIDO: 'Desconocido', ERROR: 'Error' };
 %>
 
@@ -14,10 +14,10 @@
 <% if (stats.sinTarifa > 0) { %><div class="alert-err" role="alert"><%= stats.sinTarifa %> llamada(s) usaron un modelo <strong>sin tarifa cargada</strong>: no tienen costo (no se inventa). Cargá su tarifa en <a href="/admin/costo-ia/ajustes#tarifas">Ajustes de costos</a>.</div><% } %>
 
 <div class="admin-stats">
-  <div class="stat-card"><span class="stat-num"><%= usd(stats.costoTotal) %></span><span class="stat-label">Costo total estimado<%= tipoCambio ? ' · Bs ' + stats.totalBs.toFixed(2) : '' %></span></div>
+  <div class="stat-card"><span class="stat-num"><%= usd(stats.costoTotal) %></span><span class="stat-label">Costo total estimado<%= tipoCambio ? ' · Bs ' + dinero(stats.totalBs) : '' %></span></div>
   <div class="stat-card"><span class="stat-num"><%= stats.costoPorConversacion === null ? '—' : usd(stats.costoPorConversacion, 4) %></span><span class="stat-label">Costo por conversación (<%= stats.conversaciones %> con IA)</span></div>
   <div class="stat-card"><span class="stat-num"><%= stats.costoPorMensaje === null ? '—' : usd(stats.costoPorMensaje, 4) %></span><span class="stat-label">Costo por mensaje del cliente</span></div>
-  <div class="stat-card"><span class="stat-num"><%= stats.totalLlamadas %></span><span class="stat-label">Llamadas completadas · <%= stats.llamadasPorMensaje.toFixed(2) %> por mensaje</span></div>
+  <div class="stat-card"><span class="stat-num"><%= stats.totalLlamadas %></span><span class="stat-label">Llamadas completadas · <%= dinero(stats.llamadasPorMensaje) %> por mensaje</span></div>
   <div class="stat-card <%= stats.totalFallidas ? 'stat-alerta' : '' %>"><span class="stat-num"><%= stats.totalFallidas %></span><span class="stat-label">Llamadas fallidas (no suman costo)</span></div>
   <div class="stat-card"><span class="stat-num"><%= (stats.latenciaMs / 1000).toFixed(1) %> s</span><span class="stat-label">Tiempo medio de respuesta de la IA</span></div>
   <div class="stat-card <%= stats.pctReintentos > 20 ? 'stat-new' : '' %>"><span class="stat-num"><%= stats.pctReintentos %>%</span><span class="stat-label">Del gasto es reintentos forzados</span></div>
@@ -59,7 +59,7 @@
     <thead><tr><th>Proveedor</th><th>Modelo</th><th>Servicio</th><th class="num">Llamadas</th><th class="num">Tokens</th><th class="num">Costo estimado</th></tr></thead>
     <tbody>
       <% modelos.forEach(function (m) { %>
-        <tr><td><%= m.proveedor %></td><td><%= m.modelo %></td><td><%= m.servicio === 'embedding' ? 'Búsqueda semántica' : (m.servicio === 'chat' ? 'Respuestas del agente' : m.servicio) %></td><td class="num"><%= m.llamadas %></td><td class="num"><%= m.tokens.toLocaleString('es') %></td><td class="num"><%= usd(m.costo, 4) %></td></tr>
+        <tr><td><%= m.proveedor %></td><td><%= m.modelo %></td><td><%= m.servicio === 'embedding' ? 'Búsqueda semántica' : (m.servicio === 'chat' ? 'Respuestas del agente' : m.servicio) %></td><td class="num"><%= m.llamadas %></td><td class="num"><%= m.tokens.toLocaleString('en-US') %></td><td class="num"><%= usd(m.costo, 4) %></td></tr>
       <% }); %>
     </tbody>
   </table>
@@ -85,9 +85,9 @@
           <td><a href="/admin/costo-ia/empresa/<%= e.empresaId %>">Ver detalle</a></td>
           <td class="num"><%= e.llamadas %></td>
           <td class="num"><%= e.fallidas || '—' %></td>
-          <td class="num"><%= e.promptTokens.toLocaleString('es') %></td>
-          <td class="num"><%= e.cachedTokens.toLocaleString('es') %></td>
-          <td class="num"><%= e.completionTokens.toLocaleString('es') %></td>
+          <td class="num"><%= e.promptTokens.toLocaleString('en-US') %></td>
+          <td class="num"><%= e.cachedTokens.toLocaleString('en-US') %></td>
+          <td class="num"><%= e.completionTokens.toLocaleString('en-US') %></td>
           <td class="num"><%= usd(e.costo, 4) %></td>
         </tr>
       <% }); %>

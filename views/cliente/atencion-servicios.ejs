@@ -44,7 +44,7 @@
         <% if (!s.activo) { %><span class="badge badge-done">Desactivado</span><% } %>
         <div class="muted">
           <%= s.duracionMin %> min<% if (s.bufferMin) { %> + <%= s.bufferMin %> de descanso<% } %>
-          <% if (s.precio !== null) { %> · <%= simboloCatalogo %> <%= Number(s.precio).toFixed(2) %><% } %>
+          <% if (s.precio !== null) { %> · <%= simboloCatalogo %> <%= dinero(Number(s.precio)) %><% } %>
           <% if (s.usaPersonas) { %> · hasta <%= s.maxPersonas %> personas<% } %>
         </div>
       </div>

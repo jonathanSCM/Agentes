@@ -40,8 +40,8 @@
             <td><strong><%= p.nombre %></strong><% if (!p.activo) { %> <span class="badge badge-anulada">Desactivado</span><% } %><% if (p.notas) { %><br><span class="muted cmp-nota"><%= p.notas %></span><% } %></td>
             <td><%= p.contacto || '—' %><% if (p.telefono) { %><br><a class="muted" href="https://wa.me/<%= String(p.telefono).replace(/\D/g, '') %>" target="_blank" rel="noopener noreferrer"><%= p.telefono %></a><% } %><% if (p.email) { %><br><span class="muted"><%= p.email %></span><% } %></td>
             <td class="num"><a href="/panel/compras-proveedor?proveedor=<%= p.id %>"><%= p.compras %></a></td>
-            <td class="num"><%= simboloCatalogo %> <%= p.comprado.toFixed(2) %></td>
-            <td class="num"><% if (p.deuda > 0) { %><strong class="cmp-deuda"><%= simboloCatalogo %> <%= p.deuda.toFixed(2) %></strong><% } else { %><span class="muted">—</span><% } %></td>
+            <td class="num"><%= simboloCatalogo %> <%= dinero(p.comprado) %></td>
+            <td class="num"><% if (p.deuda > 0) { %><strong class="cmp-deuda"><%= simboloCatalogo %> <%= dinero(p.deuda) %></strong><% } else { %><span class="muted">—</span><% } %></td>
             <td class="cmp-acciones">
               <% if (p.activo) { %><a class="btn btn-ghost" href="/panel/compras-proveedor/nueva?proveedor=<%= p.id %>">Comprar</a><% } %>
               <a class="btn btn-ghost" href="/panel/proveedores?editar=<%= p.id %>">Editar</a>

@@ -25,7 +25,7 @@
           <tr class="<%= s.estado !== 'PENDIENTE' ? 'is-done' : '' %>">
             <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleString('es-BO') %></td>
             <td><a href="/admin/registrados/<%= s.empresa.id %>/editar#plan"><strong><%= s.empresa.nombre %></strong></a></td>
-            <td><strong><%= s.planNombre %></strong><% if (s.plan) { %><br /><span class="muted"><%= s.plan.modulos.join(' + ') %> · Bs <%= Number(s.plan.mensualidadBs).toLocaleString('es-BO') %>/mes</span><% } %></td>
+            <td><strong><%= s.planNombre %></strong><% if (s.plan) { %><br /><span class="muted"><%= s.plan.modulos.join(' + ') %> · Bs <%= Number(s.plan.mensualidadBs).toLocaleString('en-US') %>/mes</span><% } %></td>
             <td class="nowrap"><%= s.meses %> <%= s.meses === 1 ? 'mes' : 'meses' %></td>
             <td style="max-width:260px"><%= s.nota || '—' %></td>
             <td>
@@ -73,11 +73,11 @@
           <tr class="<%= s.estado !== 'PENDIENTE' ? 'is-done' : '' %>">
             <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleString('es-BO') %></td>
             <td><a href="/admin/registrados/<%= s.empresa.id %>/editar"><strong><%= s.empresa.nombre %></strong></a></td>
-            <td class="num"><strong><%= s.cantidad.toLocaleString('es-BO') %></strong></td>
+            <td class="num"><strong><%= s.cantidad.toLocaleString('en-US') %></strong></td>
             <td style="max-width:320px"><%= s.nota %></td>
             <td>
               <span class="badge <%= s.estado === 'APROBADA' ? 'badge-new' : (s.estado === 'RECHAZADA' ? 'badge-off' : 'badge-done') %>"><%= s.estado %></span>
-              <% if (s.estado === 'APROBADA') { %><br /><span class="muted"><%= s.cantidadAprobada.toLocaleString('es-BO') %> cargadas</span><% } %>
+              <% if (s.estado === 'APROBADA') { %><br /><span class="muted"><%= s.cantidadAprobada.toLocaleString('en-US') %> cargadas</span><% } %>
               <% if (s.respuesta) { %><br /><span class="muted"><%= s.respuesta %></span><% } %>
             </td>
             <td class="actions-cell" style="min-width:260px">

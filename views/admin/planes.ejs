@@ -18,13 +18,13 @@
         <% if (p.recomendado) { %><span class="badge badge-star">Recomendado</span><% } %>
         <% if (!p.activo) { %><span class="badge badge-off">Inactivo</span><% } %>
       </h3>
-      <div class="plan-price">Bs <%= Number(p.mensualidadBs).toLocaleString('es-BO') %><small>/mes</small></div>
+      <div class="plan-price">Bs <%= Number(p.mensualidadBs).toLocaleString('en-US') %><small>/mes</small></div>
       <ul class="plan-meta">
         <li>Código: <b><%= p.codigo %></b></li>
-        <li>Implementación: <b>Bs <%= Number(p.implementacionBs).toLocaleString('es-BO') %></b></li>
-        <li>Primer pago: <b>Bs <%= Number(p.primerPagoBs).toLocaleString('es-BO') %></b></li>
-        <li>Conversaciones: <b><%= p.convIncluidas.toLocaleString('es-BO') %>/mes</b></li>
-        <li>Productos: <b><%= p.maxProductos.toLocaleString('es-BO') %></b></li>
+        <li>Implementación: <b>Bs <%= Number(p.implementacionBs).toLocaleString('en-US') %></b></li>
+        <li>Primer pago: <b>Bs <%= Number(p.primerPagoBs).toLocaleString('en-US') %></b></li>
+        <li>Conversaciones: <b><%= p.convIncluidas.toLocaleString('en-US') %>/mes</b></li>
+        <li>Productos: <b><%= p.maxProductos.toLocaleString('en-US') %></b></li>
         <li>Usuarios: <b><%= p.maxUsuarios %></b><% var porRolTxt = [['maxAdmins', 'admin'], ['maxStaff', 'colab.'], ['maxCajeros', 'cajeros'], ['maxProfesionales', 'profes.']].filter(function (k) { return p[k[0]] !== null && p[k[0]] !== undefined; }).map(function (k) { return p[k[0]] + ' ' + k[1]; }); %><% if (porRolTxt.length) { %> <span class="muted">(<%= porRolTxt.join(', ') %>)</span><% } %></li>
         <li>Modelo IA: <b><%= p.modeloIa %></b></li>
         <li>Marca blanca: <b><%= p.marcaBlanca ? 'Sí' : 'No' %></b></li>

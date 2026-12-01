@@ -29,7 +29,7 @@
   }
 
   // ---- Contadores: suben cuando entran en pantalla ----
-  var fmt = function (n) { return Math.round(n).toLocaleString('es-BO'); };
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
   var contar = function (el) {
     var meta = Number(el.getAttribute('data-count')); var pref = el.getAttribute('data-pref') || ''; var suf = el.getAttribute('data-suf') || '';
     if (quieto || !isFinite(meta)) { el.textContent = pref + fmt(meta) + suf; return; }
