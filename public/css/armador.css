@@ -1,0 +1,17 @@
+/* Armador de plan (landing, "Cambiar de plan" y guia de configuracion). Solo tokens. */
+.armador { display: grid; gap: .8rem; text-align: left; }
+.armador-modulos { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.armador-modulo { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: start; padding: .9rem 1rem; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 12px; cursor: pointer; }
+.armador-modulo:has(input:checked) { border-color: var(--rust); background: color-mix(in srgb, var(--rust) 8%, transparent); }
+.armador-modulo:has(input:focus-visible) { outline: 2px solid var(--rust); outline-offset: 2px; }
+.armador-modulo input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--rust); }
+.armador-texto { display: grid; gap: .15rem; }
+.armador-texto small { opacity: .75; line-height: 1.4; }
+.armador-precio { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.armador-total { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; justify-content: space-between; padding: 1rem; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.armador-total strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.armador-total small { font-size: .85rem; font-weight: 400; opacity: .75; }
+@media (max-width: 480px) {
+  .armador-modulo { grid-template-columns: auto 1fr; }
+  .armador-precio { grid-column: 2; }
+}

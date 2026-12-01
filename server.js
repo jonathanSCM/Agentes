@@ -299,6 +299,7 @@ app.get('/', async (req, res, next) => {
     res.render('index', {
       title: `${site.name} - ${site.tagline}`, planes, paquetes, pais, simboloMoneda, tarifa,
       destacadasPersonal, destacadasEmpresarial,
+      armador: await require('./lib/services/planModulos').combinaciones(),
     });
   } catch (err) { next(err); }
 });
@@ -843,7 +844,9 @@ app.post('/registro', async (req, res, next) => {
     req.session.empresaId = usuario.empresaId;
     req.session.clienteNombre = usuario.nombre;
     req.session.clienteRol = usuario.rol;
-    res.redirect('/panel?ok=' + encodeURIComponent('¡Bienvenido! Tu cuenta fue creada.'));
+    // Un negocio nuevo arranca en la guia de configuracion.
+    await require('./lib/services/onboarding').iniciar(usuario.empresaId);
+    res.redirect('/panel/guia');
   } catch (err) {
     if (err.codigo === 'EMAIL_DUPLICADO') {
       return res.status(400).render('registro', {
@@ -954,6 +957,7 @@ app.use('/panel', async (req, res, next) => {
       bandeja.contarNoLeidos(agenteIdsMenu),
     ]);
     res.locals.modulos = valoresPlan.modulos;
+    res.locals.guiaPendiente = req.session.clienteRol === 'OWNER' && require('./lib/services/onboarding').pendiente(empresa);
     if (valoresPlan.pruebaCreditos) res.locals.U = require('./lib/services/unidad').unidad({ CREDITOS_MODO: 'ACTIVO' });
     res.locals.topeTexto = planesCliente.topeTexto; // 'Ilimitado' si no hay tope
     res.locals.menu = menuPanel.construirMenu({
@@ -2022,17 +2026,32 @@ async function renderPlan(req, res, { error = null, datos = null, status = 200 }
   res.status(status).render('cliente/plan', {
     title: 'Cambiar de plan - Proshop', tituloPagina: 'Cambiar de plan', activo: 'plan',
     valores, consumo: resumen ? resumen.consumo : null, estado: resumen ? resumen.suscripcion.estado : null,
+    armador: await planModulos.combinaciones(), marcados: datos && datos.modulos ? [].concat(datos.modulos) : valores.modulos,
     planActualId: resumen ? resumen.suscripcion.planId : null, planes, solicitudes, meses: solicitudesPlan.MESES,
     nombresModulo: planesCliente.NOMBRES_MODULO, topeTexto: planesCliente.topeTexto, empresaNombre: empresa.nombre,
     mensaje: req.query.ok || null, error: error || req.query.err || null, datos,
   });
 }
+// Guia de configuracion de un negocio nuevo (/panel/guia).
+const onboarding = require('./lib/services/onboarding');
+require('./lib/rutasGuia')(app, {
+  requireCliente, requireRol,
+  subirImagenes: upload.fields([{ name: 'qr', maxCount: 1 }, { name: 'logo', maxCount: 1 }]),
+  publicar: async (req) => {
+    const una = async (campo) => { const n = await convertirFotosAJpg((req.files && req.files[campo]) || []); return n.length ? urlPublicaDeArchivo(req, n[0]) : null; };
+    return { qr: await una('qr'), logo: await una('logo') };
+  },
+});
+
+// Plan a medida por modulos.
+const planModulos = require('./lib/services/planModulos');
 app.get('/panel/plan', requireCliente, requireRol('OWNER'), async (req, res, next) => {
   try { await renderPlan(req, res); } catch (err) { next(err); }
 });
 app.post('/panel/plan/solicitar', requireCliente, requireRol('OWNER'), async (req, res, next) => {
   try {
-    await solicitudesPlan.crear(req.session.empresaId, { planId: req.body.planId, meses: req.body.meses, nota: req.body.nota });
+    const aMedida = req.body.aMedida === '1';
+    await solicitudesPlan.crear(req.session.empresaId, { planId: req.body.planId, meses: req.body.meses, nota: req.body.nota, modulos: aMedida ? [].concat(req.body.modulos || []) : undefined });
     res.redirect('/panel/plan?ok=' + encodeURIComponent('Pedido enviado. Apenas confirmemos tu pago, cambiamos tu plan y te avisamos.'));
   } catch (err) {
     if (err.codigo === 'SOLICITUD') return renderPlan(req, res, { error: err.message, datos: req.body, status: 400 });
@@ -2929,7 +2948,7 @@ app.get('/panel/configuracion', requireCliente, requireRol('OWNER', 'ADMIN'), as
 
 // Monedas en las que un negocio puede tener cargado su catalogo. El bot
 // escribe los precios con la que este elegida aca y nunca convierte a otra.
-const MONEDAS_CATALOGO = ['BOB', 'USD', 'PEN'];
+const MONEDAS_CATALOGO = Object.keys(require('./lib/services/paises').MONEDAS);
 
 app.post('/panel/configuracion', requireCliente, requireRol('OWNER', 'ADMIN'), upload.fields([{ name: 'qr', maxCount: 1 }, { name: 'logo', maxCount: 1 }]), async (req, res, next) => {
   const { nombre, numeroWhatsapp, mensajeBienvenida, tono, estado, instrucciones, derivarAHumano, aceptaEfectivo, aceptaTarjeta, aceptaQr, flujoDeterminista, mensajesPrefabricados, quitarQr, moneda, direccionTienda, tiendaLat, tiendaLng, preguntasIniciales, colorPrimario, colorSecundario, quitarLogo, plantillaCatalogo, temaProducto } = req.body || {};
@@ -5313,6 +5332,22 @@ app.get('/admin/agentes', requireAuth, async (req, res, next) => {
 // --- Planes ---
 // Muestra TODOS los planes (activos e inactivos): esta es la pantalla de
 // gestion, no la vitrina publica (esa sigue filtrando por activo en "/").
+// Precio y creditos de cada modulo del plan a medida (superadmin).
+app.get('/admin/modulos', requireAuth, async (req, res, next) => {
+  try {
+    res.render('admin/modulos', { title: 'Módulos - Proshop', tituloPagina: 'Módulos', activo: 'modulos', ...(await planModulos.combinaciones()), mensaje: req.query.ok || null, error: req.query.err || null });
+  } catch (err) { next(err); }
+});
+app.post('/admin/modulos/:codigo', requireAuth, async (req, res, next) => {
+  try {
+    await planModulos.guardarPrecio(req.params.codigo, req.body || {});
+    res.redirect('/admin/modulos?ok=' + encodeURIComponent('Precio guardado.'));
+  } catch (err) {
+    if (err.codigo === 'SOLICITUD') return res.redirect('/admin/modulos?err=' + encodeURIComponent(err.message));
+    next(err);
+  }
+});
+
 app.get('/admin/planes', requireAuth, async (req, res, next) => {
   try {
     const planes = await prisma.plan.findMany({ orderBy: { orden: 'asc' } });

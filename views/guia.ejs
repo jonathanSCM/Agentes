@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="/css/armador.css" />
+  <link rel="stylesheet" href="/css/guia.css" />
+</head>
+<body class="guia">
+<% var e = info.empresa; var c = info.config; var d = info.datos;
+   var valor = function (k, defecto) { return d[k] !== undefined ? d[k] : (defecto === null || defecto === undefined ? '' : defecto); };
+   var conPrevia = paso === 'asistente'; %>
+<header class="guia-cab">
+  <span class="guia-marca"><img src="/img/logo-icon.png" alt="" width="28" height="28" /> <strong><%= e.nombre %></strong></span>
+  <% if (estado.hechos.indexOf('plan') !== -1) { %><a href="/panel">Salir y seguir después</a><% } else { %><form method="POST" action="/panel/salir"><button type="submit" class="guia-enlace">Salir</button></form><% } %>
+</header>
+
+<nav class="guia-progreso" aria-label="Avance de la configuración">
+  <p>Paso <%= indice + 1 %> de <%= pasos.length %>: <%= actual.corto %></p>
+  <ol>
+    <% pasos.forEach(function (p, i) { var hecho = estado.hechos.indexOf(p.id) !== -1; %>
+      <li class="<%= i === indice ? 'es-actual' : (hecho ? 'es-hecho' : '') %>"><span class="guia-oculto"><%= p.corto %><%= hecho ? ' (hecho)' : '' %></span></li>
+    <% }); %>
+  </ol>
+</nav>
+
+<main class="guia-cuerpo <%= conPrevia ? 'con-previa' : '' %>">
+  <section class="guia-paso">
+    <h1><%= actual.titulo %></h1>
+    <% if (error) { %><div class="alert-err" role="alert"><%= error %></div><% } %>
+
+    <form method="POST" action="/panel/guia/<%= paso %>" <%- paso === 'ajustes' ? 'enctype="multipart/form-data"' : '' %> id="guiaForm">
+
+    <% if (paso === 'pais') { var elegido = valor('pais', e.pais || 'BO'); var moneda = valor('moneda', e.pais ? e.moneda : ''); %>
+      <p class="guia-bajada">Con esto proponemos tu moneda, código telefónico y hora.</p>
+      <fieldset class="guia-paises"><legend class="guia-oculto">País</legend>
+        <% paises.PAISES.forEach(function (p) { %>
+          <label class="guia-tarjeta">
+            <input type="radio" name="pais" value="<%= p.codigo %>" data-moneda="<%= p.moneda %>" <%= elegido === p.codigo ? 'checked' : '' %> required />
+            <img src="<%= paises.bandera(p.codigo) %>" alt="" width="30" height="20" />
+            <span><%= p.nombre %></span>
+          </label>
+        <% }); %>
+      </fieldset>
+      <div class="guia-fila">
+        <div class="field"><label for="moneda">Moneda de tus precios</label>
+          <select id="moneda" name="moneda">
+            <% Object.keys(paises.MONEDAS).forEach(function (m) { %><option value="<%= m %>" <%= (moneda || paises.porCodigo(elegido).moneda) === m ? 'selected' : '' %>><%= paises.MONEDAS[m].nombre %> (<%= paises.MONEDAS[m].simbolo %>)</option><% }); %>
+          </select></div>
+        <% paises.PAISES.forEach(function (p) { if (p.zonas.length > 1) { %>
+          <div class="field" data-zona="<%= p.codigo %>"><label for="zona_<%= p.codigo %>">Zona horaria</label>
+            <select id="zona_<%= p.codigo %>" name="zona_<%= p.codigo %>">
+              <% p.zonas.forEach(function (z) { %><option value="<%= z[0] %>" <%= e.zonaHoraria === z[0] ? 'selected' : '' %>><%= z[1] %></option><% }); %>
+            </select></div>
+        <% } }); %>
+      </div>
+
+    <% } else if (paso === 'negocio') { var modelo = valor('modeloNegocio', estado.hechos.indexOf('negocio') !== -1 ? e.modeloNegocio : ''); %>
+      <fieldset class="guia-modelos"><legend class="guia-oculto">Tipo de negocio</legend>
+        <% [['PRODUCTOS', 'Vendo productos', 'Catálogo, carrito y pedidos por WhatsApp.'], ['CITAS', 'Agendo citas', 'Servicios, equipo, horarios y reservas.']].forEach(function (m) { %>
+          <label class="guia-tarjeta guia-modelo">
+            <input type="radio" name="modeloNegocio" value="<%= m[0] %>" <%= modelo === m[0] ? 'checked' : '' %> required />
+            <span><strong><%= m[1] %></strong><small><%= m[2] %></small></span>
+          </label>
+        <% }); %>
+      </fieldset>
+      <% [['PRODUCTOS', RUBROS_PRODUCTOS], ['CITAS', RUBROS]].forEach(function (g) { %>
+        <fieldset class="guia-rubros" data-modelo="<%= g[0] %>"><legend>Tu rubro<%= g[0] === 'CITAS' ? ' (citas)' : ' (productos)' %></legend>
+          <% Object.keys(g[1]).forEach(function (k) { %>
+            <label class="guia-chip"><input type="radio" name="rubro_<%= g[0] %>" value="<%= k %>" <%= valor('rubro_' + g[0], e.rubro) === k ? 'checked' : '' %> /><span><%= g[1][k].nombre %></span></label>
+          <% }); %>
+        </fieldset>
+      <% }); %>
+
+    <% } else if (paso === 'plan') { %>
+      <p class="guia-bajada">Marcá lo que querés usar. Hoy no pagás nada: tenés <strong><%= info.diasPrueba %> días gratis</strong> con el Agente, el Panel comercial y <strong><%= num(info.creditosPrueba) %> créditos</strong>.</p>
+      <%- include('partials/armador-plan', { armador: info.armador, marcados: d.modulos ? [].concat(d.modulos) : info.marcados, enCreditos: true }) %>
+      <p class="muted">Este es el precio para después de la prueba. El punto de venta no está en la prueba: se activa al contratar.</p>
+
+    <% } else if (paso === 'whatsapp') { var pais = paises.porCodigo(e.pais) || paises.PAISES[0]; var cx = info.agente.conexion; %>
+      <p class="guia-bajada">Es el número al que te escriben tus clientes. Nuestro equipo completa la conexión y te avisa.</p>
+      <% if (cx && cx.estado === 'CONECTADO') { %><div class="alert-ok">Tu número <%= cx.numeroVisible %> ya está conectado.</div><% } %>
+      <input type="hidden" name="codigo" value="<%= pais.telefono %>" />
+      <div class="field"><label for="numero">Número de WhatsApp</label>
+        <div class="guia-telefono"><span><img src="<%= paises.bandera(pais.codigo) %>" alt="<%= pais.nombre %>" width="24" height="16" /> +<%= pais.telefono %></span>
+          <input id="numero" name="numero" inputmode="tel" autocomplete="tel-national" value="<%= valor('numero', cx && cx.numeroVisible ? cx.numeroVisible.replace(new RegExp('^' + pais.telefono), '') : '') %>" /></div></div>
+
+    <% } else if (paso === 'ajustes') { %>
+      <div class="field"><label for="direccionTienda">Dirección <em class="opcional">(si atendés en un local)</em></label>
+        <input id="direccionTienda" name="direccionTienda" maxlength="200" value="<%= valor('direccionTienda', c.direccionTienda) %>" /></div>
+      <fieldset class="guia-rubros"><legend>Formas de pago que aceptás</legend>
+        <label class="guia-chip"><input type="checkbox" name="aceptaEfectivo" value="1" <%= c.aceptaEfectivo !== false ? 'checked' : '' %> /><span>Efectivo</span></label>
+        <label class="guia-chip"><input type="checkbox" name="aceptaTarjeta" value="1" <%= c.aceptaTarjeta ? 'checked' : '' %> /><span>Tarjeta</span></label>
+        <label class="guia-chip"><input type="checkbox" name="aceptaQr" value="1" <%= c.aceptaQr ? 'checked' : '' %> /><span>QR</span></label>
+      </fieldset>
+      <div class="field"><label for="qr">Imagen de tu QR <em class="opcional">(si cobrás con QR)</em></label><input id="qr" name="qr" type="file" accept="image/*" /><% if (c.qrCobroUrl) { %><small class="muted">Ya hay un QR cargado.</small><% } %></div>
+      <div class="field"><label for="logo">Logo <em class="opcional">(opcional)</em></label><input id="logo" name="logo" type="file" accept="image/*" /></div>
+
+    <% } else if (paso === 'asistente') { %>
+      <div class="field"><label for="nombre">Nombre de tu asistente</label><input id="nombre" name="nombre" maxlength="60" required value="<%= valor('nombre', /^Agente de /.test(info.agente.nombre) ? '' : info.agente.nombre) %>" placeholder="Ej: Sofi" /></div>
+      <fieldset class="guia-rubros"><legend>Cómo habla</legend>
+        <% TONOS.forEach(function (t) { %><label class="guia-chip"><input type="radio" name="tono" value="<%= t %>" <%= valor('tono', c.tono || TONOS[0]) === t ? 'checked' : '' %> /><span><%= t.charAt(0).toUpperCase() + t.slice(1) %></span></label><% }); %>
+      </fieldset>
+      <fieldset class="guia-rubros"><legend>Trato</legend>
+        <% var trato = valor('registro', estado.hechos.indexOf('asistente') !== -1 ? c.registro : (['AR', 'UY', 'PY', 'BO'].indexOf(e.pais) !== -1 ? 'vos' : 'tu')); %>
+        <% [['tu', 'Tú'], ['vos', 'Vos'], ['usted', 'Usted']].forEach(function (r) { %><label class="guia-chip"><input type="radio" name="registro" value="<%= r[0] %>" <%= trato === r[0] ? 'checked' : '' %> /><span><%= r[1] %></span></label><% }); %>
+      </fieldset>
+      <div class="field"><label for="mensajeBienvenida">Saludo <em class="opcional">(si lo dejás vacío, se presenta solo)</em></label><input id="mensajeBienvenida" name="mensajeBienvenida" maxlength="200" value="<%= valor('mensajeBienvenida', c.mensajeBienvenida) %>" /></div>
+
+    <% } else if (paso === 'carga' && info.empresa.modeloNegocio === 'CITAS') { var r = RUBROS[e.rubro] || RUBROS.otro; var simbolo = paises.MONEDAS[e.moneda] ? paises.MONEDAS[e.moneda].simbolo : e.moneda; %>
+      <p class="guia-bajada">Los <strong>servicios</strong> son lo que tus clientes reservan. Te proponemos algunos: cambialos o borralos. Se guarda solo lo que quede escrito.</p>
+      <div class="guia-tabla" role="group" aria-label="Servicios">
+        <% for (var i = 0; i < 4; i++) { var s = info.conteo.servicios ? {} : (r.servicios[i] || {}); %>
+          <div class="guia-linea">
+            <input name="serv_nombre_<%= i %>" aria-label="Servicio <%= i + 1 %>" placeholder="Servicio" maxlength="80" value="<%= valor('serv_nombre_' + i, s.nombre) %>" />
+            <input name="serv_duracion_<%= i %>" aria-label="Minutos del servicio <%= i + 1 %>" placeholder="Minutos" inputmode="numeric" value="<%= valor('serv_duracion_' + i, s.duracionMin) %>" />
+            <input name="serv_precio_<%= i %>" aria-label="Precio del servicio <%= i + 1 %>" placeholder="Precio <%= simbolo %>" inputmode="decimal" value="<%= valor('serv_precio_' + i, '') %>" />
+          </div>
+        <% } %>
+      </div>
+      <% if (info.conteo.servicios) { %><p class="muted">Ya tenés <%= num(info.conteo.servicios) %> servicios cargados.</p><% } %>
+      <div class="field"><label for="recurso">¿Quién atiende?</label><input id="recurso" name="recurso" maxlength="80" placeholder="Tu nombre, o el de quien atiende" value="<%= valor('recurso', '') %>" /></div>
+      <fieldset class="guia-rubros"><legend>Días que atendés</legend>
+        <% var diasSel = d.dias ? [].concat(d.dias).map(Number) : [1, 2, 3, 4, 5]; DIAS.forEach(function (x) { %><label class="guia-chip"><input type="checkbox" name="dias" value="<%= x[0] %>" <%= diasSel.indexOf(x[0]) !== -1 ? 'checked' : '' %> /><span><%= x[1] %></span></label><% }); %>
+      </fieldset>
+      <div class="guia-fila">
+        <div class="field"><label for="desde">Desde</label><input id="desde" name="desde" type="time" value="<%= valor('desde', '09:00') %>" /></div>
+        <div class="field"><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="time" value="<%= valor('hasta', '18:00') %>" /></div>
+      </div>
+
+    <% } else if (paso === 'carga') { var rp = RUBROS_PRODUCTOS[e.rubro] || RUBROS_PRODUCTOS.otros; var nombresCat = info.categorias.map(function (x) { return x.nombre; }); rp.categorias.forEach(function (n) { if (nombresCat.indexOf(n) === -1) nombresCat.push(n); }); var simb = paises.MONEDAS[e.moneda] ? paises.MONEDAS[e.moneda].simbolo : e.moneda; %>
+      <p class="guia-bajada">Las <strong>categorías</strong> ordenan tu catálogo: tu asistente las ofrece primero para que el cliente elija.</p>
+      <fieldset class="guia-rubros"><legend>Tus categorías</legend>
+        <% nombresCat.forEach(function (n) { var existe = info.categorias.some(function (x) { return x.nombre === n; }); %><label class="guia-chip"><input type="checkbox" name="categorias" value="<%= n %>" <%= existe || (d.categorias && [].concat(d.categorias).indexOf(n) !== -1) ? 'checked' : '' %> /><span><%= n %></span></label><% }); %>
+      </fieldset>
+      <div class="field"><label for="otrasCategorias">Otras categorías <em class="opcional">(separadas por coma)</em></label><input id="otrasCategorias" name="otrasCategorias" maxlength="300" value="<%= valor('otrasCategorias', '') %>" /></div>
+      <p class="guia-bajada">Cargá tus primeros <strong>productos</strong>. El stock es cuántos tenés para vender.</p>
+      <datalist id="cats"><% nombresCat.forEach(function (n) { %><option value="<%= n %>"></option><% }); %></datalist>
+      <div class="guia-tabla" role="group" aria-label="Productos">
+        <% for (var j = 0; j < 3; j++) { %>
+          <div class="guia-linea guia-linea-prod">
+            <input name="prod_nombre_<%= j %>" aria-label="Producto <%= j + 1 %>" placeholder="Producto" maxlength="120" value="<%= valor('prod_nombre_' + j, '') %>" />
+            <input name="prod_precio_<%= j %>" aria-label="Precio del producto <%= j + 1 %>" placeholder="Precio <%= simb %>" inputmode="decimal" value="<%= valor('prod_precio_' + j, '') %>" />
+            <input name="prod_stock_<%= j %>" aria-label="Stock del producto <%= j + 1 %>" placeholder="Stock" inputmode="numeric" value="<%= valor('prod_stock_' + j, '') %>" />
+            <input name="prod_categoria_<%= j %>" aria-label="Categoría del producto <%= j + 1 %>" placeholder="Categoría" list="cats" maxlength="60" value="<%= valor('prod_categoria_' + j, '') %>" />
+          </div>
+        <% } %>
+      </div>
+      <p class="muted">Las fotos y las tallas o colores se agregan después en Productos. ¿Tenés muchos? <a href="/panel/productos">Importalos desde Excel</a> cuando termines.<% if (info.conteo.productos) { %> Ya tenés <%= num(info.conteo.productos) %> cargados.<% } %></p>
+
+    <% } else { var res = info.resumen; %>
+      <p class="guia-bajada">Escribile como si fueras un cliente. Cada conversación de prueba usa algunos créditos.</p>
+      <div class="guia-chat" id="guiaChat" aria-live="polite"></div>
+      <div class="guia-sugerencias">
+        <% (res.citas ? ['Hola', 'Quiero reservar', '¿Dónde están?'] : ['Hola', '¿Qué venden?', '¿Cómo puedo pagar?']).forEach(function (t) { %><button type="button" class="guia-chip-boton" data-frase="<%= t %>"><%= t %></button><% }); %>
+      </div>
+      <div class="guia-escribir"><input id="guiaMensaje" aria-label="Mensaje de prueba" placeholder="Escribí un mensaje" maxlength="500" /><button type="button" class="btn btn-ghost" id="guiaEnviar">Enviar</button></div>
+      <ul class="guia-resumen">
+        <li class="<%= res.citas ? (res.servicios && res.horarios ? 'ok' : '') : (res.productos ? 'ok' : '') %>"><%= res.citas ? num(res.servicios) + ' servicios y ' + (res.horarios ? 'horario cargado' : 'sin horario') : num(res.productos) + ' productos' %></li>
+        <li class="<%= res.whatsapp === 'CONECTADO' ? 'ok' : '' %>">WhatsApp: <%= res.whatsapp === 'CONECTADO' ? 'conectado' : (res.whatsapp ? 'conexión en proceso' : 'sin conectar') %></li>
+      </ul>
+      <% if (!res.puedeActivar) { %><p class="muted">Para activar tu asistente falta <%= res.faltan.join(' y ') %>.</p><% } %>
+    <% } %>
+
+      <div class="guia-acciones">
+        <% if (anterior) { %><a class="btn btn-ghost" href="/panel/guia/<%= anterior %>">Atrás</a><% } else { %><span></span><% } %>
+        <span class="guia-derecha">
+          <% if (paso === 'listo') { %>
+            <button class="btn btn-ghost" type="submit" name="accion" value="terminar">Terminar sin activar</button>
+            <% if (info.resumen.puedeActivar) { %><button class="btn btn-primary" type="submit" name="accion" value="activar">Activar mi asistente</button><% } %>
+          <% } else { %>
+            <% if (!actual.obligatorio) { %><button class="guia-enlace" type="submit" name="accion" value="despues" formnovalidate>Lo hago después</button><% } %>
+            <button class="btn btn-primary" type="submit" name="accion" value="continuar">Continuar</button>
+          <% } %>
+        </span>
+      </div>
+    </form>
+  </section>
+
+  <% if (conPrevia) { %>
+    <aside class="guia-previa" aria-label="Vista previa del chat">
+      <p class="muted">Así se va a ver</p>
+      <div class="guia-chat">
+        <div class="guia-burbuja cliente">Hola</div>
+        <div class="guia-burbuja asistente" id="previa" data-negocio="<%= e.nombre %>"></div>
+      </div>
+    </aside>
+  <% } %>
+</main>
+<script src="/js/guia.js" defer></script>
+</body>
+</html>

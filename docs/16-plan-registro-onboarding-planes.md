@@ -1,6 +1,6 @@
 # Plan: registro, onboarding, prueba gratis y plan a medida
 
-Estado: **decisiones principales tomadas, sin implementar** (01/12/2026). Amplía y reemplaza el orden de pasos de `14-plan-onboarding.md` (sus reglas de diseño y contenido siguen valiendo).
+Estado: **fases A a F implementadas** (01/12/2026). Ver la sección 9.
 
 ## 1. Competencia revisada
 
@@ -94,7 +94,7 @@ Coma para miles y punto solo para decimales: `1,500` y `Bs 1,990.50`.
 
 | Fase | Contenido | Depende de |
 |---|---|---|
-| A | Formato de números (**hecha** el 01/12/2026, sin subir; usar `public/js/formato.js`) | — |
+| A | Formato de números (usar `public/js/formato.js`) | — |
 | B | Prueba de 30 días, 500 créditos, panel incluido, agente detenido sin créditos con aviso, bloqueo al vencer | Créditos en `ACTIVO` |
 | C | Catálogo de módulos y armador de plan (administrador, panel y landing) | Créditos por módulo |
 | D | Catálogo de países y registro/onboarding, pasos 1 a 4, con progreso guardado | B y C |
@@ -119,3 +119,13 @@ Pendientes:
 1. Créditos incluidos por módulo.
 2. Planes pagados sin créditos: ¿también deja de contestar o sigue con menús?
 3. Moneda de cobro fuera de Bolivia y precios en esa moneda.
+
+## 9. Como quedo
+
+- Prueba: `planesCliente.iniciarPrueba` (30 dias, 500 creditos, `suscripciones.pruebaCreditos`). Se cobra en creditos aunque `CREDITOS_MODO` no sea ACTIVO.
+- Plan a medida: `lib/services/planModulos.js`, tabla `modulos_precio`, `/admin/modulos`. Creditos por modulo: 3,900 / +2,600 / +0.
+- Paises: `lib/services/paises.js` y banderas en `public/img/banderas/` (simplificadas, sin escudos).
+- Guia: `/panel/guia` (`lib/services/onboarding.js`, `lib/rutasGuia.js`). Solo cuentas nuevas.
+- Planes pagados sin creditos: siguen con menus sin IA (no se cambio).
+
+Queda: precios en otra moneda fuera de Bolivia; monedas sin decimales (CLP, PYG) se muestran con dos; textos del panel en "vos" para todos los paises; carga de catalogo desde PDF o foto.

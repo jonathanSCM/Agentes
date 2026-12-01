@@ -59,6 +59,13 @@
     whatsapp: '/panel/whatsapp', configuracion: '/panel/configuracion', inteligencia: '/panel/inteligencia',
   };
 
+  // Solo se recorre lo que esta en el menu de este negocio y en su plan.
+  PASOS = PASOS.filter(function (p) {
+    var enlace = document.querySelector('#sidebarNav a[href="' + RUTAS[p.activo] + '"]');
+    return enlace && !enlace.classList.contains('is-bloqueado');
+  });
+  if (PASOS.length) PASOS[PASOS.length - 1].desc = PASOS[PASOS.length - 1].desc.replace(' ¡Y con esto ya conocés todo el panel! 🎉', '');
+
   var PANEL_ACTIVO = <%- JSON.stringify(typeof activo !== 'undefined' ? activo : '') %>;
   var CLAVE_INDICE = 'ps_tour_indice';
 
@@ -189,6 +196,9 @@
   // Ya no arranca solo: se pisaba con la tarjeta "Primeros pasos" de Inicio,
   // que es la guia principal de un negocio nuevo. El recorrido sigue
   // disponible con el boton "?" de arriba y con el enlace de esa tarjeta.
+
+  // Al terminar la guia de configuracion se llega con ?tour=1: ahi si arranca solo.
+  if (/[?&]tour=1(&|$)/.test(location.search) && indiceGuardado === null) setTimeout(abrirDesdeElPrincipio, 500);
 
   var btnAyuda = document.getElementById('tourAyudaBtn');
   if (btnAyuda) {

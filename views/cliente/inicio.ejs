@@ -1,4 +1,5 @@
 <%- include('partials/inicio') %>
+<% if (locals.guiaPendiente) { %><div class="alert-ok" role="status">Te falta terminar de configurar tu negocio. <a href="/panel/guia">Terminar configuración</a></div><% } %>
 
 <div class="page-head">
   <h2>Hola, <%= empresaNombre %></h2>

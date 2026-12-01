@@ -151,3 +151,6 @@
 .calc-cred-res b { font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .calc-cred { grid-template-columns: 1fr; } }
 .calc-cred .muted-text { margin: 0; }
+
+/* Armador de plan en la landing */
+.lp-armador { max-width: 640px; margin: 2.5rem auto 0; display: grid; gap: .8rem; text-align: center; }

@@ -80,6 +80,6 @@ describe('simboloMoneda', () => {
   });
 
   test('una moneda no mapeada nunca rompe: se muestra el codigo tal cual', () => {
-    assert.equal(simboloMoneda('ARS'), 'ARS');
+    assert.equal(simboloMoneda('XYZ'), 'XYZ');
   });
 });

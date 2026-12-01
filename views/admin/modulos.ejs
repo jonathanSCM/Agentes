@@ -1,0 +1,45 @@
+<%- include('partials/inicio') %>
+
+<div class="page-head">
+  <h2>Módulos del plan a medida</h2>
+  <p>Precio mensual y créditos que suma cada módulo. Si existe un plan visible con los mismos módulos, se ofrece ese plan con su precio (se cambia en <a href="/admin/planes">Planes</a>).</p>
+</div>
+
+<% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
+<% if (error) { %><div class="alert-err" role="alert"><%= error %></div><% } %>
+
+<div class="table-wrap">
+  <table class="leads-table">
+    <thead><tr><th>Módulo</th><th>Precio y créditos por mes</th></tr></thead>
+    <tbody>
+      <% modulos.forEach(function (m) { %>
+        <tr>
+          <td><strong><%= m.nombre %></strong><br /><span class="muted"><%= m.detalle %></span></td>
+          <td>
+            <form method="POST" action="/admin/modulos/<%= m.codigo %>" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:end">
+              <div class="field"><label for="p-<%= m.codigo %>">Precio (Bs)</label><input id="p-<%= m.codigo %>" name="precioBs" type="number" min="0" step="0.01" required value="<%= m.precioBs %>" /></div>
+              <div class="field"><label for="c-<%= m.codigo %>">Créditos</label><input id="c-<%= m.codigo %>" name="creditosMes" type="number" min="0" step="1" required value="<%= m.creditosMes %>" /></div>
+              <button class="btn btn-primary" type="submit">Guardar</button>
+            </form>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<h3 style="margin-top:2rem">Cómo queda cada combinación</h3>
+<div class="table-wrap">
+  <table class="leads-table">
+    <thead><tr><th>Módulos</th><th class="num">Precio</th><th class="num">Créditos</th><th>Origen</th></tr></thead>
+    <tbody>
+      <% combos.forEach(function (c) { %>
+        <tr><td><%= c.modulos.map(function (x) { return modulos.filter(function (m) { return m.codigo === x; })[0].nombre; }).join(' + ') %></td>
+          <td class="num">Bs <%= num(c.precioBs) %></td><td class="num"><%= num(c.creditosMes) %></td>
+          <td class="muted"><%= c.planId ? 'Plan visible' : 'Suma de módulos' %></td></tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/fin') %>

@@ -1,0 +1,60 @@
+/* Guia de configuracion. Solo tokens. */
+body.guia { min-height: 100vh; background: var(--bg); color: var(--ink); margin: 0; }
+.guia-cab { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 1rem; }
+.guia-marca { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.guia-cab a, .guia-enlace { background: none; border: 0; padding: .4rem; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.guia-progreso, .guia-cuerpo { max-width: 760px; margin: 0 auto; padding: 0 1rem; }
+.guia-progreso p { margin: 0 0 .4rem; font-size: .85rem; opacity: .75; }
+.guia-progreso ol { display: flex; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+.guia-progreso li { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.guia-progreso li.es-hecho { background: var(--moss); }
+.guia-progreso li.es-actual { background: var(--rust); }
+.guia-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.guia-cuerpo { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 1.5rem; }
+.guia-cuerpo.con-previa { max-width: 1040px; }
+@media (min-width: 900px) { .guia-cuerpo.con-previa { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+.guia-paso { animation: guia-entra .25s ease-out; min-width: 0; }
+@keyframes guia-entra { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .guia-paso { animation: none; } }
+.guia-paso h1 { margin: 0 0 .6rem; font-size: clamp(1.5rem, 5vw, 2.1rem); text-wrap: balance; }
+.guia-bajada { margin: 0 0 1rem; line-height: 1.5; max-width: 60ch; }
+.guia fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; min-width: 0; }
+.guia legend { font-weight: 700; margin-bottom: .5rem; }
+.guia-paises { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.guia-tarjeta { display: flex; align-items: center; gap: .6rem; padding: .75rem .8rem; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 12px; cursor: pointer; }
+.guia-tarjeta img, .guia-telefono img { border-radius: 3px; outline: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); flex: none; }
+.guia-tarjeta input { position: absolute; opacity: 0; }
+.guia-tarjeta:has(input:checked), .guia-chip:has(input:checked) { border-color: var(--rust); background: color-mix(in srgb, var(--rust) 10%, transparent); }
+.guia-tarjeta:has(input:focus-visible), .guia-chip:has(input:focus-visible) { outline: 2px solid var(--rust); outline-offset: 2px; }
+.guia-modelos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; }
+.guia-modelo { padding: 1.2rem; }
+.guia-modelo span { display: grid; gap: .3rem; }
+.guia-modelo strong { font-size: 1.15rem; }
+.guia-modelo small { opacity: .75; line-height: 1.4; }
+.guia-rubros { display: flex; flex-wrap: wrap; gap: .5rem; }
+.guia-rubros legend { float: left; width: 100%; }
+.guia-chip, .guia-chip-boton { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .85rem; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; cursor: pointer; background: none; color: inherit; font: inherit; }
+.guia-chip input { accent-color: var(--rust); }
+.guia-fila { display: flex; flex-wrap: wrap; gap: .8rem; }
+.guia-fila .field { flex: 1 1 180px; }
+.guia-telefono { display: flex; gap: .5rem; align-items: center; }
+.guia-telefono span { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.guia-telefono input { flex: 1; min-width: 0; }
+.guia-tabla { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.guia-linea { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; }
+.guia-linea-prod { grid-template-columns: 2fr 1fr 1fr 1.4fr; }
+.guia-linea input, .guia-telefono input, .guia-escribir input { min-width: 0; width: 100%; padding: .65rem .7rem; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: transparent; color: inherit; font: inherit; }
+@media (max-width: 560px) { .guia-linea, .guia-linea-prod { grid-template-columns: 1fr 1fr; padding-bottom: .6rem; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); } .guia-linea input:first-child { grid-column: 1 / -1; } }
+.guia-chat { display: flex; flex-direction: column; gap: .5rem; padding: .9rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+#guiaChat { min-height: 160px; max-height: 360px; overflow-y: auto; margin-bottom: .7rem; }
+.guia-burbuja { max-width: 85%; padding: .55rem .8rem; border-radius: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.guia-burbuja.cliente { align-self: flex-end; background: color-mix(in srgb, var(--moss) 22%, transparent); }
+.guia-burbuja.asistente { align-self: flex-start; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.guia-sugerencias { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.guia-escribir { display: flex; gap: .5rem; }
+.guia-resumen { list-style: none; padding: 0; display: grid; gap: .3rem; }
+.guia-resumen li::before { content: '○ '; opacity: .6; }
+.guia-resumen li.ok::before { content: '● '; color: var(--moss); opacity: 1; }
+.guia-acciones { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: 1.6rem; }
+.guia-derecha { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+/* El boton principal va primero al pulsar Enter y queda a la derecha. */

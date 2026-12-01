@@ -1,5 +1,6 @@
 <%- include('partials/inicio') %>
 <link rel="stylesheet" href="/css/plan.css" />
+<link rel="stylesheet" href="/css/armador.css" />
 <%
   var ESTADO = { PRUEBA: ['Prueba gratis', 'badge-done'], ACTIVA: ['Activo', 'badge-new'], MOROSA: ['Vencido', 'badge-off'], CANCELADA: ['Cancelado', 'badge-off'] };
   var est = estado ? ESTADO[estado] : null;
@@ -114,6 +115,19 @@
   <p class="muted plan-nota">Cuando enviás el pedido lo revisamos y, al confirmar el pago, cambiamos tu plan: empieza ese mismo día y los valores del plan se aplican a tu cuenta. Si pasás a un plan con menos módulos, tus datos no se borran: solo se bloquea el acceso a esos módulos.
     ¿Dudas? <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hola Proshop, quiero cambiar de plan (' + empresaNombre + ')') %>" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
 <% } %>
+
+<section class="card-form plan-medida" aria-labelledby="medida-titulo">
+  <h3 id="medida-titulo">Armá tu plan</h3>
+  <p class="muted">Marcá solo lo que vas a usar. El precio se suma.</p>
+  <form method="POST" action="/panel/plan/solicitar">
+    <input type="hidden" name="aMedida" value="1" />
+    <%- include('../partials/armador-plan', { armador: armador, marcados: marcados, enCreditos: locals.U ? U.activo : false }) %>
+    <div class="field"><label for="medida-meses">Duración</label>
+      <select id="medida-meses" name="meses"><% meses.forEach(function (m) { %><option value="<%= m %>"><%= m %> <%= m === 1 ? 'mes' : 'meses' %></option><% }); %></select></div>
+    <div class="field"><label for="medida-nota">Nota <em class="opcional">(opcional)</em></label><input id="medida-nota" name="nota" type="text" maxlength="300" placeholder="Ej: pago por transferencia" /></div>
+    <button class="btn btn-primary" type="submit">Pedir este plan</button>
+  </form>
+</section>
 
 <% if (solicitudes.length) { %>
   <h3 style="margin-top:2rem">Tus pedidos de plan</h3>

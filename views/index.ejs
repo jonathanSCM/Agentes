@@ -3,6 +3,7 @@
 <head>
   <%- include('partials/head') %>
   <link rel="stylesheet" href="/css/landing.css" />
+  <link rel="stylesheet" href="/css/armador.css" />
 </head>
 <body>
   <%- include('partials/header') %>
@@ -365,6 +366,12 @@
           </div>
         </div>
 
+        <div class="lp-armador">
+          <h3>Armá tu plan</h3>
+          <p>Marcá solo lo que vas a usar y mirá el precio. Empezás gratis por 30 días.</p>
+          <%- include('partials/armador-plan', { armador: armador, enCreditos: U.activo }) %>
+          <a class="btn btn-primary btn-block" href="/registro">Probar gratis</a>
+        </div>
         <% if (locals.tarifa) { %><%- include('partials/calc-creditos', { planes: planes, tarifa: tarifa }) %><% } %>
 
         <!-- Paquetes adicionales -->
