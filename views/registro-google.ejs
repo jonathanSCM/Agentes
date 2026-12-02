@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-login">
+  <main class="login-wrap">
+    <form class="login-card login-card-wide" method="POST" action="/registro/google">
+      <div class="login-brand">
+        <img src="/img/logo-icon.png" alt="" class="brand-mark-icon" width="38" height="38" />
+        <div>
+          <strong>Último paso</strong>
+          <span>Entraste con <%= correo %></span>
+        </div>
+      </div>
+
+      <% if (error) { %><p class="login-error"><%= error %></p><% } %>
+
+      <div class="field">
+        <label for="empresa">Nombre de tu negocio *</label>
+        <input id="empresa" name="empresa" type="text" required maxlength="120" value="<%= datos.empresa || '' %>" placeholder="Ej: Zapatería El Paso" autofocus />
+      </div>
+      <div class="field">
+        <label for="nombre">Tu nombre *</label>
+        <input id="nombre" name="nombre" type="text" required maxlength="120" value="<%= nombre %>" />
+      </div>
+
+      <p class="muted" style="font-size:.85rem;margin:.2rem 0 1rem">
+        Empezás con <strong><%= diasPrueba %> días de prueba gratis</strong>, con el Agente, el Panel comercial y 500 créditos. Sin tarjeta.
+      </p>
+      <p class="muted" style="font-size:.85rem;margin:0 0 1rem">
+        Al crear tu cuenta aceptás los <a href="/terminos" target="_blank" rel="noopener" style="color:var(--primary-2)">Términos</a> y la <a href="/privacidad" target="_blank" rel="noopener" style="color:var(--primary-2)">Política de privacidad</a>.
+      </p>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Crear mi cuenta</button>
+      <a class="login-back" href="/registro">Usar otro correo</a>
+    </form>
+  </main>
+</body>
+</html>

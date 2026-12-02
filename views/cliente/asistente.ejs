@@ -1,0 +1,53 @@
+<%- include('partials/inicio') %>
+<link rel="stylesheet" href="/css/asistente.css" />
+<link rel="stylesheet" href="/css/asistente-panel.css" />
+
+<div class="page-head">
+  <h2>Asistente del negocio</h2>
+  <p>Preguntale cómo van tus ventas, pedile un reporte, un gráfico o un consejo. Las cifras salen de tu negocio en este momento.</p>
+</div>
+
+<div class="asis-vista" id="asisVista">
+  <section class="asis" aria-labelledby="asis-titulo">
+    <h3 id="asis-titulo" class="guia-oculto">Conversación</h3>
+    <div class="asis-hilo" id="asisHilo" aria-live="polite">
+      <% if (!historial.length) { %>
+        <p class="asis-vacio">Probá con:
+          <button type="button" class="asis-sugerir" data-frase="¿Cómo van mis ventas hoy?">¿Cómo van mis ventas hoy?</button>
+          <button type="button" class="asis-sugerir" data-frase="¿Qué es lo que más vendo?">¿Qué es lo que más vendo?</button>
+          <button type="button" class="asis-sugerir" data-frase="¿Qué pasa si subo todos los precios un 10%?">¿Qué pasa si subo todos los precios un 10%?</button>
+        </p>
+      <% } %>
+      <% historial.forEach(function (m, i) { %>
+        <% if (m.html) { %>
+          <div class="asis-burbuja es-asistente"><p><%= m.contenido %></p></div>
+          <button type="button" class="asis-tarjeta" data-abrir="<%= i %>" aria-controls="artePanel">
+            <span class="asis-tarjeta-titulo"><%= m.artefacto.titulo %></span>
+            <span class="asis-tarjeta-accion">Abrir</span>
+          </button>
+          <template id="arte-<%= i %>" data-titulo="<%= m.artefacto.titulo %>"><%- m.html %></template>
+        <% } else { %>
+          <div class="asis-burbuja <%= m.rol === 'user' ? 'es-dueno' : 'es-asistente' %>"><%= m.contenido %></div>
+        <% } %>
+      <% }); %>
+    </div>
+
+    <form class="asis-escribir" id="asisForm" autocomplete="off">
+      <label class="guia-oculto" for="asisPregunta">Tu pregunta</label>
+      <input id="asisPregunta" name="pregunta" maxlength="500" placeholder="Ej: ¿Cuánto vendí esta semana?" required />
+      <button class="btn btn-primary" type="submit" id="asisEnviar">Preguntar</button>
+    </form>
+    <p class="muted asis-nota">El asistente solo usa las cifras de tu negocio. Si no tiene un dato, te lo dice.</p>
+  </section>
+
+  <aside class="arte-panel" id="artePanel" aria-label="Vista del asistente" hidden>
+    <header class="arte-panel-cab">
+      <strong id="artePanelTitulo">Vista</strong>
+      <button type="button" class="arte-panel-cerrar" id="artePanelCerrar" aria-label="Cerrar la vista">Cerrar</button>
+    </header>
+    <div class="arte-panel-cuerpo" id="artePanelCuerpo"></div>
+  </aside>
+</div>
+
+<script src="/js/asistente.js" defer></script>
+<%- include('partials/fin') %>

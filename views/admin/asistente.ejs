@@ -1,0 +1,36 @@
+<%- include('partials/inicio') %>
+
+<div class="page-head page-head-row">
+  <div>
+    <h2>Base de conocimiento del asistente</h2>
+    <p>Respuestas para las preguntas de los dueños. Si la pregunta trae una palabra clave, se responde sin IA. Lo que no encaja va a la IA (si está disponible).</p>
+  </div>
+  <a class="btn btn-primary" href="/admin/asistente/nueva">+ Nueva entrada</a>
+</div>
+
+<% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
+<% if (error) { %><div class="alert-err" role="alert"><%= error %></div><% } %>
+
+<div class="table-wrap">
+  <table class="leads-table">
+    <thead><tr><th>Entrada</th><th>Palabras clave</th><th>Artefacto</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+      <% entradas.forEach(function (e) { %>
+        <tr class="<%= !e.activo ? 'is-done' : '' %>">
+          <td><strong><%= e.titulo %></strong><br /><span class="muted"><%= e.respuesta.length > 110 ? e.respuesta.slice(0, 110) + '…' : e.respuesta %></span></td>
+          <td class="muted"><%= e.palabras.join(', ') %></td>
+          <td><%= e.artefacto ? tipos[e.artefacto] : 'Solo texto' %></td>
+          <td><span class="badge <%= e.activo ? 'badge-new' : 'badge-off' %>"><%= e.activo ? 'Activa' : 'Apagada' %></span></td>
+          <td class="nowrap">
+            <a href="/admin/asistente/<%= e.id %>">Editar</a>
+            <form method="POST" action="/admin/asistente/<%= e.id %>/activo" style="display:inline">
+              <button class="guia-enlace" type="submit"><%= e.activo ? 'Apagar' : 'Activar' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/fin') %>

@@ -1836,3 +1836,18 @@ model ModuloPrecio {
 
   @@map("modulos_precio")
 }
+
+// Base de conocimiento del asistente del negocio (la administra el superadmin).
+model AsistenteConocimiento {
+  id        Int      @id @default(autoincrement())
+  titulo    String
+  palabras  String[] @default([])
+  respuesta String
+  artefacto String?
+  activo    Boolean  @default(true)
+  orden     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("asistente_conocimiento")
+}

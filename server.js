@@ -77,6 +77,9 @@ const ventasSrv = require('./lib/services/ventas');
 const ventaCalculo = require('./lib/services/ventaCalculo');
 const posCatalogo = require('./lib/services/posCatalogo');
 const { requireModulo } = require('./lib/services/modulos');
+const googleAcceso = require('./lib/services/googleAcceso');
+const asistenteNegocio = require('./lib/services/asistenteNegocio');
+const asistenteConocimiento = require('./lib/services/asistenteConocimiento');
 const { registrarCliente, autenticar } = require('./lib/services/auth');
 const { procesarMensajeEntrante, atenderMensaje, generarYRegistrarRespuesta, conversacionParaCarritoWeb, conBloqueoDeCliente } = require('./lib/services/conversaciones');
 const { encolarRespuesta } = require('./lib/services/bufferMensajes');
@@ -240,6 +243,8 @@ const sessionMiddleware = session({
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: SESION_CORTA_MS },
 });
 app.use(sessionMiddleware);
+// El boton de Google solo aparece si el servidor tiene las credenciales.
+app.use((req, res, next) => { res.locals.googleActivo = googleAcceso.configurado(); next(); });
 
 // Hace disponible "site" en todas las vistas
 app.use((req, res, next) => {
@@ -859,7 +864,7 @@ app.post('/registro', async (req, res, next) => {
 
 app.get('/ingresar', (req, res) => {
   if (req.session && req.session.clienteId) return res.redirect('/panel');
-  res.render('ingresar', { title: 'Ingresar - Proshop', error: null, aviso: req.query.ok || null });
+  res.render('ingresar', { title: 'Ingresar - Proshop', error: req.query.err || null, aviso: req.query.ok || null });
 });
 
 app.post('/ingresar', async (req, res, next) => {
@@ -878,6 +883,71 @@ app.post('/ingresar', async (req, res, next) => {
     if (recordar === '1') req.session.cookie.maxAge = SESION_LARGA_MS;
     res.redirect('/panel');
   } catch (err) { next(err); }
+});
+
+// ==================== ENTRAR O CREAR CUENTA CON GOOGLE ====================
+const volverAIngresar = (res, mensaje) => res.redirect('/ingresar?err=' + encodeURIComponent(mensaje));
+
+app.get('/auth/google', (req, res) => {
+  if (!googleAcceso.configurado()) return volverAIngresar(res, 'El inicio con Google no está disponible en este momento.');
+  const estado = googleAcceso.nuevoEstado();
+  req.session.googleEstado = estado;
+  res.redirect(googleAcceso.urlInicio({ estado }));
+});
+
+app.get('/auth/google/callback', async (req, res, next) => {
+  try {
+    const esperado = req.session.googleEstado;
+    delete req.session.googleEstado;
+    if (!esperado || req.query.state !== esperado) return volverAIngresar(res, 'No pudimos verificar el inicio de sesión. Probá de nuevo.');
+    if (req.query.error || !req.query.code) return volverAIngresar(res, 'Cancelaste el inicio de sesión con Google.');
+    const perfil = await googleAcceso.perfilDesdeCodigo({ codigo: String(req.query.code) });
+    const usuario = await prisma.usuario.findUnique({ where: { email: perfil.email } });
+    if (usuario) {
+      if (!usuario.empresaId) return volverAIngresar(res, 'Esa cuenta no es de un negocio. Ingresá con tu correo y contraseña.');
+      req.session.clienteId = usuario.id;
+      req.session.empresaId = usuario.empresaId;
+      req.session.clienteNombre = usuario.nombre;
+      req.session.clienteRol = usuario.rol;
+      return res.redirect('/panel');
+    }
+    // Cuenta nueva: falta el nombre del negocio.
+    req.session.googlePerfil = perfil;
+    res.redirect('/registro/google');
+  } catch (err) {
+    if (err.codigo === 'GOOGLE') return volverAIngresar(res, err.message);
+    next(err);
+  }
+});
+
+app.get('/registro/google', (req, res) => {
+  const perfil = req.session.googlePerfil;
+  if (!perfil) return res.redirect('/registro');
+  res.render('registro-google', { title: 'Último paso - Proshop', correo: perfil.email, nombre: perfil.nombre, error: null, datos: {}, diasPrueba: planesCliente.DIAS_PRUEBA });
+});
+
+app.post('/registro/google', async (req, res, next) => {
+  const perfil = req.session.googlePerfil;
+  if (!perfil) return res.redirect('/registro');
+  const empresa = String((req.body || {}).empresa || '').trim();
+  const nombre = String((req.body || {}).nombre || perfil.nombre).trim();
+  if (!empresa || !nombre) {
+    return res.status(400).render('registro-google', { title: 'Último paso - Proshop', correo: perfil.email, nombre, error: 'Completá el nombre del negocio y el tuyo.', datos: { empresa }, diasPrueba: planesCliente.DIAS_PRUEBA });
+  }
+  try {
+    // La contraseña es aleatoria: la cuenta entra con Google.
+    const { usuario } = await registrarCliente({ empresa, nombre, email: perfil.email, password: crypto.randomBytes(32).toString('hex') });
+    delete req.session.googlePerfil;
+    req.session.clienteId = usuario.id;
+    req.session.empresaId = usuario.empresaId;
+    req.session.clienteNombre = usuario.nombre;
+    req.session.clienteRol = usuario.rol;
+    await require('./lib/services/onboarding').iniciar(usuario.empresaId);
+    res.redirect('/panel/guia');
+  } catch (err) {
+    if (err.codigo === 'EMAIL_DUPLICADO') return volverAIngresar(res, 'Ya existe una cuenta con ese correo. Ingresá con Google.');
+    next(err);
+  }
 });
 
 app.post('/panel/salir', (req, res) => {
@@ -1854,6 +1924,37 @@ app.get('/panel/resumen', requireCliente, requireModulo('PANEL'), requireRol('OW
       r: datos, periodos: resumenSrv.PERIODOS, simboloCatalogo: simboloMoneda(empresa.moneda),
     });
   } catch (err) { next(err); }
+});
+
+// ==================== ASISTENTE DEL NEGOCIO (chat con artefactos) ====================
+const MAX_HISTORIAL = 12;
+
+app.get('/panel/asistente', requireCliente, requireModulo('PANEL'), requireRol('OWNER', 'ADMIN'), async (req, res, next) => {
+  try {
+    const historial = await Promise.all((req.session.asistenteChat || []).map(async (m) => (m.artefacto
+      ? { ...m, html: await asistenteNegocio.htmlDeArtefacto(m.artefacto) }
+      : m)));
+    res.render('cliente/asistente', {
+      title: 'Asistente del negocio - Proshop', tituloPagina: 'Asistente', activo: 'asistente', historial,
+    });
+  } catch (err) { next(err); }
+});
+
+app.post('/panel/asistente/preguntar', requireCliente, requireModulo('PANEL'), requireRol('OWNER', 'ADMIN'), async (req, res, next) => {
+  try {
+    const pregunta = String((req.body || {}).pregunta || '').slice(0, asistenteNegocio.MAX_PREGUNTA);
+    const historial = req.session.asistenteChat || [];
+    const r = await asistenteNegocio.preguntar({ empresaId: req.session.empresaId, pregunta, historial });
+    req.session.asistenteChat = [
+      ...historial,
+      { rol: 'user', contenido: pregunta },
+      { rol: 'assistant', contenido: r.respuesta, artefacto: r.artefacto || null },
+    ].slice(-MAX_HISTORIAL);
+    res.json({ ok: true, respuesta: r.respuesta, origen: r.origen, artefactoHtml: r.artefactoHtml });
+  } catch (err) {
+    if (err.codigo === 'ASISTENTE') return res.status(400).json({ ok: false, error: err.message });
+    next(err);
+  }
 });
 
 app.get('/panel/resumen/ventas.xlsx', requireCliente, requireModulo('PANEL'), requireRol('OWNER', 'ADMIN'), async (req, res, next) => {
@@ -5346,6 +5447,64 @@ app.post('/admin/modulos/:codigo', requireAuth, async (req, res, next) => {
     if (err.codigo === 'SOLICITUD') return res.redirect('/admin/modulos?err=' + encodeURIComponent(err.message));
     next(err);
   }
+});
+
+// ---- Base de conocimiento del asistente (superadmin)
+const FORM_CONOCIMIENTO = 'admin/asistente-form';
+const datosFormulario = (body = {}) => ({
+  id: body.id ? Number(body.id) : null,
+  titulo: body.titulo || '',
+  palabras: String(body.palabras || '').split(',').map((p) => p.trim()).filter(Boolean),
+  respuesta: body.respuesta || '',
+  artefacto: body.artefacto || null,
+  activo: body.activo === '1',
+  orden: Number(body.orden) || 0,
+});
+
+app.get('/admin/asistente', requireAuth, async (req, res, next) => {
+  try {
+    res.render('admin/asistente', {
+      title: 'Asistente - Proshop', tituloPagina: 'Asistente del negocio', activo: 'asistente',
+      entradas: await asistenteConocimiento.listar(), tipos: asistenteConocimiento.TIPOS,
+      mensaje: req.query.ok || null, error: req.query.err || null,
+    });
+  } catch (err) { next(err); }
+});
+
+app.get('/admin/asistente/nueva', requireAuth, (req, res) => {
+  res.render(FORM_CONOCIMIENTO, { title: 'Nueva entrada - Proshop', tituloPagina: 'Asistente del negocio', activo: 'asistente', e: { activo: true, orden: 0, palabras: [] }, tipos: asistenteConocimiento.TIPOS, error: null });
+});
+
+app.get('/admin/asistente/:id(\\d+)', requireAuth, async (req, res, next) => {
+  try {
+    const e = (await asistenteConocimiento.listar()).find((x) => x.id === Number(req.params.id));
+    if (!e) return res.redirect('/admin/asistente?err=' + encodeURIComponent('Esa entrada no existe.'));
+    res.render(FORM_CONOCIMIENTO, { title: 'Editar entrada - Proshop', tituloPagina: 'Asistente del negocio', activo: 'asistente', e, tipos: asistenteConocimiento.TIPOS, error: null });
+  } catch (err) { next(err); }
+});
+
+const guardarConocimiento = async (req, res, next) => {
+  const datos = datosFormulario({ ...req.body, id: req.params.id });
+  try {
+    await asistenteConocimiento.guardar(datos.id, { ...datos, id: undefined });
+    res.redirect('/admin/asistente?ok=' + encodeURIComponent('Entrada guardada.'));
+  } catch (err) {
+    if (err.codigo === 'CONOCIMIENTO') {
+      return res.status(400).render(FORM_CONOCIMIENTO, { title: 'Asistente - Proshop', tituloPagina: 'Asistente del negocio', activo: 'asistente', e: datos, tipos: asistenteConocimiento.TIPOS, error: err.message });
+    }
+    next(err);
+  }
+};
+app.post('/admin/asistente', requireAuth, guardarConocimiento);
+app.post('/admin/asistente/:id(\\d+)', requireAuth, guardarConocimiento);
+
+app.post('/admin/asistente/:id(\\d+)/activo', requireAuth, async (req, res, next) => {
+  try {
+    const e = (await asistenteConocimiento.listar()).find((x) => x.id === Number(req.params.id));
+    if (!e) return res.redirect('/admin/asistente?err=' + encodeURIComponent('Esa entrada no existe.'));
+    await asistenteConocimiento.guardar(e.id, { ...e, activo: !e.activo });
+    res.redirect('/admin/asistente?ok=' + encodeURIComponent(e.activo ? 'Entrada apagada.' : 'Entrada activada.'));
+  } catch (err) { next(err); }
 });
 
 app.get('/admin/planes', requireAuth, async (req, res, next) => {

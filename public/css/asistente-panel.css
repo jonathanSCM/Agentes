@@ -1,0 +1,27 @@
+/* Panel lateral de los artefactos del asistente. Solo tokens (claro y oscuro). */
+.asis-vista { display: grid; gap: 1rem; align-items: start; }
+
+/* Tarjeta en el chat que abre el artefacto */
+.asis-tarjeta { display: flex; justify-content: space-between; align-items: center; gap: .8rem; width: 100%; max-width: 92%; align-self: flex-start; padding: .7rem .9rem; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); background: var(--paper-raised, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.asis-tarjeta:hover { border-color: var(--rust); }
+.asis-tarjeta:focus-visible, .arte-panel-cerrar:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+.asis-tarjeta[aria-pressed="true"] { border-color: var(--rust); background: color-mix(in srgb, var(--rust) 10%, transparent); }
+.asis-tarjeta-titulo { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.asis-tarjeta-accion { font-size: .85rem; color: var(--rust); white-space: nowrap; }
+
+/* Panel: a la derecha en escritorio, a pantalla completa en celular */
+.arte-panel { display: grid; grid-template-rows: auto 1fr; min-width: 0; max-height: 80vh; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper-raised, var(--paper)); overflow: hidden; }
+.arte-panel[hidden] { display: none; }
+.arte-panel-cab { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .7rem .9rem; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.arte-panel-cab strong { min-width: 0; overflow-wrap: anywhere; }
+.arte-panel-cerrar { padding: .35rem .7rem; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.arte-panel-cuerpo { overflow-y: auto; padding: .9rem; }
+.arte-panel-cuerpo .arte { border: 0; padding: 0; background: none; }
+
+@media (min-width: 900px) {
+  .asis-vista.con-panel { grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr); }
+  .asis-vista.con-panel .arte-panel { position: sticky; top: 1rem; }
+}
+@media (max-width: 899px) {
+  .asis-vista.con-panel .arte-panel { position: fixed; inset: 0; z-index: 200; max-height: none; border-radius: 0; background: var(--paper); }
+}

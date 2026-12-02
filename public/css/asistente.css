@@ -1,0 +1,43 @@
+/* Chat del asistente del negocio y sus artefactos. Solo tokens (claro y oscuro). */
+.asis { display: grid; gap: .8rem; max-width: 820px; }
+.asis-hilo { display: flex; flex-direction: column; gap: .9rem; min-height: 260px; max-height: 70vh; overflow-y: auto; padding: 1rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.asis-burbuja { max-width: 92%; padding: .65rem .85rem; border-radius: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.asis-burbuja.es-dueno { align-self: flex-end; background: color-mix(in srgb, var(--moss) 22%, transparent); }
+.asis-burbuja.es-asistente { align-self: flex-start; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.asis-burbuja.es-espera { opacity: .65; }
+.asis-burbuja.con-arte { white-space: normal; width: 100%; max-width: 100%; background: none; padding: 0; }
+.asis-vacio { margin: auto 0; text-align: center; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.asis-sugerir { padding: .45rem .8rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: none; color: inherit; font: inherit; cursor: pointer; }
+.asis-sugerir:focus-visible, .asis-escribir input:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+.asis-escribir { display: flex; gap: .5rem; }
+.asis-escribir input { flex: 1; min-width: 0; padding: .7rem .8rem; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: transparent; color: inherit; font: inherit; }
+.asis-nota { margin: 0; font-size: .85rem; }
+
+/* Artefacto */
+.arte { display: grid; gap: .9rem; padding: 1rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper-raised, transparent); }
+.arte-cab h4 { margin: 0; font-size: 1rem; }
+.arte-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; }
+.arte-kpi { display: grid; gap: .15rem; padding: .7rem .8rem; border-radius: 10px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.arte-kpi-etiqueta { font-size: .8rem; opacity: .75; }
+.arte-kpi-valor { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.arte-kpi-nota { font-size: .78rem; opacity: .75; }
+.arte-grafico { display: flex; align-items: stretch; gap: .6rem; height: 180px; padding-top: .4rem; }
+.arte-barra { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+.arte-barra-valor { font-size: .72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.arte-barra-pista { flex: 1; width: 100%; max-width: 56px; display: flex; align-items: flex-end; border-radius: 8px 8px 4px 4px; background: color-mix(in srgb, var(--ink) 6%, transparent); overflow: hidden; }
+.arte-barra-relleno { display: block; width: 100%; border-radius: 8px 8px 0 0; background: var(--moss); }
+.arte-barra-etiqueta { font-size: .72rem; opacity: .75; text-transform: capitalize; }
+.arte-filas { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.arte-fila { display: grid; grid-template-columns: 44px 1fr auto; gap: .7rem; align-items: center; padding: .4rem .5rem; border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.arte-fila-texto { display: grid; gap: .1rem; min-width: 0; overflow-wrap: anywhere; }
+.arte-fila-texto small { opacity: .75; }
+.arte-fila-valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.arte-cambio { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.arte-foto { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.arte-vacio, .arte-nota { margin: 0; font-size: .9rem; opacity: .85; }
+@media (max-width: 480px) {
+  .asis-escribir { flex-direction: column; }
+  .arte-fila { grid-template-columns: 44px 1fr; }
+  .arte-fila-valor, .arte-cambio { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .asis-hilo { scroll-behavior: auto; } }

@@ -1,0 +1,40 @@
+<%- include('partials/inicio') %>
+
+<div class="page-head">
+  <h2><%= e.id ? 'Editar entrada' : 'Nueva entrada' %></h2>
+  <p>Escribí la respuesta como se la diría a un dueño. Las palabras clave son frases cortas que pueden aparecer en su pregunta (por ejemplo "stock bajo").</p>
+</div>
+
+<% if (error) { %><div class="alert-err" role="alert"><%= error %></div><% } %>
+
+<form method="POST" action="<%= e.id ? '/admin/asistente/' + e.id : '/admin/asistente' %>" class="card-form" style="display:grid;gap:1rem;max-width:720px">
+  <div class="field"><label for="titulo">Título</label>
+    <input id="titulo" name="titulo" maxlength="120" required value="<%= e.titulo || '' %>" /></div>
+
+  <div class="field"><label for="palabras">Palabras clave <em class="opcional">(separadas por coma)</em></label>
+    <input id="palabras" name="palabras" maxlength="600" required value="<%= (e.palabras || []).join(', ') %>" placeholder="stock bajo, que reponer" /></div>
+
+  <div class="field"><label for="respuesta">Respuesta</label>
+    <textarea id="respuesta" name="respuesta" rows="5" maxlength="1500" required><%= e.respuesta || '' %></textarea></div>
+
+  <fieldset>
+    <legend>Artefacto visual</legend>
+    <p class="muted">Lo que se muestra debajo de la respuesta, con cifras reales del negocio.</p>
+    <label class="guia-chip"><input type="radio" name="artefacto" value="" <%= !e.artefacto ? 'checked' : '' %> /><span>Solo texto</span></label>
+    <% Object.keys(tipos).forEach(function (k) { %>
+      <label class="guia-chip"><input type="radio" name="artefacto" value="<%= k %>" <%= e.artefacto === k ? 'checked' : '' %> /><span><%= tipos[k] %></span></label>
+    <% }); %>
+  </fieldset>
+
+  <div class="field"><label for="orden">Orden</label>
+    <input id="orden" name="orden" type="number" min="0" max="9999" value="<%= e.orden || 0 %>" /></div>
+
+  <label class="guia-chip"><input type="checkbox" name="activo" value="1" <%= e.activo !== false ? 'checked' : '' %> /><span>Activa (se usa para responder)</span></label>
+
+  <div style="display:flex;gap:.6rem;justify-content:flex-end">
+    <a class="btn btn-ghost" href="/admin/asistente">Cancelar</a>
+    <button class="btn btn-primary" type="submit">Guardar</button>
+  </div>
+</form>
+
+<%- include('partials/fin') %>

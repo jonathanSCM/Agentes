@@ -1,0 +1,49 @@
+<%#
+  Artefacto del asistente: una tarjeta con cifras, gráfico, fotos o tabla. Recibe `a` (ver asistenteNegocio.construirArtefacto).
+%>
+<section class="arte" aria-label="<%= a.titulo %>">
+  <header class="arte-cab"><h4><%= a.titulo %></h4></header>
+
+  <% if (a.kpis && a.kpis.length) { %>
+    <div class="arte-kpis">
+      <% a.kpis.forEach(function (k) { %>
+        <div class="arte-kpi">
+          <span class="arte-kpi-etiqueta"><%= k.etiqueta %></span>
+          <strong class="arte-kpi-valor"><%= k.valor %></strong>
+          <% if (k.nota) { %><small class="arte-kpi-nota"><%= k.nota %></small><% } %>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (a.barras && a.barras.length) { %>
+    <div class="arte-grafico" role="img" aria-label="<%= a.titulo %>">
+      <% a.barras.forEach(function (b) { %>
+        <div class="arte-barra">
+          <span class="arte-barra-valor"><%= b.valorTexto || b.valor %></span>
+          <span class="arte-barra-pista"><span class="arte-barra-relleno" style="height: <%= Math.max(3, b.pct) %>%"></span></span>
+          <span class="arte-barra-etiqueta"><%= b.etiqueta %></span>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (a.filas) { %>
+    <% if (!a.filas.length) { %>
+      <p class="arte-vacio"><%= a.vacio || 'Sin datos para mostrar.' %></p>
+    <% } else { %>
+      <ul class="arte-filas">
+        <% a.filas.forEach(function (f) { %>
+          <li class="arte-fila">
+            <% if (f.foto) { %><img src="<%= f.foto %>" alt="" width="44" height="44" loading="lazy" class="arte-foto" /><% } else { %><span class="arte-foto arte-foto-vacia" aria-hidden="true"></span><% } %>
+            <span class="arte-fila-texto"><strong><%= f.nombre %></strong><% if (f.detalle) { %><small><%= f.detalle %></small><% } %></span>
+            <% if (f.valor) { %><span class="arte-fila-valor"><%= f.valor %></span><% } %>
+            <% if (f.antes !== undefined) { %><span class="arte-cambio"><span class="muted"><%= f.antes %></span> → <strong><%= f.despues %></strong></span><% } %>
+          </li>
+        <% }); %>
+      </ul>
+    <% } %>
+  <% } %>
+
+  <% if (a.nota) { %><p class="arte-nota"><%= a.nota %></p><% } %>
+</section>
