@@ -13,6 +13,7 @@
   var boton = document.getElementById('asisEnviar');
   var abierto = null; // id del artefacto que esta en el panel
   var contador = 0;
+  var etiquetas = { rapida: 'Respondió el sistema', base: 'Respondió el sistema', ia: 'Respondió la IA', sin_ia: 'Respondió el sistema', simulacion: 'Simulación, no cambia nada' };
 
   function burbuja(clase, texto) {
     var d = document.createElement('div');
@@ -78,10 +79,47 @@
     abrir(id);
   }
 
+  function ofrecerCambio(nodo, porcentaje) {
+    var caja = document.createElement('div');
+    caja.className = 'asis-confirmar';
+    var si = document.createElement('button');
+    si.type = 'button';
+    si.className = 'btn btn-primary';
+    si.textContent = 'Aplicar este cambio (3 créditos)';
+    var no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'btn btn-ghost';
+    no.textContent = 'No aplicar';
+    caja.appendChild(si);
+    caja.appendChild(no);
+    nodo.appendChild(caja);
+    no.addEventListener('click', function () { caja.remove(); });
+    si.addEventListener('click', function () {
+      si.disabled = true; no.disabled = true;
+      fetch('/panel/asistente/aplicar-precios', {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ porcentaje: porcentaje }),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          caja.remove();
+          burbuja('es-asistente', d.ok ? d.respuesta + (d.creditos ? ' · ' + d.creditos + ' créditos' : '') : d.error);
+        })
+        .catch(function () { caja.remove(); burbuja('es-asistente', 'No hay conexión. Probá de nuevo.'); });
+    });
+  }
+
   function mostrarRespuesta(nodo, d) {
     nodo.classList.remove('es-espera');
     if (!d.ok) { nodo.textContent = d.error; return; }
     nodo.textContent = d.respuesta;
+    if (d.simulacion) ofrecerCambio(nodo, d.simulacion.porcentaje);
+    if (d.origen) {
+      var etiqueta = document.createElement('small');
+      etiqueta.className = 'asis-origen';
+      etiqueta.textContent = (etiquetas[d.origen] || d.origen) + (d.creditos ? ' · ' + d.creditos + (d.creditos === 1 ? ' crédito' : ' créditos') : '');
+      nodo.appendChild(etiqueta);
+    }
     if (d.artefactoHtml) agregarArtefacto(d.artefactoHtml);
   }
 

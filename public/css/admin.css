@@ -941,3 +941,6 @@ select option:hover {
 .stat-card, .dash-card, .table-wrap, .form-card, .card-form, .gauge, .plan-card, .buy-card { box-shadow: var(--shadow-sm); }
 .stat-card .stat-num { color: var(--ink); }
 .gauge-num { color: var(--ink); }
+
+/* Icono de Google en el boton de acceso */
+.btn-google-icono { display: inline-block; vertical-align: -3px; margin-right: .5rem; }

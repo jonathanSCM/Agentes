@@ -75,20 +75,16 @@
     <% } else if (paso === 'plan') { %>
       <p class="guia-bajada">Marcá lo que querés usar. Hoy no pagás nada: tenés <strong><%= info.diasPrueba %> días gratis</strong> con el Agente, el Panel comercial y <strong><%= num(info.creditosPrueba) %> créditos</strong>.</p>
       <%- include('partials/armador-plan', { armador: info.armador, marcados: d.modulos ? [].concat(d.modulos) : info.marcados, enCreditos: true }) %>
-      <p class="muted">Este es el precio para después de la prueba. El punto de venta no está en la prueba: se activa al contratar.</p>
+      <p class="muted">Después de los 30 días de prueba pagás cada mes el plan que armes aquí: es un plan personalizado, solo con lo que usás. Durante la prueba usás el Agente y el Panel comercial; el punto de venta se activa al contratar. Podés cambiarlo después desde Cambiar de plan.</p>
 
-    <% } else if (paso === 'whatsapp') { var pais = paises.porCodigo(e.pais) || paises.PAISES[0]; var cx = info.agente.conexion; %>
-      <p class="guia-bajada">Es el número al que te escriben tus clientes. Nuestro equipo completa la conexión y te avisa.</p>
-      <% if (cx && cx.estado === 'CONECTADO') { %><div class="alert-ok">Tu número <%= cx.numeroVisible %> ya está conectado.</div><% } %>
-      <input type="hidden" name="codigo" value="<%= pais.telefono %>" />
-      <div class="field"><label for="numero">Número de WhatsApp</label>
-        <div class="guia-telefono"><span><img src="<%= paises.bandera(pais.codigo) %>" alt="<%= pais.nombre %>" width="24" height="16" /> +<%= pais.telefono %></span>
-          <input id="numero" name="numero" inputmode="tel" autocomplete="tel-national" value="<%= valor('numero', cx && cx.numeroVisible ? cx.numeroVisible.replace(new RegExp('^' + pais.telefono), '') : '') %>" /></div></div>
+    <% } else if (paso === 'whatsapp') { %>
+      <p class="guia-bajada">Elegí cómo conectar tu número. Si no tenés las claves a mano, podés hacerlo después.</p>
+      <%- include('partials/whatsapp-opciones', { wa: info.wa }) %>
 
     <% } else if (paso === 'ajustes') { %>
       <div class="field"><label for="direccionTienda">Dirección <em class="opcional">(si atendés en un local)</em></label>
         <input id="direccionTienda" name="direccionTienda" maxlength="200" value="<%= valor('direccionTienda', c.direccionTienda) %>" /></div>
-      <fieldset class="guia-rubros"><legend>Formas de pago que aceptás</legend>
+      <fieldset class="guia-rubros"><legend>Métodos de pago que aceptás</legend>
         <label class="guia-chip"><input type="checkbox" name="aceptaEfectivo" value="1" <%= c.aceptaEfectivo !== false ? 'checked' : '' %> /><span>Efectivo</span></label>
         <label class="guia-chip"><input type="checkbox" name="aceptaTarjeta" value="1" <%= c.aceptaTarjeta ? 'checked' : '' %> /><span>Tarjeta</span></label>
         <label class="guia-chip"><input type="checkbox" name="aceptaQr" value="1" <%= c.aceptaQr ? 'checked' : '' %> /><span>QR</span></label>

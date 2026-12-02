@@ -1851,3 +1851,15 @@ model AsistenteConocimiento {
 
   @@map("asistente_conocimiento")
 }
+
+// Configuración de Meta de la plataforma (una fila): app de la coexistence y verify token del webhook.
+model MetaConfiguracion {
+  id               Int      @id @default(1)
+  appId            String?
+  appSecretCifrado String?
+  configId         String?
+  verifyToken      String?
+  updatedAt        DateTime @updatedAt
+
+  @@map("meta_configuracion")
+}

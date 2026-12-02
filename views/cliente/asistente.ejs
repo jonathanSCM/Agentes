@@ -2,9 +2,13 @@
 <link rel="stylesheet" href="/css/asistente.css" />
 <link rel="stylesheet" href="/css/asistente-panel.css" />
 
+<% var etiquetaOrigen = { rapida: 'Respondió el sistema', base: 'Respondió el sistema', ia: 'Respondió la IA', sin_ia: 'Respondió el sistema', simulacion: 'Simulación, no cambia nada' }; %>
 <div class="page-head">
   <h2>Asistente del negocio</h2>
   <p>Preguntale cómo van tus ventas, pedile un reporte, un gráfico o un consejo. Las cifras salen de tu negocio en este momento.</p>
+  <p class="asis-ia <%= ia.activa ? 'es-activa' : 'es-apagada' %>">
+    <% if (ia.activa) { %>IA activa (<%= ia.proveedor %>). Cada respuesta indica quién la contestó. Cada respuesta gasta créditos: del sistema 1, de la IA 2, con gráfico o tabla 3, cambio de precios 3, período de 3 meses 4 y de un año 6.<% } else { %>IA apagada: <%= ia.motivo %> Solo se responde con tus cifras y la base de conocimiento.<% } %>
+  </p>
 </div>
 
 <div class="asis-vista" id="asisVista">
@@ -20,14 +24,14 @@
       <% } %>
       <% historial.forEach(function (m, i) { %>
         <% if (m.html) { %>
-          <div class="asis-burbuja es-asistente"><p><%= m.contenido %></p></div>
+          <div class="asis-burbuja es-asistente"><p><%= m.contenido %></p><% if (m.origen) { %><small class="asis-origen"><%= etiquetaOrigen[m.origen] || m.origen %><% if (m.creditos) { %> · <%= m.creditos %> crédito<%= m.creditos === 1 ? '' : 's' %><% } %></small><% } %></div>
           <button type="button" class="asis-tarjeta" data-abrir="<%= i %>" aria-controls="artePanel">
             <span class="asis-tarjeta-titulo"><%= m.artefacto.titulo %></span>
             <span class="asis-tarjeta-accion">Abrir</span>
           </button>
           <template id="arte-<%= i %>" data-titulo="<%= m.artefacto.titulo %>"><%- m.html %></template>
         <% } else { %>
-          <div class="asis-burbuja <%= m.rol === 'user' ? 'es-dueno' : 'es-asistente' %>"><%= m.contenido %></div>
+          <div class="asis-burbuja <%= m.rol === 'user' ? 'es-dueno' : 'es-asistente' %>"><%= m.contenido %><% if (m.origen) { %><small class="asis-origen"><%= etiquetaOrigen[m.origen] || m.origen %><% if (m.creditos) { %> · <%= m.creditos %> crédito<%= m.creditos === 1 ? '' : 's' %><% } %></small><% } %></div>
         <% } %>
       <% }); %>
     </div>

@@ -78,8 +78,12 @@ const ventaCalculo = require('./lib/services/ventaCalculo');
 const posCatalogo = require('./lib/services/posCatalogo');
 const { requireModulo } = require('./lib/services/modulos');
 const googleAcceso = require('./lib/services/googleAcceso');
+const metaAjustes = require('./lib/services/metaAjustes');
+const whatsappCredenciales = require('./lib/services/whatsappCredenciales');
+metaAjustes.cargar().catch(() => {});
 const asistenteNegocio = require('./lib/services/asistenteNegocio');
 const asistenteConocimiento = require('./lib/services/asistenteConocimiento');
+const asistenteAcciones = require('./lib/services/asistenteAcciones');
 const { registrarCliente, autenticar } = require('./lib/services/auth');
 const { procesarMensajeEntrante, atenderMensaje, generarYRegistrarRespuesta, conversacionParaCarritoWeb, conBloqueoDeCliente } = require('./lib/services/conversaciones');
 const { encolarRespuesta } = require('./lib/services/bufferMensajes');
@@ -1935,7 +1939,7 @@ app.get('/panel/asistente', requireCliente, requireModulo('PANEL'), requireRol('
       ? { ...m, html: await asistenteNegocio.htmlDeArtefacto(m.artefacto) }
       : m)));
     res.render('cliente/asistente', {
-      title: 'Asistente del negocio - Proshop', tituloPagina: 'Asistente', activo: 'asistente', historial,
+      title: 'Asistente del negocio - Proshop', tituloPagina: 'Asistente', activo: 'asistente', historial, ia: asistenteNegocio.estadoIA(),
     });
   } catch (err) { next(err); }
 });
@@ -1945,16 +1949,46 @@ app.post('/panel/asistente/preguntar', requireCliente, requireModulo('PANEL'), r
     const pregunta = String((req.body || {}).pregunta || '').slice(0, asistenteNegocio.MAX_PREGUNTA);
     const historial = req.session.asistenteChat || [];
     const r = await asistenteNegocio.preguntar({ empresaId: req.session.empresaId, pregunta, historial });
+    // Si fue una simulación de precios, queda pendiente hasta que el dueño la confirme (vence a los 10 minutos).
+    req.session.asistentePendiente = r.simulacion ? { porcentaje: r.simulacion.porcentaje, en: Date.now() } : null;
     req.session.asistenteChat = [
       ...historial,
       { rol: 'user', contenido: pregunta },
-      { rol: 'assistant', contenido: r.respuesta, artefacto: r.artefacto || null },
+      { rol: 'assistant', contenido: r.respuesta, artefacto: r.artefacto || null, origen: r.origen, creditos: r.creditos || 0 },
     ].slice(-MAX_HISTORIAL);
-    res.json({ ok: true, respuesta: r.respuesta, origen: r.origen, artefactoHtml: r.artefactoHtml });
+    res.json({ ok: true, respuesta: r.respuesta, origen: r.origen, creditos: r.creditos || 0, artefactoHtml: r.artefactoHtml, simulacion: r.simulacion || null });
   } catch (err) {
     if (err.codigo === 'ASISTENTE') return res.status(400).json({ ok: false, error: err.message });
     next(err);
   }
+});
+
+// El dueño confirma el cambio de precios que simuló el asistente. Cobra 3 créditos y aplica solo a su negocio.
+app.post('/panel/asistente/aplicar-precios', requireCliente, requireModulo('PANEL'), requireRol('OWNER', 'ADMIN'), async (req, res, next) => {
+  try {
+    const pend = req.session.asistentePendiente;
+    const pct = Number((req.body || {}).porcentaje);
+    if (!pend || pend.porcentaje !== pct || Date.now() - pend.en > 10 * 60 * 1000) {
+      return res.status(400).json({ ok: false, error: 'Esa simulación ya no está vigente. Volvé a preguntar el cambio.' });
+    }
+    const costo = { creditos: asistenteNegocio.COSTO.cambioPrecio, motivo: 'cambio de precios' };
+    const c = await asistenteNegocio.cobrar(req.session.empresaId, costo);
+    if (c.sinSaldo) return res.status(400).json({ ok: false, error: asistenteNegocio.MSG_SIN_CREDITOS });
+    let r;
+    try {
+      r = await asistenteAcciones.aplicarCambioPrecios({ empresaId: req.session.empresaId, porcentaje: pct, actor: { nombre: req.session.clienteNombre, rol: req.session.clienteRol } });
+    } catch (err) {
+      if (c.clave) await require('./lib/services/creditos').devolver({ empresaId: req.session.empresaId, clave: c.clave, nota: 'No se pudo aplicar el cambio de precios' }).catch(() => {});
+      if (err.codigo === 'ACCION') return res.status(400).json({ ok: false, error: err.message });
+      throw err;
+    }
+    delete req.session.asistentePendiente;
+    const signo = pct > 0 ? 'subí' : 'bajé';
+    res.json({
+      ok: true, origen: 'accion', creditos: c.clave ? costo.creditos : 0,
+      respuesta: `Listo: ${signo} ${Math.abs(pct)} % los precios de ${r.productos} producto${r.productos === 1 ? '' : 's'}${r.variantes ? ` y de ${r.variantes} variante${r.variantes === 1 ? '' : 's'}` : ''}. Podés revisarlos en Productos.`,
+    });
+  } catch (err) { next(err); }
 });
 
 app.get('/panel/resumen/ventas.xlsx', requireCliente, requireModulo('PANEL'), requireRol('OWNER', 'ADMIN'), async (req, res, next) => {
@@ -2137,6 +2171,16 @@ async function renderPlan(req, res, { error = null, datos = null, status = 200 }
 const onboarding = require('./lib/services/onboarding');
 require('./lib/rutasGuia')(app, {
   requireCliente, requireRol,
+  datosWhatsapp: async (req, agente) => {
+    const ent = await metaAjustes.entorno();
+    return {
+      coexistence: { ...metaCoexistence.configuracion(ent), parametros: metaCoexistence.parametrosParaNavegador(ent) },
+      callbackUrl: datosWebhook(req).callbackUrl,
+      verifyToken: await metaAjustes.verifyToken(),
+      puedeConectar: true,
+      conexion: agente.conexion,
+    };
+  },
   subirImagenes: upload.fields([{ name: 'qr', maxCount: 1 }, { name: 'logo', maxCount: 1 }]),
   publicar: async (req) => {
     const una = async (campo) => { const n = await convertirFotosAJpg((req.files && req.files[campo]) || []); return n.length ? urlPublicaDeArchivo(req, n[0]) : null; };
@@ -4207,7 +4251,7 @@ function datosWebhook(req) {
   const proto = req.protocol; // en produccion (detras de proxy) sera https
   return {
     callbackUrl: `${proto}://${host}/webhooks/whatsapp`,
-    verifyToken: process.env.WHATSAPP_VERIFY_TOKEN || 'proshop-verify-token',
+    verifyToken: metaAjustes.verifyTokenSync(),
   };
 }
 
@@ -4216,12 +4260,13 @@ app.get('/panel/whatsapp', requireCliente, async (req, res, next) => {
     const agente = await obtenerAgente(req.session.empresaId);
     const conexion = await prisma.conexionWhatsApp.findUnique({ where: { agenteId: agente.id } });
     const wh = datosWebhook(req);
+    const ent = await metaAjustes.entorno();
     res.render('cliente/whatsapp', {
       title: 'Conectar WhatsApp - Proshop', tituloPagina: 'Conectar WhatsApp', activo: 'whatsapp',
       conexion,
       tokenEnmascarado: conexion ? cripto.enmascarar(cripto.descifrar(conexion.tokenCifrado)) : '',
       callbackUrl: wh.callbackUrl, verifyToken: wh.verifyToken,
-      coexistence: { ...metaCoexistence.configuracion(), parametros: metaCoexistence.parametrosParaNavegador(), campos: metaCoexistence.CAMPOS_WEBHOOK },
+      coexistence: { ...metaCoexistence.configuracion(ent), parametros: metaCoexistence.parametrosParaNavegador(ent), campos: metaCoexistence.CAMPOS_WEBHOOK },
       puedeConectar: ['OWNER', 'ADMIN'].includes(req.session.clienteRol),
       mensaje: req.query.ok || null, error: req.query.err || null,
     });
@@ -4233,7 +4278,7 @@ app.post('/panel/whatsapp/coexistence', requireCliente, requireRol('OWNER', 'ADM
   try {
     const b = req.body || {};
     const agente = await obtenerAgente(req.session.empresaId);
-    const r = await metaCoexistence.conectar(agente.id, { code: b.code, wabaId: b.wabaId, phoneNumberId: b.phoneNumberId || null });
+    const r = await metaCoexistence.conectar(agente.id, { code: b.code, wabaId: b.wabaId, phoneNumberId: b.phoneNumberId || null }, { env: await metaAjustes.entorno() });
     await auditoriaSrv.registrarSinRiesgo({ empresaId: req.session.empresaId, actor: { id: req.session.clienteId, rol: req.session.clienteRol }, accion: 'WHATSAPP_CONECTADO', entidad: 'ConexionWhatsApp', entidadId: r.conexion.id, detalle: { numero: r.numero.numero, modo: 'COEXISTENCE' } });
     res.json({ ok: true, numero: r.numero.numero, sincronizacion: r.sincronizacion, pasos: r.pasos });
   } catch (err) {
@@ -4269,36 +4314,12 @@ app.post('/panel/whatsapp/solicitar', requireCliente, async (req, res, next) => 
 
 // Guardar credenciales manualmente (config avanzada / self-service)
 app.post('/panel/whatsapp', requireCliente, async (req, res, next) => {
-  const { phoneNumberId, wabaId, token } = req.body || {};
+  const b = req.body || {};
   try {
     const agente = await obtenerAgente(req.session.empresaId);
-    const existente = await prisma.conexionWhatsApp.findUnique({ where: { agenteId: agente.id } });
-
-    const phone = phoneNumberId ? String(phoneNumberId).trim().slice(0, 60) : null;
-    if (phone) {
-      const chocA = await prisma.conexionWhatsApp.findUnique({ where: { phoneNumberId: phone } });
-      if (chocA && chocA.agenteId !== agente.id) {
-        return res.redirect('/panel/whatsapp?err=' + encodeURIComponent('Ese Phone Number ID ya está registrado por otra cuenta.'));
-      }
-    }
-
-    const datos = {
-      phoneNumberId: phone,
-      wabaId: wabaId ? String(wabaId).trim().slice(0, 60) : null,
-    };
-    if (token && String(token).trim()) {
-      datos.tokenCifrado = cripto.cifrar(String(token).trim());
-    }
-    // Si tiene credenciales completas, se considera conectado
-    const tieneToken = (token && String(token).trim()) || (existente && existente.tokenCifrado);
-    datos.estado = phone && tieneToken ? 'CONECTADO' : (existente ? existente.estado : 'EN_PROCESO');
-
-    if (existente) {
-      await prisma.conexionWhatsApp.update({ where: { agenteId: agente.id }, data: datos });
-    } else {
-      await prisma.conexionWhatsApp.create({ data: { agenteId: agente.id, ...datos } });
-    }
-    res.redirect('/panel/whatsapp?ok=' + encodeURIComponent('Credenciales guardadas.'));
+    const r = await whatsappCredenciales.guardarApi({ agenteId: agente.id, phoneNumberId: b.phoneNumberId, wabaId: b.wabaId, token: b.token });
+    if (!r.ok) return res.redirect('/panel/whatsapp?err=' + encodeURIComponent(r.error));
+    res.redirect('/panel/whatsapp?ok=' + encodeURIComponent('Datos de la API guardados.'));
   } catch (err) { next(err); }
 });
 
@@ -4414,7 +4435,7 @@ app.get('/webhooks/whatsapp', (req, res) => {
   const mode = req.query['hub.mode'];
   const token = req.query['hub.verify_token'];
   const challenge = req.query['hub.challenge'];
-  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'proshop-verify-token';
+  const verifyToken = metaAjustes.verifyTokenSync();
 
   if (mode === 'subscribe' && token === verifyToken) {
     return res.status(200).send(challenge);
@@ -4494,7 +4515,7 @@ async function manejarEventoCoexistence(cambio, req) {
   if (!phoneNumberId) return;
   const conexion = await prisma.conexionWhatsApp.findUnique({ where: { phoneNumberId }, include: { agente: true } });
   if (!conexion || !conexion.agente) return;
-  const firma = metaCoexistence.verificarFirma(req.rawBody, req.get('x-hub-signature-256'), process.env.META_APP_SECRET);
+  const firma = metaCoexistence.verificarFirma(req.rawBody, req.get('x-hub-signature-256'), metaAjustes.secretoAppSync());
   if (conexion.modo === 'COEXISTENCE' && !firma.ok) { console.warn(`--- webhook: firma inválida en ${cambio.field}, se ignora`); return; }
   if (cambio.field === 'smb_message_echoes') {
     const guardados = await metaCoexistence.registrarEcos(conexion.agente, metaCoexistence.leerEcos(valor), {
@@ -4541,7 +4562,7 @@ app.post('/webhooks/whatsapp', (req, res) => {
         console.log(`--- webhook: no hay ningun agente conectado al phone_number_id ${phoneNumberId}`);
         return;
       }
-      if (conexion.modo === 'COEXISTENCE' && !metaCoexistence.verificarFirma(req.rawBody, req.get('x-hub-signature-256'), process.env.META_APP_SECRET).ok) {
+      if (conexion.modo === 'COEXISTENCE' && !metaCoexistence.verificarFirma(req.rawBody, req.get('x-hub-signature-256'), metaAjustes.secretoAppSync()).ok) {
         console.warn('--- webhook: firma inválida en un mensaje de una conexión por coexistence, se ignora');
         return;
       }
@@ -5505,6 +5526,23 @@ app.post('/admin/asistente/:id(\\d+)/activo', requireAuth, async (req, res, next
     await asistenteConocimiento.guardar(e.id, { ...e, activo: !e.activo });
     res.redirect('/admin/asistente?ok=' + encodeURIComponent(e.activo ? 'Entrada apagada.' : 'Entrada activada.'));
   } catch (err) { next(err); }
+});
+
+// ---- Coexistence de WhatsApp (superadmin): app de Meta y verify token
+app.get('/admin/meta', requireAuth, async (req, res, next) => {
+  try {
+    res.render('admin/meta', { title: 'Coexistence - Proshop', tituloPagina: 'Coexistence de WhatsApp', activo: 'meta', vista: await metaAjustes.vista(), mensaje: req.query.ok || null, error: req.query.err || null });
+  } catch (err) { next(err); }
+});
+
+app.post('/admin/meta', requireAuth, async (req, res, next) => {
+  try {
+    await metaAjustes.guardar(req.body || {});
+    res.redirect('/admin/meta?ok=' + encodeURIComponent('Configuración guardada.'));
+  } catch (err) {
+    if (err.codigo !== 'AJUSTES') return next(err);
+    res.status(400).render('admin/meta', { title: 'Coexistence - Proshop', tituloPagina: 'Coexistence de WhatsApp', activo: 'meta', vista: await metaAjustes.vista(), mensaje: null, error: err.message });
+  }
 });
 
 app.get('/admin/planes', requireAuth, async (req, res, next) => {

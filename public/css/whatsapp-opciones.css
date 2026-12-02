@@ -1,0 +1,13 @@
+/* Elegir cómo conectar WhatsApp: dos botones y un solo panel visible. Solo tokens. */
+.wa-elegir { display: grid; gap: 1rem; max-width: 640px; }
+.wa-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.wa-boton { display: grid; gap: .15rem; padding: .85rem 1rem; text-align: left; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: none; color: inherit; font: inherit; cursor: pointer; }
+.wa-boton small { opacity: .7; font-size: .8rem; }
+.wa-boton.is-activo { border-color: var(--rust); background: color-mix(in srgb, var(--rust) 10%, transparent); }
+.wa-boton:focus-visible, .wa-elegir .btn:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+.wa-panel { display: grid; gap: .9rem; padding: 1.1rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper-raised, var(--paper)); }
+.wa-panel[hidden] { display: none; }
+.wa-panel p { margin: 0; line-height: 1.5; }
+.wa-paso { font-weight: 600; }
+.wa-panel .field { margin: 0; }
+.wa-form-api { display: grid; gap: .8rem; }

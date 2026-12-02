@@ -73,7 +73,7 @@ describe('guía de configuración', () => {
     await G.guardar(id, 'pais', { pais: 'AR', moneda: 'ARS', zona_AR: 'America/Argentina/Buenos_Aires' });
     await G.guardar(id, 'negocio', { modeloNegocio: 'PRODUCTOS', rubro_PRODUCTOS: 'ropa' });
     await G.guardar(id, 'plan', { modulos: ['AGENTE', 'POS'] });
-    await G.guardar(id, 'whatsapp', { codigo: '54', numero: '11 2345-6789' });
+    await G.guardar(id, 'whatsapp', { modo: 'COEXISTENCE' });
     await G.guardar(id, 'ajustes', { aceptaEfectivo: '1' });
     await G.guardar(id, 'asistente', { nombre: 'Sofi', tono: 'cercano y amable', registro: 'vos' });
     await G.guardar(id, 'carga', { categorias: ['Poleras'], otrasCategorias: 'Gorras', prod_nombre_0: 'Polera básica', prod_precio_0: '1,500.50', prod_stock_0: '3', prod_categoria_0: 'Poleras' });
@@ -84,7 +84,8 @@ describe('guía de configuración', () => {
     assert.equal(Number(producto.precio), 1500.5);
     assert.equal(await prisma.categoria.count({ where: { empresaId: id } }), 2);
     await assert.rejects(() => G.terminar(id, { activar: true }), /WhatsApp/);
-    await prisma.conexionWhatsApp.updateMany({ where: { agente: { empresaId: id } }, data: { estado: 'CONECTADO' } });
+    const agente = await G.agenteDe(id);
+    await prisma.conexionWhatsApp.create({ data: { agenteId: agente.id, estado: 'CONECTADO', numeroVisible: '+54 11 2345-6789' } });
     await G.terminar(id, { activar: true });
     assert.equal(G.pendiente(await empresaDe(id)), false);
     assert.equal((await prisma.agente.findFirst({ where: { empresaId: id } })).estado, 'ACTIVO');

@@ -1,0 +1,101 @@
+<%#
+  Elegir cómo conectar WhatsApp: Coexistence (por defecto) o API. Solo se ve el panel de la opción elegida.
+  Recibe `wa` = { coexistence, callbackUrl, verifyToken, puedeConectar, conexion, enGuia }.
+  En la guía los campos de la API van dentro del formulario del paso (no se anidan formularios).
+%>
+<% var C = wa.coexistence || { listo: false }; %>
+<% var conexion = wa.conexion; var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }; %>
+
+<div class="wa-elegir" data-wa-elegir>
+  <div class="wa-botones" role="group" aria-label="Forma de conectar">
+    <button type="button" class="wa-boton is-activo" data-opcion="coex" aria-pressed="true">
+      <strong>Coexistence</strong>
+      <small>Recomendado</small>
+    </button>
+    <button type="button" class="wa-boton" data-opcion="api" aria-pressed="false">
+      <strong>API</strong>
+      <small>Con tus credenciales</small>
+    </button>
+  </div>
+
+  <section class="wa-panel" data-panel="coex" aria-label="Conectar con coexistence">
+    <p>Tu número sigue en el celular y el asistente atiende por Proshop.</p>
+    <% if (!wa.puedeConectar) { %>
+      <p class="muted">Solo el dueño o un administrador puede conectar el número.</p>
+    <% } else { %>
+      <button type="button" class="btn btn-primary" id="waCoexBtn">Conectar con Meta</button>
+      <p class="alert-err" id="waCoexError" role="alert" hidden></p>
+      <p class="alert-ok" id="waCoexOk" role="status" hidden></p>
+      <% if (C.listo) { %>
+        <script>window.COEX = <%- JSON.stringify(C.parametros) %>;</script>
+        <script src="/js/whatsapp-coexistence.js"></script>
+      <% } %>
+    <% } %>
+  </section>
+
+  <section class="wa-panel" data-panel="api" aria-label="Conectar con la API" hidden>
+    <p class="wa-paso">1. En Meta, configurá el webhook con estos datos:</p>
+    <div class="field">
+      <label for="waCallbackUrl">Callback URL</label>
+      <div class="campo-copiable">
+        <input type="text" readonly value="<%= wa.callbackUrl %>" onclick="this.select()" id="waCallbackUrl" />
+        <button type="button" class="btn btn-ghost btn-copiar" data-copiar="waCallbackUrl">Copiar</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="waVerifyToken">Verify token</label>
+      <div class="campo-copiable">
+        <input type="text" readonly value="<%= wa.verifyToken %>" onclick="this.select()" id="waVerifyToken" />
+        <button type="button" class="btn btn-ghost btn-copiar" data-copiar="waVerifyToken">Copiar</button>
+      </div>
+    </div>
+
+    <p class="wa-paso">2. Pegá los datos de tu número:</p>
+    <% var campos = [
+      { html: '<div class="field"><label for="phoneNumberId">Phone Number ID</label>' + '<input id="phoneNumberId" name="phoneNumberId" type="text" inputmode="numeric" maxlength="60" required value="' + esc(conexion && conexion.phoneNumberId) + '" placeholder="123456789012345" /></div>' },
+      { html: '<div class="field"><label for="wabaId">WhatsApp Business Account ID <em class="opcional">(opcional)</em></label>' + '<input id="wabaId" name="wabaId" type="text" inputmode="numeric" maxlength="60" value="' + esc(conexion && conexion.wabaId) + '" placeholder="987654321098765" /></div>' },
+      { html: '<div class="field"><label for="token">Token de acceso</label>' + '<input id="token" name="token" type="password" autocomplete="off" placeholder="' + esc(conexion && conexion.tokenCifrado ? "Guardado: dejalo vacío para conservarlo" : "Pegá el token de acceso") + '" /></div>' }
+    ]; %>
+
+    <% if (wa.enGuia) { %>
+      <% campos.forEach(function (c) { %><%- c.html %><% }); %>
+    <% } else { %>
+      <form method="POST" action="/panel/whatsapp" class="wa-form-api">
+        <% campos.forEach(function (c) { %><%- c.html %><% }); %>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Guardar</button></div>
+      </form>
+    <% } %>
+  </section>
+</div>
+
+<script>
+(function () {
+  var raiz = document.querySelector('[data-wa-elegir]');
+  if (raiz) {
+    var botones = raiz.querySelectorAll('[data-opcion]');
+    botones.forEach(function (b) {
+      b.addEventListener('click', function () {
+        botones.forEach(function (x) {
+          var activo = x === b;
+          x.classList.toggle('is-activo', activo);
+          x.setAttribute('aria-pressed', String(activo));
+        });
+        raiz.querySelectorAll('[data-panel]').forEach(function (p) {
+          p.hidden = p.dataset.panel !== b.dataset.opcion;
+        });
+      });
+    });
+  }
+  document.querySelectorAll('.btn-copiar').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var campo = document.getElementById(btn.dataset.copiar);
+      if (!campo) return;
+      var textoOriginal = btn.textContent;
+      function avisar() { btn.textContent = 'Copiado ✓'; setTimeout(function () { btn.textContent = textoOriginal; }, 1500); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(campo.value).then(avisar).catch(function () { campo.focus(); campo.select(); });
+      } else { campo.focus(); campo.select(); }
+    });
+  });
+})();
+</script>

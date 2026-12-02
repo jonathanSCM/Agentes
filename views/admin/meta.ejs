@@ -1,0 +1,38 @@
+<%- include('partials/inicio') %>
+
+<div class="page-head">
+  <h2>Coexistence de WhatsApp</h2>
+  <p>Datos de la app de Meta que usa Proshop para que los negocios conecten su número por coexistence. Se cargan una vez; el secreto nunca se vuelve a mostrar.</p>
+</div>
+
+<% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
+<% if (error) { %><div class="alert-err" role="alert"><%= error %></div><% } %>
+
+<p class="muted" style="max-width:720px">
+  Estado: <% if (vista.listo) { %><strong>listo para conectar negocios</strong><% } else { %><strong>incompleto</strong>: falta <%= [!vista.appId ? 'App ID' : null, !vista.secretoGuardado ? 'App Secret' : null, !vista.configId ? 'Config ID' : null].filter(Boolean).join(', ') %><% } %>.
+</p>
+
+<form method="POST" action="/admin/meta" class="card-form" style="display:grid;gap:1rem;max-width:720px">
+  <div class="field"><label for="appId">App ID</label>
+    <input id="appId" name="appId" inputmode="numeric" maxlength="30" value="<%= vista.appId || '' %>" placeholder="123456789012345" />
+    <small class="muted">El número de la app en developers.facebook.com.</small></div>
+
+  <div class="field"><label for="appSecret">App Secret</label>
+    <input id="appSecret" name="appSecret" type="password" autocomplete="off" maxlength="200"
+           placeholder="<%= vista.secretoGuardado ? 'Guardado: dejalo vacío para conservarlo' : 'Pegá el App Secret' %>" />
+    <small class="muted">Se guarda cifrado. <% if (vista.origenSecreto === 'variable de entorno') { %>Hoy se usa el de la variable de entorno del servidor.<% } %></small></div>
+
+  <div class="field"><label for="configId">Config ID de Embedded Signup</label>
+    <input id="configId" name="configId" inputmode="numeric" maxlength="30" value="<%= vista.configId || '' %>" placeholder="123456789012345" />
+    <small class="muted">La configuración de "WhatsApp Embedded Signup" creada en tu app de Meta (con coexistence activada).</small></div>
+
+  <div class="field"><label for="verifyToken">Verify token del webhook</label>
+    <input id="verifyToken" name="verifyToken" maxlength="128" value="<%= vista.verifyToken || '' %>" />
+    <small class="muted">El mismo que pegues en Meta, en la configuración del webhook de la app. Los negocios que conecten por API lo copian desde su panel.</small></div>
+
+  <div style="display:flex;gap:.6rem;justify-content:flex-end">
+    <button class="btn btn-primary" type="submit">Guardar</button>
+  </div>
+</form>
+
+<%- include('partials/fin') %>
