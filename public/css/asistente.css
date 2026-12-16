@@ -41,3 +41,6 @@
   .arte-fila-valor, .arte-cambio { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .asis-hilo { scroll-behavior: auto; } }
+
+/* Etiqueta de quién respondió y cuántos créditos costó */
+.asis-origen { display: block; margin-top: .45rem; font-size: .76rem; opacity: .7; }
