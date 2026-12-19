@@ -1,12 +1,15 @@
 <%#
-  Elegir cómo conectar WhatsApp: Coexistence (por defecto) o API. Solo se ve el panel de la opción elegida.
+  Conectar WhatsApp. Coexistence es la única opción que ve el público. La API existe pero queda oculta
+  hasta que se active para el público (variable WA_API_PUBLICA=1, ver server.js; por defecto oculta).
   Recibe `wa` = { coexistence, callbackUrl, verifyToken, puedeConectar, conexion, enGuia }.
   En la guía los campos de la API van dentro del formulario del paso (no se anidan formularios).
 %>
 <% var C = wa.coexistence || { listo: false }; %>
 <% var conexion = wa.conexion; var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }; %>
+<% var apiPublica = typeof waApiPublica !== 'undefined' && waApiPublica === true; %>
 
 <div class="wa-elegir" data-wa-elegir>
+  <% if (apiPublica) { %>
   <div class="wa-botones" role="group" aria-label="Forma de conectar">
     <button type="button" class="wa-boton is-activo" data-opcion="coex" aria-pressed="true">
       <strong>Coexistence</strong>
@@ -17,9 +20,18 @@
       <small>Con tus credenciales</small>
     </button>
   </div>
+  <% } %>
 
-  <section class="wa-panel" data-panel="coex" aria-label="Conectar con coexistence">
-    <p>Tu número sigue en el celular y el asistente atiende por Proshop.</p>
+  <section class="wa-panel" data-panel="coex" aria-label="Conectar con Coexistence">
+    <p>Con Coexistence tu número <strong>sigue funcionando en tu celular</strong> de WhatsApp Business, y el asistente atiende a tus clientes desde Proshop. No perdés tus chats.</p>
+    <p class="wa-paso">Cómo conectarlo:</p>
+    <ol class="wa-lista-pasos">
+      <li>Tocá <strong>Conectar con Meta</strong>.</li>
+      <li>Iniciá sesión con la cuenta de Facebook que administra tu negocio.</li>
+      <li>Elegí tu cuenta de WhatsApp Business y el número que querés conectar.</li>
+      <li>Confirmá el número si Meta te pide un código.</li>
+    </ol>
+    <p class="muted">Necesitás tener a mano tu celular con WhatsApp Business. Si algo no sale bien, podés volver a intentarlo cuando quieras.</p>
     <% if (!wa.puedeConectar) { %>
       <p class="muted">Solo el dueño o un administrador puede conectar el número.</p>
     <% } else { %>
@@ -33,6 +45,7 @@
     <% } %>
   </section>
 
+  <% if (apiPublica) { %>
   <section class="wa-panel" data-panel="api" aria-label="Conectar con la API" hidden>
     <p class="wa-paso">1. En Meta, configurá el webhook con estos datos:</p>
     <div class="field">
@@ -66,6 +79,7 @@
       </form>
     <% } %>
   </section>
+  <% } %>
 </div>
 
 <script>

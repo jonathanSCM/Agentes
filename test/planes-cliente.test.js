@@ -125,7 +125,7 @@ describe('plan ilimitado (oculto, solo superadmin)', () => {
 });
 
 describe('prueba gratis', () => {
-  test('Agente y Panel comercial, 30 días', async () => {
+  test('prueba gratis: todo el acceso, 15 días', async () => {
     await prisma.suscripcion.deleteMany({ where: { empresaId } });
     await prisma.plan.upsert({
       where: { codigo: 'PRUEBA' }, update: {},
@@ -134,8 +134,8 @@ describe('prueba gratis', () => {
     const ahora = new Date('2026-11-08T12:00:00Z');
     const r = await P.iniciarPrueba(empresaId, { ahora });
     assert.equal(r.suscripcion.estado, 'PRUEBA');
-    assert.deepEqual(r.valores.modulos, ['AGENTE', 'PANEL']);
-    assert.equal(r.valores.planFin.toISOString().slice(0, 10), '2026-12-08');
+    assert.deepEqual([...r.valores.modulos].sort(), ['AGENTE', 'PANEL', 'POS']);
+    assert.equal(r.valores.planFin.toISOString().slice(0, 10), '2026-11-23');
   });
 });
 

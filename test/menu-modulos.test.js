@@ -96,7 +96,7 @@ describe('requireModulo (bloqueo en el servidor)', () => {
     assert.equal(r.siguio, false);
     assert.equal(r.status, 403);
     assert.equal(r.vista, 'cliente/modulo-bloqueado');
-    assert.equal(r.datos.nombreModulo, 'Panel comercial');
+    assert.equal(r.datos.nombreModulo, 'Dashboard inteligente');
   });
 
   test('un POST también se bloquea (no solo la pantalla)', async () => {

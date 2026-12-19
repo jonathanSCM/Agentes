@@ -44,12 +44,12 @@ const PLANES = [
     ],
   },
   {
-    codigo: 'AGENTE_POS_PANEL', nombre: 'Agente + Punto de venta + Panel comercial', orden: 3,
+    codigo: 'AGENTE_POS_PANEL', nombre: 'Agente + Punto de venta + Dashboard inteligente', orden: 3,
     mensualidadBs: 1390, implementacionBs: 0, primerPagoBs: 1390,
     convIncluidas: 500, maxProductos: 2000, maxUsuarios: 10, maxServicios: 100, maxCitasMes: 5000, maxMensajesPropios: 30,
     modulos: ['AGENTE', 'POS', 'PANEL'], modeloIa: 'gpt-4o', marcaBlanca: true, categoria: 'PERSONAL',
     features: [
-      'Todo lo del plan Agente + Punto de venta, más:', 'Panel comercial: ventas, utilidad y margen',
+      'Todo lo del plan Agente + Punto de venta, más:', 'Dashboard inteligente: ventas, utilidad y margen',
       'Comparativa WhatsApp vs mostrador', 'Reportes con Excel', 'Inteligencia comercial', 'Auditoría', 'Marca blanca',
     ],
   },
@@ -82,7 +82,7 @@ const CARACTERISTICAS = [
   { nombre: 'Punto de venta con caja y recibos', orden: 9, planes: CON_POS },
   { nombre: 'Impresora térmica y lector de códigos de barras', orden: 10, planes: CON_POS },
   { nombre: 'Stock compartido entre el agente y el mostrador', orden: 11, planes: CON_POS },
-  { nombre: 'Panel comercial (ventas, utilidad, margen)', orden: 12, planes: ['AGENTE_POS_PANEL'] },
+  { nombre: 'Dashboard inteligente (ventas, utilidad, margen)', orden: 12, planes: ['AGENTE_POS_PANEL'] },
   { nombre: 'Reportes con Excel', orden: 13, planes: ['AGENTE_POS_PANEL'] },
   { nombre: 'Inteligencia comercial y auditoría', orden: 14, planes: ['AGENTE_POS_PANEL'] },
   { nombre: 'Marca blanca (plataforma con tu marca)', orden: 15, planes: ['AGENTE_POS_PANEL'] },

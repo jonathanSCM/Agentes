@@ -155,7 +155,7 @@ Agente de ventas con IA
       <label>Módulos que incluye</label>
       <label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" checked disabled style="width:auto" /> Agente (siempre)</label>
       <label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" name="modulos" value="POS" style="width:auto" <%= plan && plan.modulos && plan.modulos.includes('POS') ? 'checked' : '' %> /> Punto de venta</label>
-      <label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" name="modulos" value="PANEL" style="width:auto" <%= plan && plan.modulos && plan.modulos.includes('PANEL') ? 'checked' : '' %> /> Panel comercial</label>
+      <label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" name="modulos" value="PANEL" style="width:auto" <%= plan && plan.modulos && plan.modulos.includes('PANEL') ? 'checked' : '' %> /> Dashboard inteligente</label>
     </div>
     <label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" name="oculto" value="1" style="width:auto" <%= plan && plan.oculto ? 'checked' : '' %> /> Plan oculto (no sale en la web ni en el registro; solo un superadmin lo asigna)</label>
     <label style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" name="ilimitado" value="1" style="width:auto" <%= plan && plan.ilimitado ? 'checked' : '' %> /> Acceso total (todos los módulos, sin topes ni vencimiento)</label>

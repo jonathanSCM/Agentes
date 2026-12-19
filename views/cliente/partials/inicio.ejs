@@ -29,7 +29,7 @@
 
     <nav class="sidebar-nav" id="sidebarNav" aria-label="Menu de mi negocio">
       <%
-        // Cada grupo es una SECCION (Agente, Punto de venta, Panel comercial...). Se abre solo la del modulo en que estas;
+        // Cada grupo es una SECCION (Agente, Punto de venta, Dashboard inteligente...). Se abre solo la del modulo en que estas;
         // en Inicio (o en una pantalla que no esta en el menu) se abre la primera. Tocar otra seccion la abre y cierra la anterior.
         var haySeccionActiva = menu.some(function (g) { return g.titulo && g.items.some(function (it) { return it.clave === activo; }); });
         var primeraSeccion = (menu.filter(function (g) { return g.titulo; })[0] || {}).clave;

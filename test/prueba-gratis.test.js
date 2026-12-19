@@ -1,4 +1,4 @@
-// Prueba gratis: 30 días, 500 créditos una sola vez, panel incluido; sin créditos o vencida, el agente no contesta.
+// Prueba gratis: 15 días, 500 créditos una sola vez, todo el acceso; sin créditos o vencida, el agente no contesta.
 const { test, describe, after } = require('node:test');
 const assert = require('node:assert/strict');
 

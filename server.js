@@ -129,6 +129,7 @@ if (process.env.SIMULAR_CAIDA_IA) console.warn(`[ATENCION] SIMULAR_CAIDA_IA=${pr
 const app = express();
 // Formato de numeros en todas las vistas: coma para miles, punto para decimales.
 Object.assign(app.locals, { dinero, num: formato.num });
+Object.assign(app.locals, { waApiPublica: process.env.WA_API_PUBLICA === "1" }); // API oculta para el público hasta que se active (ver partials/whatsapp-opciones.ejs)
 const PORT = process.env.PORT || 3000;
 
 app.get('/health', (_req, res) => {
@@ -3156,7 +3157,7 @@ app.post('/panel/configuracion', requireCliente, requireRol('OWNER', 'ADMIN'), u
         instrucciones: instrucciones ? String(instrucciones).trim().slice(0, 200) : null,
         derivarAHumano: derivarAHumano === '1',
         aceptaEfectivo: aceptaEfectivo === '1',
-        aceptaTarjeta: aceptaTarjeta === '1',
+        aceptaTarjeta: false, // Tarjeta fuera de los métodos de pago por ahora (solo efectivo y QR).
         aceptaQr: aceptaQr === '1',
         flujoDeterminista: flujoDeterminista === '1',
         // La IA solo elige mensajes del catalogo (M1); exige el flujo con botones.
