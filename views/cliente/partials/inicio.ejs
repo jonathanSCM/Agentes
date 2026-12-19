@@ -21,11 +21,10 @@
       </button>
     </div>
 
-    <% var puedeVerPlan = menuUsuario.rol === 'Dueño'; %>
-    <<%= puedeVerPlan ? 'a href="/panel/plan"' : 'div' %> class="marca-negocio" title="<%= empresaNombre %><%= puedeVerPlan ? ' · cambiar de plan' : '' %>">
+    <div class="marca-negocio" title="<%= empresaNombre %>">
       <strong><%= empresaNombre %></strong>
       <small><%= menuPlan.nombre %><%= menuPlan.vence ? ' · vence ' + menuPlan.vence : '' %></small>
-    </<%= puedeVerPlan ? 'a' : 'div' %>>
+    </div>
 
     <nav class="sidebar-nav" id="sidebarNav" aria-label="Menu de mi negocio">
       <%

@@ -58,3 +58,19 @@ body.guia { min-height: 100vh; background: var(--bg); color: var(--ink); margin:
 .guia-acciones { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: 1.6rem; }
 .guia-derecha { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
 /* El boton principal va primero al pulsar Enter y queda a la derecha. */
+
+/* Campos de la guía (todos): caja visible con los tokens del tema, claro y oscuro. */
+.guia input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):not([type="range"]),
+.guia select, .guia textarea {
+  width: 100%; min-width: 0; padding: .7rem .85rem; border-radius: 10px; font: inherit;
+  color: var(--text); background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.guia input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):focus-visible,
+.guia select:focus-visible, .guia textarea:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; border-color: var(--rust); }
+.guia input::placeholder, .guia textarea::placeholder { color: var(--muted); opacity: .85; }
+
+/* "Atrás" siempre a la izquierda, en el mismo lugar en todos los pasos (en el primero queda oculto). */
+.guia-acciones { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+.guia-acciones > .guia-atras { justify-self: start; }
+.guia-acciones > .guia-atras[aria-hidden="true"] { visibility: hidden; }
+.guia-acciones > .guia-derecha { justify-self: end; }

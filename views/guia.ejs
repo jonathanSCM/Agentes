@@ -159,7 +159,7 @@
     <% } %>
 
       <div class="guia-acciones">
-        <% if (anterior) { %><a class="btn btn-ghost" href="/panel/guia/<%= anterior %>">Atrás</a><% } else { %><span></span><% } %>
+        <% if (anterior) { %><a class="btn btn-ghost guia-atras" href="/panel/guia/<%= anterior %>">Atrás</a><% } else { %><span class="btn btn-ghost guia-atras" aria-hidden="true">Atrás</span><% } %>
         <span class="guia-derecha">
           <% if (paso === 'listo') { %>
             <button class="btn btn-ghost" type="submit" name="accion" value="terminar">Terminar sin activar</button>
