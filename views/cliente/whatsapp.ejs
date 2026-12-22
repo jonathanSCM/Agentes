@@ -1,11 +1,6 @@
 <%- include('partials/inicio') %>
 <link rel="stylesheet" href="/css/whatsapp-opciones.css" />
 
-<div class="page-head">
-  <h2>WhatsApp</h2>
-  <p>Conectá tu número para que tu agente atienda a tus clientes por WhatsApp.</p>
-</div>
-
 <% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
 <% if (error) { %><div class="alert-err"><%= error %></div><% } %>
 
@@ -22,51 +17,80 @@
   }
 %>
 
+<section class="wa-card">
+  <h2 class="wa-titulo">WhatsApp de tu negocio</h2>
+
 <% if (estado === 'CONECTADO') { %>
-  <div class="wa-status wa-on">
-    <div class="wa-dot"></div>
-    <div>
-      <strong>WhatsApp conectado<%= conexion.modo === 'COEXISTENCE' ? ' por coexistence' : ' por la API' %></strong>
-      <p>Número: <b><%= conexion.numeroVisible || conexion.phoneNumberId %></b></p>
-      <p class="muted">Último mensaje recibido: <%= haceCuanto(conexion.ultimoMensajeAt) || 'sin mensajes aún' %></p>
-      <% if (conexion.modo === 'COEXISTENCE' && conexion.estadoSync) { %>
-        <p class="muted">Sincronización: contactos <%= conexion.estadoSync.contactos || '—' %> · historial <%= conexion.estadoSync.historial || '—' %></p>
-      <% } %>
+  <div class="wa-fila">
+    <span class="wa-icono wa-icono-ok"><%- include('../partials/icono', { n: 'chat' }) %></span>
+    <div class="wa-texto">
+      <strong><%= typeof empresaNombre !== 'undefined' && empresaNombre ? empresaNombre : 'Tu número' %></strong>
+      <span class="muted"><%= conexion.numeroVisible || conexion.phoneNumberId %></span>
+    </div>
+    <span class="wa-etiqueta wa-etiqueta-ok">Conectado</span>
+  </div>
+
+  <div class="wa-filas">
+    <div class="wa-fila">
+      <div class="wa-texto"><strong>Estado de la conexión</strong>
+        <span class="muted">WhatsApp Business · último mensaje: <%= haceCuanto(conexion.ultimoMensajeAt) || 'todavía no llegó ninguno' %></span></div>
+      <span class="wa-ok">Operativo</span>
+    </div>
+    <div class="wa-fila">
+      <div class="wa-texto"><strong>Asistente de IA</strong>
+        <span class="muted"><%= asistenteActivo ? 'Responde automáticamente a tus clientes.' : 'Todavía no responde automáticamente a tus clientes.' %></span></div>
+      <% if (asistenteActivo) { %><span class="wa-etiqueta wa-etiqueta-ok">Activo</span><% } else { %><span class="wa-etiqueta wa-etiqueta-pend">Desactivado</span><% } %>
     </div>
   </div>
 
-  <div class="wa-actions">
-    <form method="POST" action="/panel/whatsapp/prueba" class="inline-form">
-      <button class="btn btn-primary" type="submit">Enviar mensaje de prueba</button>
-    </form>
-    <form method="POST" action="/panel/whatsapp/probar" class="inline-form">
-      <button class="btn btn-ghost" type="submit">Probar conexión</button>
-    </form>
-    <form method="POST" action="/panel/whatsapp/eliminar" class="inline-form"
-          onsubmit="return confirm('¿Desconectar tu número? El agente dejará de atender ahí.');">
-      <button class="btn btn-ghost" type="submit">Desconectar número</button>
-    </form>
-  </div>
+  <% if (!asistenteActivo) { %>
+    <a class="btn btn-primary wa-btn wa-ancho" href="/panel/configuracion">Configurar y activar mi asistente</a>
+  <% } %>
 
-  <details class="aviso-box" style="margin-top:1.6rem">
-    <summary>Cambiar la forma de conexión</summary>
-    <div style="padding:.5rem 0 1rem">
+  <div class="wa-opciones">
+    <a class="wa-opcion" href="/panel/conversaciones"><%- include('../partials/icono', { n: 'mensajes' }) %><span>Ver conversaciones</span><%- include('../partials/icono', { n: 'derecha' }) %></a>
+    <a class="wa-opcion" href="/panel/configuracion"><%- include('../partials/icono', { n: 'ajustes' }) %><span>Configurar asistente</span><%- include('../partials/icono', { n: 'derecha' }) %></a>
+    <form method="POST" action="/panel/whatsapp/probar">
+      <button class="wa-opcion" type="submit"><%- include('../partials/icono', { n: 'refrescar' }) %><span>Verificar conexión</span><%- include('../partials/icono', { n: 'derecha' }) %></button>
+    </form>
+    <form method="POST" action="/panel/whatsapp/prueba">
+      <button class="wa-opcion" type="submit"><%- include('../partials/icono', { n: 'enviar' }) %><span>Enviar mensaje de prueba</span><%- include('../partials/icono', { n: 'derecha' }) %></button>
+    </form>
+    <details class="wa-desplegable wa-reconectar">
+      <summary><%- include('../partials/icono', { n: 'enchufe' }) %><span>Reconectar WhatsApp</span><span class="wa-flecha"><%- include('../partials/icono', { n: 'abajo' }) %></span></summary>
       <%- include('../partials/whatsapp-opciones', { wa: wa }) %>
-    </div>
-  </details>
+    </details>
+  </div>
+
+  <% if (conexion.modo === 'COEXISTENCE' && conexion.estadoSync) { %>
+    <p class="muted wa-sync">Sincronización: contactos <%= conexion.estadoSync.contactos || '—' %> · historial <%= conexion.estadoSync.historial || '—' %></p>
+  <% } %>
+
+  <form method="POST" action="/panel/whatsapp/eliminar" class="wa-desconectar"
+        onsubmit="return confirm('¿Desconectar tu número? Tus clientes dejarán de recibir respuestas del asistente en ese número. Puedes volver a conectarlo cuando quieras.');">
+    <button class="wa-peligro" type="submit">Desconectar WhatsApp</button>
+  </form>
 
 <% } else { %>
-  <div class="wa-status wa-off">
-    <div class="wa-dot"></div>
-    <div>
-      <strong>WhatsApp no conectado</strong>
-      <p>Elegí una forma de conectar tu número. Es el número al que te escriben tus clientes.</p>
+  <p>Conecta el número con el que atiendes a tus clientes.</p>
+  <div class="wa-estado">
+    <span class="wa-icono"><%- include('../partials/icono', { n: 'chat' }) %></span>
+    <div class="wa-texto">
+      <strong>WhatsApp pendiente de conexión</strong>
+      <span class="muted">Conecta tu número para comenzar a recibir mensajes.</span>
     </div>
+    <span class="wa-etiqueta wa-etiqueta-pend">Pendiente</span>
   </div>
 
-  <div style="margin-top:1.2rem">
-    <%- include('../partials/whatsapp-opciones', { wa: wa }) %>
-  </div>
+  <h3 class="wa-sub">¿Qué podrás hacer al conectarlo?</h3>
+  <ul class="wa-checks">
+    <% ['Seguir utilizando WhatsApp Business desde tu celular.', 'Atender consultas automáticamente con tu asistente de IA.', 'Gestionar las conversaciones de tus clientes desde ProShop.'].forEach(function (t) { %>
+      <li><%- include('../partials/icono', { n: 'check-circulo' }) %><span><%= t %></span></li>
+    <% }); %>
+  </ul>
+
+  <%- include('../partials/whatsapp-opciones', { wa: wa }) %>
 <% } %>
+</section>
 
 <%- include('partials/fin') %>

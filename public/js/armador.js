@@ -6,6 +6,8 @@
     caja.dataset.listo = '1';
     var combos = JSON.parse(caja.dataset.combos);
     function pintar() {
+      // Sin total visible (p. ej. paso de interes sin precios) no hay nada que pintar.
+      if (!caja.querySelector('[data-total]')) return;
       var marcados = Array.prototype.map.call(caja.querySelectorAll('input[name="modulos"]:checked'), function (i) { return i.value; });
       var clave = ORDEN.filter(function (m) { return m === 'AGENTE' || marcados.indexOf(m) !== -1; }).join('_');
       var combo = combos.filter(function (c) { return c.clave === clave; })[0];

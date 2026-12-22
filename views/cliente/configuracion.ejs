@@ -128,6 +128,8 @@
     </div>
 
     <div class="field">
+      <input type="hidden" name="emojisCampo" value="1" />
+      <label class="pf-check"><input type="checkbox" name="permitirEmojis" value="1" <%= config.permitirEmojis !== false ? 'checked' : '' %> /> Permitir el uso de emojis</label>
       <label for="mensajeBienvenida">Mensaje de bienvenida <em class="opcional">(opcional)</em></label>
       <input id="mensajeBienvenida" name="mensajeBienvenida" type="text" maxlength="200"
              value="<%= config.mensajeBienvenida || '' %>" placeholder="Ej: Bienvenido a Tienda Doña Rosa, tu tienda de ropa y calzado" />

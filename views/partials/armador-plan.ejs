@@ -4,7 +4,8 @@
   Los checkboxes se llaman "modulos": se puede meter dentro de cualquier formulario.
 %>
 <% var _marcados = (typeof marcados !== 'undefined' && marcados && marcados.length) ? marcados : ['AGENTE'];
-   var _creditos = typeof enCreditos === 'undefined' ? true : enCreditos; %>
+   var _creditos = typeof enCreditos === 'undefined' ? true : enCreditos;
+   var _sinPrecios = typeof sinPrecios !== 'undefined' && sinPrecios; %>
 <div class="armador" data-armador data-creditos="<%= _creditos ? '1' : '0' %>" data-combos="<%= JSON.stringify(armador.combos) %>">
   <ul class="armador-modulos">
     <% armador.modulos.forEach(function (m) { var base = m.codigo === 'AGENTE'; %>
@@ -12,15 +13,15 @@
         <label class="armador-modulo">
           <input type="checkbox" name="modulos" value="<%= m.codigo %>" <%= base || _marcados.indexOf(m.codigo) !== -1 ? 'checked' : '' %> <%= base ? 'data-base onclick="return false" aria-readonly="true"' : '' %> />
           <span class="armador-texto"><strong><%= m.nombre %></strong><small><%= m.detalle %></small></span>
-          <span class="armador-precio"><%= base ? '' : '+ ' %>Bs <%= num(m.precioBs) %></span>
+          <% if (!_sinPrecios) { %><span class="armador-precio"><%= base ? '' : '+ ' %>Bs <%= num(m.precioBs) %></span><% } %>
         </label>
       </li>
     <% }); %>
   </ul>
-  <div class="armador-total" aria-live="polite">
+  <% if (!_sinPrecios) { %><div class="armador-total" aria-live="polite">
     <span>Tu plan</span>
     <strong>Bs <b data-total></b> <small>al mes</small></strong>
     <span data-incluye></span>
-  </div>
+  </div><% } %>
 </div>
 <script src="/js/armador.js" defer></script>

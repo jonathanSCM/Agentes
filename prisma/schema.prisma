@@ -759,6 +759,8 @@ model AgenteConfig {
   // y notas libres para la IA.
   faq               Json     @default("[]")
   // Como habla el agente: "vos" | "tu" | "usted" (ver lib/services/mensajes.js).
+  permitirEmojis    Boolean  @default(true)
+
   registro          String   @default("vos")
   // Fase M1 (docs/10): la IA elige entre los mensajes prefabricados y no escribe.
   mensajesPrefabricados Boolean @default(false)

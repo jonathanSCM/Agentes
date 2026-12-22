@@ -15,8 +15,16 @@ after(async () => {
 });
 
 describe('registro con prueba gratis', () => {
-  test('entra en PRUEBA con todo el acceso y vence en los días de prueba', async () => {
+  test('registrarse no inicia la prueba: la comienza el dueno al final del onboarding', async () => {
+    const { empresa } = await registrarCliente({ empresa: 'Tienda Sin Prueba', nombre: 'Ana', email: correo(), password: 'clave-segura-1' });
+    assert.equal((await P.valoresDe(empresa.id)).estado === 'PRUEBA', false);
+    assert.notEqual(await P.comenzarPrueba(empresa.id), null);
+    assert.equal(await P.comenzarPrueba(empresa.id), null);
+  });
+
+  test('al comenzar entra en PRUEBA con todo el acceso y vence en los días de prueba', async () => {
     const { empresa } = await registrarCliente({ empresa: 'Tienda Nueva', nombre: 'Ana', email: correo(), password: 'clave-segura-1' });
+    await P.comenzarPrueba(empresa.id);
     const v = await P.valoresDe(empresa.id);
     assert.equal(v.estado, 'PRUEBA');
     assert.deepEqual([...v.modulos].sort(), ['AGENTE', 'PANEL', 'POS']);

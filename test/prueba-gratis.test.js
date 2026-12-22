@@ -17,6 +17,7 @@ async function nueva() {
   n += 1;
   const { empresa } = await registrarCliente({ empresa: `Prueba Gratis ${n}`, nombre: 'Ana', email: `prueba-gratis-${Date.now()}-${n}@test.local`, password: 'clave-segura-1' });
   empresas.push(empresa.id);
+  await P.comenzarPrueba(empresa.id); // el dueno la comienza al final del onboarding
   const agente = await prisma.agente.update({ where: { id: (await prisma.agente.findFirst({ where: { empresaId: empresa.id } })).id }, data: { estado: 'ACTIVO' } });
   return { empresa, agente };
 }

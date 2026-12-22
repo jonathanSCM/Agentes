@@ -114,7 +114,7 @@ const { yaProcesado } = require('./lib/services/dedupe');
 const compression = require('compression');
 const catalogoCache = require('./lib/services/catalogoCache');
 const { parsearVariantesJson, sinLasExistentes } = require('./lib/services/variantesForm');
-const { pasosIniciales } = require('./lib/services/primerosPasos');
+const { pasosIniciales, tareasDeGuia } = require('./lib/services/primerosPasos');
 const { vocabularioDe, lista: listaRubros, cargarEjemplo } = require('./lib/services/rubros');
 const { agendaDe, ZONAS_HORARIAS } = require('./lib/services/configAgenda');
 const { parsearNegocio } = require('./lib/services/miNegocio');
@@ -1095,7 +1095,12 @@ app.get('/panel', requireCliente, async (req, res, next) => {
   try {
     const empresaId = req.session.empresaId;
     const resumen = await obtenerResumenEmpresa(empresaId);
-    if (!resumen) return res.redirect('/ingresar');
+    // Sin prueba comenzada (suscripcion) el dueno vuelve a la guia; sin esto /panel e /ingresar se redirigen en bucle.
+    if (!resumen && req.session.clienteRol === 'OWNER') return res.redirect('/panel/guia');
+    if (!resumen) {
+      // Colaborador de un negocio sin prueba: no puede entrar todavia. Cerramos la sesion para no rebotar entre /panel e /ingresar.
+      return req.session.destroy(() => res.redirect('/ingresar?err=' + encodeURIComponent('Tu negocio todavia no tiene la prueba activa. Pedile al dueno que la comience.')));
+    }
 
     const agenteIds = await agenteIdsDe(empresaId);
     const hoy = inicioDeHoy();
@@ -1157,12 +1162,19 @@ app.get('/panel', requireCliente, async (req, res, next) => {
     const primerosPasos = pasosIniciales({
       modelo: res.locals.modeloNegocio, servicios: totalServicios, recursos: totalRecursos, horarios: totalHorarios,
       productos: totalProductos,
+      ...tareasDeGuia(await prisma.empresa.findUnique({ where: { id: empresaId }, select: { onboarding: true } })),
       whatsappConectado: Boolean(agentePrincipal && agentePrincipal.conexion && agentePrincipal.conexion.estado === 'CONECTADO'),
       agenteActivo: Boolean(agentePrincipal && agentePrincipal.estado === 'ACTIVO'),
     });
 
+    const sub = await prisma.suscripcion.findUnique({ where: { empresaId } });
+    const prueba = sub && sub.estado === 'PRUEBA' && sub.planFin
+      ? { dias: Math.max(0, Math.ceil((sub.planFin.getTime() - Date.now()) / 86400000)), creditos: credPanel ? credPanel.total : resumen.consumo.totalDisponible }
+      : null;
+
     res.render('cliente/inicio', {
       title: 'Inicio - Proshop', tituloPagina: 'Inicio', activo: 'inicio',
+      prueba,
       primerosPasos,
       creditos: credPanel,
       consumo: resumen.consumo,
@@ -3156,6 +3168,7 @@ app.post('/panel/configuracion', requireCliente, requireRol('OWNER', 'ADMIN'), u
         tono: tono ? String(tono).slice(0, 60) : undefined,
         instrucciones: instrucciones ? String(instrucciones).trim().slice(0, 200) : null,
         derivarAHumano: derivarAHumano === '1',
+        ...(req.body.emojisCampo ? { permitirEmojis: req.body.permitirEmojis === '1' } : {}),
         aceptaEfectivo: aceptaEfectivo === '1',
         aceptaTarjeta: false, // Tarjeta fuera de los métodos de pago por ahora (solo efectivo y QR).
         aceptaQr: aceptaQr === '1',
@@ -4265,6 +4278,7 @@ app.get('/panel/whatsapp', requireCliente, async (req, res, next) => {
     res.render('cliente/whatsapp', {
       title: 'Conectar WhatsApp - Proshop', tituloPagina: 'Conectar WhatsApp', activo: 'whatsapp',
       conexion,
+      asistenteActivo: agente.estado === 'ACTIVO',
       tokenEnmascarado: conexion ? cripto.enmascarar(cripto.descifrar(conexion.tokenCifrado)) : '',
       callbackUrl: wh.callbackUrl, verifyToken: wh.verifyToken,
       coexistence: { ...metaCoexistence.configuracion(ent), parametros: metaCoexistence.parametrosParaNavegador(ent), campos: metaCoexistence.CAMPOS_WEBHOOK },
@@ -4418,6 +4432,7 @@ app.post('/panel/agente/mensaje', requireCliente, requireRol('OWNER', 'ADMIN'), 
         SIN_CREDITOS: 'Te quedaste sin créditos. Contratá un plan o pedí créditos para seguir.',
         PRUEBA_REPETIDA: 'Este número de WhatsApp ya usó la prueba gratis. Contratá un plan para seguir.',
         SUSCRIPCION_INACTIVA: 'Tu suscripción no está activa.',
+        LIMITE_ENSAYO: 'Llegaste al límite de mensajes de ensayo. Comienza tu prueba gratuita para seguir probando.',
       };
       return res.json({ ok: false, error: motivos[r.motivo] || 'No se pudo atender el mensaje.' });
     }

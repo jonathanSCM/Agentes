@@ -1,41 +1,43 @@
 <%#
-  Conectar WhatsApp. Coexistence es la única opción que ve el público. La API existe pero queda oculta
-  hasta que se active para el público (variable WA_API_PUBLICA=1, ver server.js; por defecto oculta).
+  Conectar WhatsApp: el mismo componente en la guia y en la pagina de WhatsApp.
+  El publico solo ve la conexion desde Meta. La API existe pero queda oculta hasta activarla (WA_API_PUBLICA=1).
   Recibe `wa` = { coexistence, callbackUrl, verifyToken, puedeConectar, conexion, enGuia }.
-  En la guía los campos de la API van dentro del formulario del paso (no se anidan formularios).
+  En la guia los campos de la API van dentro del formulario del paso (no se anidan formularios).
 %>
 <% var C = wa.coexistence || { listo: false }; %>
 <% var conexion = wa.conexion; var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }; %>
 <% var apiPublica = typeof waApiPublica !== 'undefined' && waApiPublica === true; %>
+<% var pasosConexion = [
+  'Haz clic en «Conectar mi WhatsApp».',
+  'Inicia sesión con tu cuenta de Facebook.',
+  'Selecciona el número de WhatsApp Business de tu negocio.',
+  'Sigue las instrucciones de Meta para completar la conexión.'
+]; %>
 
 <div class="wa-elegir" data-wa-elegir>
   <% if (apiPublica) { %>
   <div class="wa-botones" role="group" aria-label="Forma de conectar">
-    <button type="button" class="wa-boton is-activo" data-opcion="coex" aria-pressed="true">
-      <strong>Coexistence</strong>
-      <small>Recomendado</small>
-    </button>
-    <button type="button" class="wa-boton" data-opcion="api" aria-pressed="false">
-      <strong>API</strong>
-      <small>Con tus credenciales</small>
-    </button>
+    <button type="button" class="wa-boton is-activo" data-opcion="coex" aria-pressed="true"><strong>Desde tu celular</strong><small>Recomendado</small></button>
+    <button type="button" class="wa-boton" data-opcion="api" aria-pressed="false"><strong>API</strong><small>Con tus credenciales</small></button>
   </div>
   <% } %>
 
-  <section class="wa-panel" data-panel="coex" aria-label="Conectar con Coexistence">
-    <p>Con Coexistence tu número <strong>sigue funcionando en tu celular</strong> de WhatsApp Business, y el asistente atiende a tus clientes desde Proshop. No perdés tus chats.</p>
-    <p class="wa-paso">Cómo conectarlo:</p>
-    <ol class="wa-lista-pasos">
-      <li>Tocá <strong>Conectar con Meta</strong>.</li>
-      <li>Iniciá sesión con la cuenta de Facebook que administra tu negocio.</li>
-      <li>Elegí tu cuenta de WhatsApp Business y el número que querés conectar.</li>
-      <li>Confirmá el número si Meta te pide un código.</li>
-    </ol>
-    <p class="muted">Necesitás tener a mano tu celular con WhatsApp Business. Si algo no sale bien, podés volver a intentarlo cuando quieras.</p>
+  <section class="wa-panel" data-panel="coex" aria-label="Conectar mi WhatsApp">
+    <div class="wa-aviso">
+      <%- include('icono', { n: 'alerta' }) %>
+      <div><strong>Importante</strong>
+        <p>No conectes tu número personal, a menos que quieras gestionar tus mensajes personales y los de tu negocio desde el mismo número.</p></div>
+    </div>
+    <% if (wa.enGuia) { %>
+      <h2 class="wa-sub">¿Cómo conectar tu número?</h2>
+      <ol class="wa-lista-pasos"><% pasosConexion.forEach(function (p) { %><li><%= p %></li><% }); %></ol>
+      <p class="muted">Ten a mano el celular donde utilizas WhatsApp Business.</p>
+    <% } %>
     <% if (!wa.puedeConectar) { %>
       <p class="muted">Solo el dueño o un administrador puede conectar el número.</p>
     <% } else { %>
-      <button type="button" class="btn btn-primary" id="waCoexBtn">Conectar con Meta</button>
+      <button type="button" class="btn btn-primary wa-btn wa-ancho" id="waCoexBtn"><%- include('icono', { n: 'chat' }) %><span id="waCoexTexto">Conectar mi WhatsApp</span></button>
+      <p class="wa-nota">La conexión se realiza a través de Meta.</p>
       <p class="alert-err" id="waCoexError" role="alert" hidden></p>
       <p class="alert-ok" id="waCoexOk" role="status" hidden></p>
       <% if (C.listo) { %>
@@ -43,11 +45,18 @@
         <script src="/js/whatsapp-coexistence.js"></script>
       <% } %>
     <% } %>
+    <% if (!wa.enGuia) { %>
+      <details class="wa-desplegable">
+        <summary><%- include('icono', { n: 'ayuda' }) %><span>¿Necesitas ayuda para conectar tu WhatsApp?</span><span class="wa-flecha"><%- include('icono', { n: 'abajo' }) %></span></summary>
+        <ol class="wa-lista-pasos"><% pasosConexion.forEach(function (p) { %><li><%= p %></li><% }); %></ol>
+        <p class="muted">Ten a mano el celular donde utilizas WhatsApp Business. Si algo no sale bien, puedes volver a intentarlo.</p>
+      </details>
+    <% } %>
   </section>
 
   <% if (apiPublica) { %>
   <section class="wa-panel" data-panel="api" aria-label="Conectar con la API" hidden>
-    <p class="wa-paso">1. En Meta, configurá el webhook con estos datos:</p>
+    <p class="wa-paso">1. En Meta, configura el webhook con estos datos:</p>
     <div class="field">
       <label for="waCallbackUrl">Callback URL</label>
       <div class="campo-copiable">
@@ -63,11 +72,11 @@
       </div>
     </div>
 
-    <p class="wa-paso">2. Pegá los datos de tu número:</p>
+    <p class="wa-paso">2. Pega los datos de tu número:</p>
     <% var campos = [
       { html: '<div class="field"><label for="phoneNumberId">Phone Number ID</label>' + '<input id="phoneNumberId" name="phoneNumberId" type="text" inputmode="numeric" maxlength="60" required value="' + esc(conexion && conexion.phoneNumberId) + '" placeholder="123456789012345" /></div>' },
       { html: '<div class="field"><label for="wabaId">WhatsApp Business Account ID <em class="opcional">(opcional)</em></label>' + '<input id="wabaId" name="wabaId" type="text" inputmode="numeric" maxlength="60" value="' + esc(conexion && conexion.wabaId) + '" placeholder="987654321098765" /></div>' },
-      { html: '<div class="field"><label for="token">Token de acceso</label>' + '<input id="token" name="token" type="password" autocomplete="off" placeholder="' + esc(conexion && conexion.tokenCifrado ? "Guardado: dejalo vacío para conservarlo" : "Pegá el token de acceso") + '" /></div>' }
+      { html: '<div class="field"><label for="token">Token de acceso</label>' + '<input id="token" name="token" type="password" autocomplete="off" placeholder="' + esc(conexion && conexion.tokenCifrado ? "Guardado: déjalo vacío para conservarlo" : "Pega el token de acceso") + '" /></div>' }
     ]; %>
 
     <% if (wa.enGuia) { %>

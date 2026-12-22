@@ -1,13 +1,65 @@
-/* Elegir cómo conectar WhatsApp: dos botones y un solo panel visible. Solo tokens. */
-.wa-elegir { display: grid; gap: 1rem; max-width: 640px; }
-.wa-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.wa-boton { display: grid; gap: .15rem; padding: .85rem 1rem; text-align: left; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: none; color: inherit; font: inherit; cursor: pointer; }
-.wa-boton small { opacity: .7; font-size: .8rem; }
-.wa-boton.is-activo { border-color: var(--rust); background: color-mix(in srgb, var(--rust) 10%, transparent); }
-.wa-boton:focus-visible, .wa-elegir .btn:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
-.wa-panel { display: grid; gap: .9rem; padding: 1.1rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper-raised, var(--paper)); }
+/* WhatsApp: pagina de gestion y paso de la guia, segun las maquetas del rediseno. Solo tokens. */
+.wa-card { display: grid; gap: 1rem; max-width: 720px; padding: clamp(1rem, 3vw, 1.4rem); border-radius: 14px; border: 1px solid var(--line); background: var(--paper-raised); box-shadow: var(--shadow-sm); }
+.wa-card p { margin: 0; }
+.wa-titulo { margin: 0; font-size: 1.45rem; }
+.wa-sub { margin: 0; font-size: 1rem; }
+.wa-card .ico, .wa-elegir .ico { width: 20px; height: 20px; flex-shrink: 0; }
+
+.wa-fila { display: flex; align-items: center; gap: .9rem; }
+.wa-estado { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 10px; margin-bottom: .2rem; }
+.wa-texto { display: grid; gap: .15rem; flex: 1; min-width: 0; }
+.wa-texto .muted { font-size: .85rem; }
+.wa-icono { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--muted); flex-shrink: 0; }
+.wa-icono .ico { width: 24px; height: 24px; }
+.wa-icono-ok { background: color-mix(in srgb, var(--moss) 18%, transparent); color: var(--moss-ink); }
+.wa-etiqueta { font-size: .76rem; font-weight: 700; border-radius: 999px; padding: .28rem .7rem; white-space: nowrap; }
+.wa-etiqueta-ok { background: color-mix(in srgb, var(--moss) 18%, transparent); color: var(--moss-ink); }
+.wa-etiqueta-pend { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.wa-ok { color: var(--moss-ink); font-weight: 600; white-space: nowrap; }
+.wa-filas { display: grid; gap: .9rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+
+.wa-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.wa-checks li { display: flex; align-items: center; gap: .65rem; }
+.wa-checks .ico { color: var(--moss-ink); }
+
+/* Componente de conexion */
+.wa-elegir { display: grid; gap: .9rem; }
+.wa-panel { display: grid; gap: .85rem; }
 .wa-panel[hidden] { display: none; }
 .wa-panel p { margin: 0; line-height: 1.5; }
+.wa-aviso { display: flex; gap: .7rem; padding: .85rem 1rem; border-radius: 8px; background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.wa-aviso .ico { color: var(--warn); }
+.wa-aviso div { display: grid; gap: .3rem; font-size: .92rem; }
+.wa-lista-pasos { margin: 0; padding-left: 1.3rem; display: grid; gap: .3rem; line-height: 1.45; }
+.wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; }
+.wa-ancho { width: 100%; padding-top: .85rem; padding-bottom: .85rem; }
+.wa-panel .wa-nota { text-align: center; font-size: .82rem; color: var(--muted); }
+.wa-desplegable summary { display: flex; align-items: center; gap: .6rem; cursor: pointer; font-weight: 600; list-style: none; }
+.wa-desplegable summary::-webkit-details-marker { display: none; }
+.wa-desplegable summary span:nth-of-type(1) { flex: 1; }
+.wa-desplegable summary .ico { color: var(--muted); }
+.wa-desplegable[open] summary { margin-bottom: .7rem; }
+.wa-desplegable[open] .wa-flecha { transform: rotate(180deg); }
+.wa-flecha { display: flex; }
+
+/* Filas de accion del panel conectado */
+.wa-opciones { display: grid; border-top: 1px solid var(--line); padding-top: .4rem; }
+.wa-opciones form { margin: 0; }
+.wa-opcion { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .85rem .25rem; background: none; border: 0; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; border-radius: 8px; }
+.wa-opcion span { flex: 1; }
+.wa-opcion .ico { color: var(--muted); }
+.wa-opcion:hover { background: var(--paper-raised-2); }
+.wa-reconectar > summary { padding: .85rem .25rem; font-weight: 400; gap: .75rem; }
+.wa-sync { font-size: .84rem; }
+.wa-desconectar { border-top: 1px solid var(--line); padding-top: .9rem; margin: 0; }
+.wa-peligro { background: none; border: 0; padding: 0; color: var(--danger); font: inherit; cursor: pointer; }
+.wa-opcion:focus-visible, .wa-peligro:focus-visible, .wa-desplegable summary:focus-visible, .wa-elegir .btn:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+
+/* API (solo si se activa WA_API_PUBLICA) */
+.wa-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.wa-boton { display: grid; gap: .15rem; padding: .85rem 1rem; text-align: left; border-radius: 10px; border: 1px solid var(--line-strong); background: none; color: inherit; font: inherit; cursor: pointer; }
+.wa-boton small { color: var(--muted); font-size: .8rem; }
+.wa-boton.is-activo { border-color: var(--rust); background: var(--chip-tint); }
 .wa-paso { font-weight: 600; }
 .wa-panel .field { margin: 0; }
 .wa-form-api { display: grid; gap: .8rem; }

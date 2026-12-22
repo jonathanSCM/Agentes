@@ -3,6 +3,7 @@
 (function () {
   var C = window.COEX;
   var btn = document.getElementById('waCoexBtn');
+  function txt() { return document.getElementById('waCoexTexto'); }
   if (!C || !btn) return;
   var err = document.getElementById('waCoexError'); var ok = document.getElementById('waCoexOk');
   var sesion = { code: null, wabaId: null, phoneNumberId: null, terminado: false };
@@ -21,7 +22,7 @@
       sesion.phoneNumberId = d.data.phone_number_id || sesion.phoneNumberId;
       sesion.terminado = true; intentarConectar();
     } else if (d.event === 'CANCEL') {
-      mostrar(err, 'Cancelaste el registro en Meta. Cuando quieras, probá de nuevo.');
+      mostrar(err, 'Cancelaste el registro en Meta. Cuando quieras, inténtalo de nuevo.');
       btn.disabled = false;
     } else if (d.event === 'ERROR') {
       mostrar(err, 'Meta informó un error durante el registro' + (d.data && d.data.error_message ? ': ' + d.data.error_message : '') + '.');
@@ -31,25 +32,25 @@
 
   function intentarConectar() {
     if (enviando || !sesion.code || !sesion.terminado || !sesion.wabaId) return;
-    enviando = true; btn.disabled = true; btn.textContent = 'Conectando…';
+    enviando = true; btn.disabled = true; txt().textContent = 'Conectando…';
     fetch('/panel/whatsapp/coexistence', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: sesion.code, wabaId: sesion.wabaId, phoneNumberId: sesion.phoneNumberId }) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Respuesta inesperada del servidor.' }; }); })
       .then(function (d) {
-        enviando = false; btn.textContent = 'Conectar con Meta';
+        enviando = false; txt().textContent = 'Conectar mi WhatsApp';
         if (!d.ok) { mostrar(err, d.error || 'No se pudo conectar.'); btn.disabled = false; return; }
         mostrar(ok, '¡Listo! Número ' + (d.numero || '') + ' conectado. Recargando…');
         setTimeout(function () { window.location.reload(); }, 1200);
       })
-      .catch(function () { enviando = false; btn.disabled = false; btn.textContent = 'Conectar con Meta'; mostrar(err, 'No hay conexión. Probá de nuevo.'); });
+      .catch(function () { enviando = false; btn.disabled = false; txt().textContent = 'Conectar mi WhatsApp'; mostrar(err, 'No hay conexión. Inténtalo de nuevo.'); });
   }
 
   window.fbAsyncInit = function () { FB.init({ appId: C.appId, autoLogAppEvents: true, xfbml: false, version: C.graphVersion }); };
   var sdk = document.createElement('script'); sdk.async = true; sdk.defer = true; sdk.crossOrigin = 'anonymous'; sdk.src = 'https://connect.facebook.net/en_US/sdk.js';
-  sdk.onerror = function () { mostrar(err, 'No se pudo cargar Meta. Revisá tu conexión o si tu navegador bloquea facebook.com.'); };
+  sdk.onerror = function () { mostrar(err, 'No se pudo cargar Meta. Revisa tu conexión o si tu navegador bloquea facebook.com.'); };
   document.head.appendChild(sdk);
 
   btn.addEventListener('click', function () {
-    if (!window.FB) { mostrar(err, 'Meta todavía está cargando. Esperá un segundo y probá de nuevo.'); return; }
+    if (!window.FB) { mostrar(err, 'Meta todavía está cargando. Espera un segundo e inténtalo de nuevo.'); return; }
     err.hidden = true; ok.hidden = true; sesion = { code: null, wabaId: null, phoneNumberId: null, terminado: false }; btn.disabled = true;
     FB.login(function (resp) {
       if (resp && resp.authResponse && resp.authResponse.code) { sesion.code = resp.authResponse.code; intentarConectar(); }
