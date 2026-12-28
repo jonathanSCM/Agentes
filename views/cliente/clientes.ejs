@@ -4,7 +4,7 @@
   var hace = function (f) {
     var min = Math.max(0, Math.round((Date.now() - new Date(f).getTime()) / 60000));
     if (min < 2) return 'ahora'; if (min < 60) return 'hace ' + min + ' min'; if (min < 1440) return 'hace ' + Math.round(min / 60) + ' h';
-    var d = Math.round(min / 1440); return d === 1 ? 'ayer' : (d < 30 ? 'hace ' + d + ' días' : new Date(f).toLocaleDateString('es-BO'));
+    var d = Math.round(min / 1440); return d === 1 ? 'ayer' : (d < 30 ? 'hace ' + d + ' días' : new Date(f).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }));
   };
 %>
 
@@ -66,7 +66,7 @@
           </div>
         <% } %>
         <div class="cli-pie">
-          <span>Cliente desde <%= new Date(c.createdAt).toLocaleDateString('es-BO') %></span>
+          <span>Cliente desde <%= new Date(c.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></span>
           <div class="cli-acciones"><a class="btn btn-ghost" href="/panel/conversaciones/<%= encodeURIComponent(c.telefono) %>">Abrir chat</a></div>
         </div>
       </article>

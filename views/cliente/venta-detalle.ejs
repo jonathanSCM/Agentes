@@ -9,7 +9,7 @@
   <div>
     <h2>Venta <%= num %> <span class="badge <%= venta.estado === 'ANULADA' ? 'badge-anulada' : 'badge-new' %>"><%= venta.estado === 'ANULADA' ? 'Anulada' : 'Cobrada' %></span></h2>
     <% if (venta.cambioDeVentaId) { %><p><a href="/panel/ventas/<%= venta.cambioDeVentaId %>">↩ Es un cambio de otra venta</a></p><% } %>
-    <p><%= new Date(venta.createdAt).toLocaleString('es-BO', { dateStyle: 'long', timeStyle: 'short' }) %> · Cajero: <%= venta.cajero ? venta.cajero.nombre : '—' %><% if (venta.clienteNombre) { %> · Cliente: <%= venta.clienteNombre %><% } %></p>
+    <p><%= new Date(venta.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'long', timeStyle: 'short' }) %> · Cajero: <%= venta.cajero ? venta.cajero.nombre : '—' %><% if (venta.clienteNombre) { %> · Cliente: <%= venta.clienteNombre %><% } %></p>
   </div>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap">
     <a class="btn btn-ghost" href="/recibo/<%= venta.tokenRecibo %>" target="_blank" rel="noopener">Ver recibo</a>
@@ -22,7 +22,7 @@
 <% if (error) { %><div class="alert-err" role="alert"><%= error %></div><% } %>
 
 <% if (venta.estado === 'ANULADA') { %>
-  <div class="alert-err">Anulada <%= venta.anuladaAt ? new Date(venta.anuladaAt).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) : '' %><%= venta.anuladaPor ? ' por ' + venta.anuladaPor.nombre : '' %>. Motivo: <%= venta.motivoAnulacion %></div>
+  <div class="alert-err">Anulada <%= venta.anuladaAt ? new Date(venta.anuladaAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) : '' %><%= venta.anuladaPor ? ' por ' + venta.anuladaPor.nombre : '' %>. Motivo: <%= venta.motivoAnulacion %></div>
 <% } %>
 
 <div class="table-wrap">
@@ -63,7 +63,7 @@
       <tbody>
         <% venta.devoluciones.forEach(function (d) { %>
           <tr>
-            <td class="nowrap muted"><%= new Date(d.createdAt).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) %></td>
+            <td class="nowrap muted"><%= new Date(d.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) %></td>
             <td><%= d.items.map(function (di) { var it = venta.items.find(function (x) { return x.id === di.ventaItemId; }); return di.cantidad + ' × ' + (it ? it.nombre : 'producto'); }).join(', ') %><% if (!d.repone) { %> <span class="muted">(no volvió al stock)</span><% } %></td>
             <td><%= etiquetas[d.metodo] %></td>
             <td><%= d.motivo %></td>

@@ -5,11 +5,13 @@
 <%
   function horaCorta(f) {
     var d = new Date(f); var ahora = new Date();
-    var mismoDia = d.toDateString() === ahora.toDateString();
+    // Fechas y horas en la zona del negocio, no en la del servidor.
+    var dia = function (x) { return x.toLocaleDateString('es-BO', { timeZone: locals.zona }); };
+    var mismoDia = dia(d) === dia(ahora);
     var ayer = new Date(ahora.getTime() - 86400000);
-    if (mismoDia) return d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
-    if (d.toDateString() === ayer.toDateString()) return 'Ayer';
-    return d.toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit' });
+    if (mismoDia) return d.toLocaleTimeString('es-BO', { timeZone: locals.zona, hour: '2-digit', minute: '2-digit' });
+    if (dia(d) === dia(ayer)) return 'Ayer';
+    return d.toLocaleDateString('es-BO', { timeZone: locals.zona, day: '2-digit', month: '2-digit' });
   }
   var qs = '';
   if (filtro && filtro !== 'todas') qs += (qs ? '&' : '?') + 'filtro=' + encodeURIComponent(filtro);

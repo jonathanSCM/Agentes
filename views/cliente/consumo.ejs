@@ -20,13 +20,13 @@
 
 <% if (valores.vigencia.estado === 'POR_VENCER') { %>
   <div class="alert-err">
-    <%= suscripcion.estado === 'PRUEBA' ? 'Tu prueba gratis' : 'Tu plan' %> vence el <strong><%= new Date(valores.planFin).toLocaleDateString('es-BO') %></strong>
+    <%= suscripcion.estado === 'PRUEBA' ? 'Tu prueba gratis' : 'Tu plan' %> vence el <strong><%= new Date(valores.planFin).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></strong>
     (faltan <%= valores.vigencia.diasRestantes %> días). Pedí la renovación a tiempo para que tu agente no deje de atender.
   </div>
 <% } else if (valores.vigencia.estado === 'GRACIA') { %>
   <div class="alert-err">
-    Tu plan venció el <strong><%= new Date(valores.planFin).toLocaleDateString('es-BO') %></strong>. Tenés hasta el
-    <strong><%= new Date(valores.vigencia.graciaHasta).toLocaleDateString('es-BO') %></strong> con todo funcionando; después tu agente deja de atender hasta que se renueve.
+    Tu plan venció el <strong><%= new Date(valores.planFin).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></strong>. Tenés hasta el
+    <strong><%= new Date(valores.vigencia.graciaHasta).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></strong> con todo funcionando; después tu agente deja de atender hasta que se renueve.
   </div>
 <% } %>
 <% if (suscripcion.estado === 'MOROSA') { %>
@@ -70,7 +70,7 @@
   <div class="stat-card"><span class="stat-num"><%= consumo.ilimitado ? 'Sin tope' : consumo.incluidasDisponibles.toLocaleString('en-US') %></span><span class="stat-label">Del plan (este mes)</span></div>
   <div class="stat-card stat-new"><span class="stat-num"><%= consumo.extraDisponible.toLocaleString('en-US') %></span><span class="stat-label">Saldo de paquetes (de <%= consumo.extraComprado.toLocaleString('en-US') %> comprados)</span></div>
   <div class="stat-card stat-done"><span class="stat-num"><%= consumo.paquetesVigentes %></span><span class="stat-label">Paquetes vigentes</span></div>
-  <div class="stat-card"><span class="stat-num"><%= valores.planFin ? new Date(valores.planFin).toLocaleDateString('es-BO') : 'Sin fecha' %></span><span class="stat-label">Vence el</span></div>
+  <div class="stat-card"><span class="stat-num"><%= valores.planFin ? new Date(valores.planFin).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) : 'Sin fecha' %></span><span class="stat-label">Vence el</span></div>
 </div>
 
 <% } else { %>
@@ -92,7 +92,7 @@
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= nf(creditos.gastoPorDia) %></span><span class="stat-label">Créditos por día (últimos 7 días)</span></div>
   <div class="stat-card"><span class="stat-num"><%= creditos.diasAlcanza === null ? '—' : creditos.diasAlcanza + ' días' %></span><span class="stat-label">Te alcanzan al ritmo actual</span></div>
-  <div class="stat-card"><span class="stat-num"><%= creditos.proximoVence ? new Date(creditos.proximoVence.fecha).toLocaleDateString('es-BO') : '—' %></span><span class="stat-label">Próximo vencimiento<%= creditos.proximoVence ? ' (' + nf(creditos.proximoVence.restante) + ' créditos)' : '' %></span></div>
+  <div class="stat-card"><span class="stat-num"><%= creditos.proximoVence ? new Date(creditos.proximoVence.fecha).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) : '—' %></span><span class="stat-label">Próximo vencimiento<%= creditos.proximoVence ? ' (' + nf(creditos.proximoVence.restante) + ' créditos)' : '' %></span></div>
 </div>
 <div class="page-head"><h2 style="font-size:1.2rem">En qué se usaron (últimos 30 días)</h2></div>
 <% if (!creditos.consumoMes.length) { %><p class="muted">Todavía no hubo consumo.</p><% } else { %>
@@ -103,7 +103,7 @@
 <div class="page-head"><h2 style="font-size:1.2rem">Últimos movimientos</h2></div>
 <% if (!creditos.ultimos.length) { %><p class="muted">Todavía no hay movimientos.</p><% } else { %>
 <div class="table-wrap"><table class="leads-table"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Detalle</th><th class="num">Créditos</th><th class="num">Saldo</th></tr></thead><tbody>
-  <% creditos.ultimos.forEach(function (m) { %><tr><td class="nowrap muted"><%= new Date(m.fecha).toLocaleString('es-BO') %></td><td><%= m.tipo %></td><td class="muted"><%= m.detalle %></td><td class="num"><%= (m.cantidad > 0 ? '+' : '') + nf(m.cantidad) %></td><td class="num"><%= m.saldoDespues === null ? '—' : nf(m.saldoDespues) %></td></tr><% }); %>
+  <% creditos.ultimos.forEach(function (m) { %><tr><td class="nowrap muted"><%= new Date(m.fecha).toLocaleString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></td><td><%= m.tipo %></td><td class="muted"><%= m.detalle %></td><td class="num"><%= (m.cantidad > 0 ? '+' : '') + nf(m.cantidad) %></td><td class="num"><%= m.saldoDespues === null ? '—' : nf(m.saldoDespues) %></td></tr><% }); %>
 </tbody></table></div>
 <% } %>
 <% } %>
@@ -114,7 +114,7 @@
     <tbody>
       <tr><td>Plan</td><td><strong><%= valores.planNombre %></strong></td></tr>
       <tr><td>Módulos</td><td><%= valores.modulos.map(function (m) { return nombresModulo[m] || m; }).join(' + ') %></td></tr>
-      <tr><td>Vigencia</td><td><%= valores.planInicio ? new Date(valores.planInicio).toLocaleDateString('es-BO') : '—' %> → <%= valores.planFin ? new Date(valores.planFin).toLocaleDateString('es-BO') : 'sin vencimiento' %></td></tr>
+      <tr><td>Vigencia</td><td><%= valores.planInicio ? new Date(valores.planInicio).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) : '—' %> → <%= valores.planFin ? new Date(valores.planFin).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) : 'sin vencimiento' %></td></tr>
       <tr><td><%= creditos ? 'Créditos incluidos' : 'Conversaciones incluidas' %></td><td><%= valores.limites.convIncluidas === null ? 'Ilimitados' : (creditos ? (suscripcion.creditosMes !== null && suscripcion.creditosMes !== undefined ? suscripcion.creditosMes : (plan.creditosMes !== null && plan.creditosMes !== undefined ? plan.creditosMes : valores.limites.convIncluidas * 5)).toLocaleString('en-US') : valores.limites.convIncluidas.toLocaleString('en-US')) + ' por mes' %></td></tr>
       <tr><td>Productos permitidos</td><td><%= topeTexto(valores.limites.maxProductos) %></td></tr>
       <tr><td>Usuarios permitidos</td><td><%= topeTexto(valores.limites.maxUsuarios) %></td></tr>

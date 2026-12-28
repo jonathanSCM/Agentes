@@ -3,7 +3,7 @@
 <div class="page-head page-head-row">
   <div>
     <h2>Compra <%= codigo %></h2>
-    <p><%= new Date(compra.createdAt).toLocaleString('es-BO', { dateStyle: 'long', timeStyle: 'short' }) %><% if (compra.usuario) { %> · registrada por <%= compra.usuario.nombre %><% } %></p>
+    <p><%= new Date(compra.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'long', timeStyle: 'short' }) %><% if (compra.usuario) { %> · registrada por <%= compra.usuario.nombre %><% } %></p>
   </div>
   <a class="btn btn-ghost" href="/panel/compras-proveedor">← Volver a las compras</a>
 </div>
@@ -23,7 +23,7 @@
 </div>
 
 <% if (compra.notas) { %><p class="muted">Notas: <%= compra.notas %></p><% } %>
-<% if (compra.estado === 'ANULADA') { %><p class="alert-err">Anulada<% if (compra.anuladaAt) { %> el <%= new Date(compra.anuladaAt).toLocaleDateString('es-BO') %><% } %>. Motivo: <%= compra.motivoAnulacion || '—' %></p><% } %>
+<% if (compra.estado === 'ANULADA') { %><p class="alert-err">Anulada<% if (compra.anuladaAt) { %> el <%= new Date(compra.anuladaAt).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %><% } %>. Motivo: <%= compra.motivoAnulacion || '—' %></p><% } %>
 
 <div class="table-wrap">
   <table class="leads-table">

@@ -9,7 +9,7 @@
 <div class="page-head page-head-row">
   <div>
     <h2>Cobrar pedido #<%= pedido.id %></h2>
-    <p><%= cliente ? 'Cliente: ' + cliente + ' · ' : '' %><%= new Date(pedido.createdAt).toLocaleString('es-BO', { dateStyle: 'long', timeStyle: 'short' }) %></p>
+    <p><%= cliente ? 'Cliente: ' + cliente + ' · ' : '' %><%= new Date(pedido.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'long', timeStyle: 'short' }) %></p>
   </div>
   <div class="cmp-acciones">
     <% if (cobrable) { %><a class="btn btn-ghost" href="/panel/pos/pedidos/<%= pedido.id %>/editar">Editar pedido</a><% } %>

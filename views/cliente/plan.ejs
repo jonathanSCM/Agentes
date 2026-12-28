@@ -6,7 +6,7 @@
 <%
   var ESTADO = { PRUEBA: ['Prueba gratis', 'badge-done'], ACTIVA: ['Activo', 'badge-new'], MOROSA: ['Vencido', 'badge-off'], CANCELADA: ['Cancelado', 'badge-off'] };
   var est = estado ? ESTADO[estado] : null;
-  var fecha = function (f) { return new Date(f).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  var fecha = function (f) { return new Date(f).toLocaleDateString('es-BO', { timeZone: locals.zona, day: 'numeric', month: 'long', year: 'numeric' }); };
   var pendientes = solicitudes.filter(function (s) { return s.estado === 'PENDIENTE'; });
   // Se cobra en dolares; se muestra en la moneda elegida.
   var precioDe = function (p, campo, veces) { var usd = p[campo + 'Usd']; return usd != null ? verPrecio(Number(usd) * (veces || 1)) : verPrecio(Number(p[campo + 'Bs']) * (veces || 1), 'BOB'); };
@@ -140,7 +140,7 @@
       <tbody>
         <% solicitudes.forEach(function (s) { var e = ETQ_SOL[s.estado]; %>
           <tr>
-            <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleDateString('es-BO') %></td>
+            <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></td>
             <td><strong><%= s.planNombre %></strong></td>
             <td><%= s.meses %> <%= s.meses === 1 ? 'mes' : 'meses' %></td>
             <td><span class="badge <%= e[1] %>"><%= e[0] %></span></td>

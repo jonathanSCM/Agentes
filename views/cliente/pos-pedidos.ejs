@@ -25,7 +25,7 @@
       <tbody>
         <% pedidos.forEach(function (p) { %>
           <tr>
-            <td><strong>#<%= p.id %></strong><br><span class="muted" style="font-size:.78rem"><%= new Date(p.createdAt).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) %></span></td>
+            <td><strong>#<%= p.id %></strong><br><span class="muted" style="font-size:.78rem"><%= new Date(p.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) %></span></td>
             <td><%= nombreDe(p) %></td>
             <td><%= p.items.map(function (i) { return i.cantidad + ' × ' + i.nombre; }).join(', ') %></td>
             <td><span class="badge badge-new"><%= p.estado === 'NUEVO' ? 'Nuevo' : 'Confirmado' %></span>

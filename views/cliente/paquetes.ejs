@@ -59,7 +59,7 @@
       <tbody>
         <% solicitudes.forEach(function (s) { %>
           <tr>
-            <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleDateString('es-BO') %></td>
+            <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></td>
             <td class="num"><%= s.cantidad.toLocaleString('en-US') %><%= s.estado === 'APROBADA' && s.cantidadAprobada !== s.cantidad ? ' (cargadas ' + s.cantidadAprobada.toLocaleString('en-US') + ')' : '' %></td>
             <td><span class="badge <%= s.estado === 'APROBADA' ? 'badge-new' : (s.estado === 'RECHAZADA' ? 'badge-off' : 'badge-done') %>"><%= s.estado === 'PENDIENTE' ? 'Esperando confirmación' : (s.estado === 'APROBADA' ? 'Cargado' : 'Rechazado') %></span></td>
             <td class="muted"><%= s.respuesta || '' %></td>

@@ -86,7 +86,7 @@
               </form>
             <% } %>
           </td>
-          <td class="nowrap muted"><%= new Date(u.createdAt).toLocaleDateString('es-BO') %></td>
+          <td class="nowrap muted"><%= new Date(u.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></td>
           <td class="actions-cell">
             <% if (u.rol !== 'OWNER') { %>
               <form method="POST" action="/panel/equipo/<%= u.id %>/eliminar" class="inline-form"
@@ -113,7 +113,7 @@
           <tr>
             <td><%= i.email %></td>
             <td><span class="badge badge-done"><%= etiquetaRol(i.rol) %></span></td>
-            <td class="nowrap muted"><%= new Date(i.expiraEn).toLocaleDateString('es-BO') %></td>
+            <td class="nowrap muted"><%= new Date(i.expiraEn).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></td>
             <td class="actions-cell">
               <form method="POST" action="/panel/equipo/invitaciones/<%= i.id %>/revocar" class="inline-form">
                 <button class="btn btn-ghost" style="padding:.4rem .8rem;font-size:.85rem" type="submit">Revocar</button>

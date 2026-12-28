@@ -118,7 +118,7 @@
                 <div class="notif-item <%= n.leida ? '' : 'is-unread' %>">
                   <div class="notif-item-top">
                     <strong><%= n.titulo %></strong>
-                    <span class="notif-time"><%= new Date(n.createdAt).toLocaleDateString('es-BO') %></span>
+                    <span class="notif-time"><%= new Date(n.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></span>
                   </div>
                   <p><%= n.mensaje %></p>
                   <% if (n.conBotones) { %>

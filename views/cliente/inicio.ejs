@@ -7,7 +7,7 @@
     <p class="prueba-activa">Prueba activa — <%= prueba.dias %> día<%= prueba.dias === 1 ? '' : 's' %> · <%= prueba.creditos %> créditos</p>
   <% } else { %>
     <h2>Hola, <%= empresaNombre %></h2>
-    <p>Resumen de hoy · <%= new Date().toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' }) %></p>
+    <p>Resumen de hoy · <%= new Date().toLocaleDateString('es-BO', { timeZone: locals.zona, weekday: 'long', day: 'numeric', month: 'long' }) %></p>
   <% } %>
 </div>
 
@@ -118,7 +118,7 @@
         <% atencion.forEach(function (c) { %>
           <li>
             <span><%= c.telefonoCliente %></span>
-            <span class="muted"><%= new Date(c.ultimoMensajeAt).toLocaleString('es-BO', { hour:'2-digit', minute:'2-digit' }) %></span>
+            <span class="muted"><%= new Date(c.ultimoMensajeAt).toLocaleString('es-BO', { timeZone: locals.zona, hour:'2-digit', minute:'2-digit' }) %></span>
           </li>
         <% }); %>
       </ul>

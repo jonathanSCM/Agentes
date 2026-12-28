@@ -13,7 +13,7 @@
       <thead><tr><th>Cuándo</th><th>Cliente y pregunta</th></tr></thead>
       <tbody>
         <% items.forEach(function (n) { %>
-          <tr><td class="muted"><%= new Date(n.createdAt).toLocaleString('es') %></td><td><%= n.mensaje %></td></tr>
+          <tr><td class="muted"><%= new Date(n.createdAt).toLocaleString('es', { timeZone: locals.zona, timeZone: locals.zona }) %></td><td><%= n.mensaje %></td></tr>
         <% }); %>
       </tbody>
     </table></div>

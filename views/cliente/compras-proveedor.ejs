@@ -44,7 +44,7 @@
         <% compras.forEach(function (c) { %>
           <tr class="<%= c.estado === 'ANULADA' ? 'is-done' : '' %> row-link" onclick="window.location='/panel/compras-proveedor/<%= c.id %>'" style="cursor:pointer">
             <td><a href="/panel/compras-proveedor/<%= c.id %>"><strong><%= codigoDe(c.numero) %></strong></a></td>
-            <td class="nowrap muted"><%= new Date(c.createdAt).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) %></td>
+            <td class="nowrap muted"><%= new Date(c.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) %></td>
             <td><%= c.proveedorNombre || '—' %></td>
             <td><%= c.referencia || '—' %></td>
             <td class="num"><%= c._count.items %></td>

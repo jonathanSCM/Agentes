@@ -37,7 +37,7 @@
         <% ventas.forEach(function (v) { %>
           <tr class="<%= v.estado === 'ANULADA' ? 'is-done' : '' %> row-link" onclick="window.location='/panel/ventas/<%= v.id %>'" style="cursor:pointer">
             <td><a href="/panel/ventas/<%= v.id %>"><strong>V-<%= String(v.numero).padStart(4, '0') %></strong></a></td>
-            <td class="nowrap muted"><%= new Date(v.createdAt).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) %></td>
+            <td class="nowrap muted"><%= new Date(v.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) %></td>
             <td><%= v.cajero ? v.cajero.nombre : '—' %></td>
             <td><%= v.clienteNombre || '—' %></td>
             <td><%= v.pagos.map(function (p) { return etiquetas[p.metodo]; }).join(' + ') %></td>

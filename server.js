@@ -146,7 +146,8 @@ const site = {
   whatsapp: process.env.WHATSAPP_NUMBER || '51999888777',
   whatsappUrl: process.env.WHATSAPP_URL || `https://wa.me/${process.env.WHATSAPP_NUMBER || '51999888777'}`,
   email: process.env.CONTACT_EMAIL || 'contacto@proshop.com',
-  phone: process.env.CONTACT_PHONE || '+51 999 888 777',
+  // Sin CONTACT_PHONE se muestra el mismo numero que abre el enlace: el texto y el destino nunca se contradicen.
+  phone: process.env.CONTACT_PHONE || `+${(/wa\.me\/(\d+)/.exec(process.env.WHATSAPP_URL || '') || [])[1] || process.env.WHATSAPP_NUMBER || '51999888777'}`,
   location: process.env.CONTACT_LOCATION || 'Lima, Peru',
   year: new Date().getFullYear(),
 };
@@ -1019,7 +1020,9 @@ app.use('/panel', async (req, res, next) => {
     res.locals.negocioCfg = { rubros: listaRubros(), zonas: ZONAS_HORARIAS, agenda: agendaDe(empresa) };
     // Moneda real del catalogo: todas las vistas del panel escriben los
     // precios con esta, nunca con un "Bs" hardcodeado.
-    res.locals.monedaVer = empresa ? empresa.moneda : 'BOB';
+    res.locals.moneda = empresa ? empresa.moneda : 'BOB';
+    // Zona horaria del negocio: con ella se escriben las fechas y horas del panel.
+    res.locals.zona = (empresa && empresa.zonaHoraria) || 'America/La_Paz';
     res.locals.simboloCatalogo = simboloMoneda(empresa ? empresa.moneda : 'BOB');
     // Notificaciones para la campanita
     const [notificaciones, notifCount] = await Promise.all([
@@ -1045,7 +1048,7 @@ app.use('/panel', async (req, res, next) => {
     });
     res.locals.menuPlan = {
       nombre: valoresPlan.planNombre,
-      vence: valoresPlan.planFin ? new Date(valoresPlan.planFin).toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit' }) : null,
+      vence: valoresPlan.planFin ? new Date(valoresPlan.planFin).toLocaleDateString('es-BO', { timeZone: res.locals.zona, day: '2-digit', month: '2-digit' }) : null,
     };
     res.locals.menuUsuario = { iniciales: menuPanel.iniciales(req.session.clienteNombre), rol: menuPanel.etiquetaRol(req.session.clienteRol) };
     next();

@@ -28,7 +28,7 @@
       <tbody>
         <% pedidos.forEach(function (p) { %>
           <tr class="row-link" onclick="window.location='/panel/pedidos/<%= p.id %>'" style="cursor:pointer">
-            <td class="nowrap muted"><%= new Date(p.createdAt).toLocaleDateString('es-BO') %></td>
+            <td class="nowrap muted"><%= new Date(p.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></td>
             <td><%= p.cliente ? (p.cliente.nombre || p.cliente.telefono) : '—' %></td>
             <td><%= p.items.length %> producto<%= p.items.length === 1 ? '' : 's' %></td>
             <td class="muted">

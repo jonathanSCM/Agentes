@@ -107,7 +107,7 @@
         <% resultados.forEach(function (r) { %>
           <tr>
             <td><strong><%= r.nombre || 'Cliente' %></strong><div class="muted" style="font-size:.78rem"><%= r.telefono %></div></td>
-            <td class="nowrap muted"><%= new Date(r.fecha).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) %></td>
+            <td class="nowrap muted"><%= new Date(r.fecha).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) %></td>
             <td class="msg-cell comentario-resaltado"><%- resaltar(r.contenido) %></td>
             <% if (palabras.length > 1) { %><td class="num"><%= r.coincidencias %> de <%= palabras.length %></td><% } %>
             <td><a class="btn btn-ghost btn-chico" href="/panel/conversaciones/<%= encodeURIComponent(r.telefono) %>">Ver chat</a></td>

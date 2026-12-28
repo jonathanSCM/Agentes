@@ -38,9 +38,9 @@
               <span class="muted">restantes</span>
             </td>
             <% } %>
-            <td class="nowrap muted"><%= new Date(c.fechaCompra).toLocaleDateString('es-BO') %></td>
+            <td class="nowrap muted"><%= new Date(c.fechaCompra).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></td>
             <td class="nowrap">
-              <%= new Date(c.fechaRenovacion).toLocaleDateString('es-BO') %>
+              <%= new Date(c.fechaRenovacion).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %>
               <% var dias = Math.ceil((new Date(c.fechaRenovacion) - new Date()) / 86400000); %>
               <br /><span class="muted"><%= dias > 0 ? 'en ' + dias + ' días' : 'vencido' %></span>
             </td>

@@ -9,7 +9,15 @@
   var sesion = { code: null, wabaId: null, phoneNumberId: null, terminado: false };
   var enviando = false;
 
-  function mostrar(el, msg) { err.hidden = true; ok.hidden = true; el.textContent = msg; el.hidden = false; }
+  // Todo error lleva a una persona: el negocio no puede arreglar un bloqueo de Meta por su cuenta.
+  function mostrar(el, msg) {
+    err.hidden = true; ok.hidden = true; el.textContent = msg; el.hidden = false;
+    var contacto = el === err && err.getAttribute('data-contacto');
+    if (!contacto) return;
+    var a = document.createElement('a');
+    a.href = contacto; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Escríbenos y te ayudamos a conectarlo';
+    el.append(' ', a, '.');
+  }
 
   // Meta avisa por postMessage (desde facebook.com) cómo terminó el registro.
   window.addEventListener('message', function (e) {
@@ -54,7 +62,7 @@
     err.hidden = true; ok.hidden = true; sesion = { code: null, wabaId: null, phoneNumberId: null, terminado: false }; btn.disabled = true;
     FB.login(function (resp) {
       if (resp && resp.authResponse && resp.authResponse.code) { sesion.code = resp.authResponse.code; intentarConectar(); }
-      else { btn.disabled = false; mostrar(err, 'No se completó la autorización en Meta.'); }
+      else { btn.disabled = false; mostrar(err, 'No se completó la autorización en Meta. Si viste «Función no disponible» u otro error de Facebook, el problema no es de tu número.'); }
     }, C.login);
   });
 })();

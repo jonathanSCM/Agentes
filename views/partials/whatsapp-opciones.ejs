@@ -38,7 +38,7 @@
     <% } else { %>
       <button type="button" class="btn btn-primary wa-btn wa-ancho" id="waCoexBtn"><%- include('icono', { n: 'chat' }) %><span id="waCoexTexto">Conectar mi WhatsApp</span></button>
       <p class="wa-nota">La conexión se realiza a través de Meta.</p>
-      <p class="alert-err" id="waCoexError" role="alert" hidden></p>
+      <p class="alert-err" id="waCoexError" role="alert" data-contacto="<%= locals.site ? site.whatsappUrl : '' %>" hidden></p>
       <p class="alert-ok" id="waCoexOk" role="status" hidden></p>
       <% if (C.listo) { %>
         <script>window.COEX = <%- JSON.stringify(C.parametros) %>;</script>

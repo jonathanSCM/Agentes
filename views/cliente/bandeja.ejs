@@ -95,12 +95,12 @@
           <% if (item.tipo === 'divisor') { %>
             <div class="conv-divisor"><span>
               <%= item.esPrimera ? 'Conversación iniciada' : '↺ Nueva conversación cobrada' %>
-              — <%= new Date(item.createdAt).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) %>
+              — <%= new Date(item.createdAt).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) %>
               <% if (!item.esPrimera) { %>· <%= item.origen === 'INCLUIDA' ? 'Plan' : 'Paquete' %><% } %>
             </span></div>
           <% } else { %>
             <% var m = item.mensaje; var clase = claseDe(m); var quien = quienDe(m);
-               var dia = new Date(m.createdAt).toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' }); %>
+               var dia = new Date(m.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, weekday: 'long', day: 'numeric', month: 'long' }); %>
             <% if (dia !== ultimoDia) { ultimoDia = dia; %><div class="separador-dia"><span><%= dia %></span></div><% } %>
             <% if (m.mediaTipo === 'imagen' && m.mediaUrl) { %>
               <div class="conv-msg foto <%= clase %>">
@@ -139,7 +139,7 @@
             <% } else { %>
               <div class="conv-msg <%= clase %>"><% if (quien) { %><div class="conv-msg-quien"><%= quien %></div><% } %><%= m.contenido %></div>
             <% } %>
-            <div class="conv-msg-hora <%= clase %>"><%= new Date(m.createdAt).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }) %></div>
+            <div class="conv-msg-hora <%= clase %>"><%= new Date(m.createdAt).toLocaleTimeString('es-BO', { timeZone: locals.zona, hour: '2-digit', minute: '2-digit' }) %></div>
           <% } %>
         <% }); %>
       </div>
@@ -193,7 +193,7 @@
       <% } else { %>
         <ul class="ficha-lista">
           <% ficha.pedidos.forEach(function (p) { %>
-            <li><a href="/panel/pedidos/<%= p.id %>">#<%= p.id %> · <%= new Date(p.createdAt).toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit' }) %></a>
+            <li><a href="/panel/pedidos/<%= p.id %>">#<%= p.id %> · <%= new Date(p.createdAt).toLocaleDateString('es-BO', { timeZone: locals.zona, day: '2-digit', month: '2-digit' }) %></a>
               <span><%= simboloCatalogo %> <%= dinero(Number(p.total)) %> <span class="badge"><%= p.estado.toLowerCase() %></span></span></li>
           <% }); %>
         </ul>
@@ -298,7 +298,8 @@
     // Si hay un chat abierto, al entrar se ve el ULTIMO mensaje, no el primero.
     if (body) body.scrollTop = body.scrollHeight;
 
-    function fmtHora(iso) { return new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }); }
+    var ZONA = <%- JSON.stringify(locals.zona || null) %> || undefined;
+    function fmtHora(iso) { return new Date(iso).toLocaleTimeString('es-BO', { timeZone: ZONA, hour: '2-digit', minute: '2-digit' }); }
     function claseDe(m) { if (m.rol === 'CLIENTE') return 'cliente'; return m.usuarioNombre ? 'humano' : 'bot'; }
     function quienDe(m) { if (m.rol === 'CLIENTE') return null; return m.usuarioNombre ? ('✋ ' + m.usuarioNombre) : '🤖 Agente IA'; }
 

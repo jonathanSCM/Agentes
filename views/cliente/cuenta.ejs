@@ -8,7 +8,7 @@
   <div>
     <h2>Cuenta <%= cuenta.codigo %></h2>
     <p><strong><%= cuenta.clienteNombre || 'Sin nombre' %></strong>
-      <% if (cita) { %> · <%= cita.servicio ? cita.servicio.nombre : 'Servicio' %><%= cita.recurso ? ' con ' + cita.recurso.nombre : '' %>, <%= new Date(cita.inicio).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) %><% } %></p>
+      <% if (cita) { %> · <%= cita.servicio ? cita.servicio.nombre : 'Servicio' %><%= cita.recurso ? ' con ' + cita.recurso.nombre : '' %>, <%= new Date(cita.inicio).toLocaleString('es-BO', { timeZone: locals.zona, dateStyle: 'short', timeStyle: 'short' }) %><% } %></p>
   </div>
   <a class="btn btn-ghost" href="/panel/cuentas">← Cuentas</a>
 </div>
