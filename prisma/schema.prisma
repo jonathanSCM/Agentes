@@ -1833,6 +1833,8 @@ model PruebaNumero {
 model ModuloPrecio {
   codigo      String   @id // AGENTE | POS | PANEL
   precioBs    Decimal  @db.Decimal(10, 2)
+  // Lo que se cobra (USD). precioBs queda como dato historico.
+  precioUsd   Decimal? @db.Decimal(10, 2)
   creditosMes Int      @default(0)
   updatedAt   DateTime @default(now()) @updatedAt
 
@@ -1864,4 +1866,14 @@ model MetaConfiguracion {
   updatedAt        DateTime @updatedAt
 
   @@map("meta_configuracion")
+}
+
+// Unidades de cada moneda por dolar, para MOSTRAR precios (lib/services/monedas.js).
+model TasaCambio {
+  moneda        String   @id
+  porUsd        Decimal  @db.Decimal(18, 6)
+  fuente        String
+  actualizadoAt DateTime @default(now())
+
+  @@map("tasas_cambio")
 }

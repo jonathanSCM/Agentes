@@ -93,6 +93,8 @@ const { iniciarJobFacturacion } = require('./lib/jobs/facturacion');
 const { iniciarJobRecordatorios } = require('./lib/jobs/recordatorios');
 const { initSocket, emitMensaje, emitConversacion } = require('./lib/services/realtime');
 const { detectarPais } = require('./lib/services/geo');
+const { monedaWeb, elegirMoneda } = require('./lib/monedaWeb');
+const monedasSrv = require('./lib/services/monedas');
 const { precioPlanParaPais, precioPaqueteParaPais, simboloMoneda } = require('./lib/services/precios');
 const { buscarProductosFiltrados, fotoParaMostrar, coloresConFotoDeVariantes, mensajeWhatsappProducto } = require('./lib/services/catalogo');
 const { guardarEmbeddingDeProducto } = require('./lib/services/embeddings');
@@ -249,6 +251,8 @@ const sessionMiddleware = session({
 });
 app.use(sessionMiddleware);
 // El boton de Google solo aparece si el servidor tiene las credenciales.
+app.use(monedaWeb);
+app.get('/moneda/:codigo', elegirMoneda);
 app.use((req, res, next) => { res.locals.googleActivo = googleAcceso.configurado(); next(); });
 
 // Hace disponible "site" en todas las vistas
@@ -280,7 +284,7 @@ app.get('/', async (req, res, next) => {
       prisma.paquete.findMany({ where: { activo: true }, orderBy: { cantidad: 'asc' }, include: { preciosPais: true } }),
       prisma.caracteristica.findMany({ orderBy: { orden: 'asc' } }),
     ]);
-    const pais = detectarPais(req.ip);
+    const pais = res.locals.monedaVer === monedasSrv.monedaDePais(res.locals.paisVisitante) ? res.locals.paisVisitante : null;
     const planes = planesDb.map((p) => ({ ...p, precio: precioPlanParaPais(p, pais, p.preciosPais) }));
     const paquetes = paquetesDb.map((p) => ({ ...p, precio: precioPaqueteParaPais(p, pais, p.preciosPais) }));
 
@@ -766,7 +770,7 @@ app.get('/planes/:categoria', async (req, res, next) => {
       }),
       prisma.caracteristica.findMany({ orderBy: { orden: 'asc' } }),
     ]);
-    const pais = detectarPais(req.ip);
+    const pais = res.locals.monedaVer === monedasSrv.monedaDePais(res.locals.paisVisitante) ? res.locals.paisVisitante : null;
     const planes = planesDb.map((p) => ({
       ...p,
       precio: precioPlanParaPais(p, pais, p.preciosPais),
@@ -1015,7 +1019,7 @@ app.use('/panel', async (req, res, next) => {
     res.locals.negocioCfg = { rubros: listaRubros(), zonas: ZONAS_HORARIAS, agenda: agendaDe(empresa) };
     // Moneda real del catalogo: todas las vistas del panel escriben los
     // precios con esta, nunca con un "Bs" hardcodeado.
-    res.locals.moneda = empresa ? empresa.moneda : 'BOB';
+    res.locals.monedaVer = empresa ? empresa.moneda : 'BOB';
     res.locals.simboloCatalogo = simboloMoneda(empresa ? empresa.moneda : 'BOB');
     // Notificaciones para la campanita
     const [notificaciones, notifCount] = await Promise.all([
@@ -2225,7 +2229,7 @@ async function renderPaquetes(req, res, { error = null, datos = null, status = 2
   ]);
   // Sin plan (estado base) no hay conversaciones que ampliar: primero se elige un plan.
   if (!resumen) return res.redirect('/panel/plan?err=' + encodeURIComponent(`Para pedir más ${res.locals.U.plural} primero elegí un plan.`));
-  const pais = detectarPais(req.ip);
+  const pais = res.locals.monedaVer === monedasSrv.monedaDePais(res.locals.paisVisitante) ? res.locals.paisVisitante : null;
   const cred = require('./lib/services/creditos');
   const enCreditos = res.locals.U.activo && !resumen.consumo.ilimitado;
   const paquetes = paquetesDb.map((p) => ({ ...p, unidades: enCreditos ? (p.creditos || p.cantidad * cred.EQUIVALENCIA) : p.cantidad, precio: precioPaqueteParaPais(p, pais, p.preciosPais) }));
@@ -5016,7 +5020,7 @@ app.get('/admin/registrados', requireAuth, async (req, res, next) => {
 const duracionDeForm = (body) => (
   body.meses === 'personalizada' || (!body.meses && body.fechaFin)
     ? { fechaFin: body.fechaFin ? new Date(`${body.fechaFin}T23:59:59Z`) : null }
-    : { meses: Number(body.meses) || null }
+    : body.meses === 'dias' ? { dias: Number(body.dias) || 0 } : { meses: Number(body.meses) || null }
 );
 const planesParaAsignar = () => prisma.plan.findMany({ where: { activo: true }, orderBy: [{ oculto: 'asc' }, { orden: 'asc' }] });
 
@@ -5095,7 +5099,7 @@ const accionPlan = (okTexto, fn, accionAuditoria = 'PLAN_EDITADO') => async (req
   }
 };
 app.post('/admin/registrados/:id/plan', requireAuth, accionPlan('Plan asignado: se copiaron sus valores y empieza hoy.', (id, b) => planesCliente.asignarPlan(id, Number(b.planId), duracionDeForm(b)), 'PLAN_ASIGNADO'));
-app.post('/admin/registrados/:id/renovar', requireAuth, accionPlan('Plan renovado.', (id, b) => planesCliente.renovar(id, Number(b.meses)), 'PLAN_RENOVADO'));
+app.post('/admin/registrados/:id/renovar', requireAuth, accionPlan('Plan renovado.', (id, b) => planesCliente.renovar(id, duracionDeForm(b)), 'PLAN_RENOVADO'));
 app.post('/admin/registrados/:id/valores', requireAuth, accionPlan('Valores de este cliente guardados.', (id, b) => planesCliente.editarCopia(id, {
   modulos: [].concat(b.modulos || []), ilimitado: b.ilimitado === '1',
   convIncluidas: b.convIncluidas, maxProductos: b.maxProductos, maxUsuarios: b.maxUsuarios,
@@ -5385,7 +5389,7 @@ app.get('/admin/usuarios', requireAuth, async (req, res, next) => {
     });
     const conPlan = usuarios.filter((u) => u.empresa && u.empresa.suscripcion).length;
     const dePago = usuarios.filter(
-      (u) => u.empresa && u.empresa.suscripcion && Number(u.empresa.suscripcion.plan.mensualidadBs) > 0
+      (u) => u.empresa && u.empresa.suscripcion && Number(u.empresa.suscripcion.plan.mensualidadUsd ?? u.empresa.suscripcion.plan.mensualidadBs) > 0
     ).length;
     res.render('admin/usuarios', {
       title: 'Panel Proshop - Usuarios', tituloPagina: 'Usuarios', activo: 'usuarios',
@@ -5619,9 +5623,18 @@ function datosPlanDesdeForm(body) {
   };
 }
 
+// Se cobra en dolares. Las columnas en Bs se guardan solo como referencia, al cambio oficial del dia.
+async function completarBs(datos) {
+  for (const campo of ['mensualidad', 'implementacion', 'primerPago']) {
+    const usd = datos[`${campo}Usd`];
+    if (usd !== null) datos[`${campo}Bs`] = (await tipoCambioSrv.usdABs(usd)) ?? datos[`${campo}Bs`];
+  }
+  return datos;
+}
+
 app.post('/admin/planes', requireAuth, async (req, res, next) => {
   try {
-    const datos = datosPlanDesdeForm(req.body || {});
+    const datos = await completarBs(datosPlanDesdeForm(req.body || {}));
     if (!datos.codigo || !datos.nombre) {
       return res.status(400).render('admin/plan-form', {
         title: 'Nuevo plan - Proshop', tituloPagina: 'Nuevo plan', activo: 'planes',
@@ -5663,7 +5676,7 @@ app.get('/admin/planes/:id/editar', requireAuth, async (req, res, next) => {
 app.post('/admin/planes/:id', requireAuth, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    await prisma.plan.update({ where: { id }, data: datosPlanDesdeForm(req.body || {}) });
+    await prisma.plan.update({ where: { id }, data: await completarBs(datosPlanDesdeForm(req.body || {})) });
     // Opcional: llevar los cambios a los clientes que ya tienen este plan (cada dueno recibe un aviso).
     let extra = '';
     if (req.body && req.body.propagar === '1') {
@@ -6033,6 +6046,7 @@ httpServer.listen(PORT, '0.0.0.0', () => {
   iniciarJobFacturacion();
   iniciarJobRecordatorios();
   tipoCambioSrv.iniciarJob();
+  monedasSrv.iniciarJob();
   require('./lib/services/trazaIA').iniciarJob();
   require('./lib/services/creditosConsumo').iniciarJob();
 });

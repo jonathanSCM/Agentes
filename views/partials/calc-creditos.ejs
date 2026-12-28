@@ -1,6 +1,6 @@
 <%
   var opciones = planes.map(function (p) {
-    return { nombre: p.nombre, creditos: U.delPlan(p), precio: p.precio.mensualidad, simbolo: simboloMoneda(p.precio.moneda) };
+    return { nombre: p.nombre, creditos: U.delPlan(p), precio: partesPrecio(p.precio.mensualidad, p.precio.moneda).monto, simbolo: partesPrecio(p.precio.mensualidad, p.precio.moneda).simbolo };
   }).filter(function (p) { return p.creditos > 0; }).sort(function (a, b) { return a.creditos - b.creditos; });
 %>
 <div class="calc-cred reveal" id="calcCreditos">

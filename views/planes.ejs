@@ -33,8 +33,9 @@
                       <% if (p.recomendado) { %><span class="reco-tag">Recomendado</span><% } %>
                       <div class="tc-nombre"><%= p.nombre %></div>
                       <div class="tc-precio">
-                        <span class="tc-cur"><%= simboloMoneda(p.precio.moneda) %></span>
-                        <span class="tc-num"><%= p.precio.mensualidad.toLocaleString('en-US') %></span>
+                        <% var v = partesPrecio(p.precio.mensualidad, p.precio.moneda); %>
+                        <span class="tc-cur"><%= v.simbolo %></span>
+                        <span class="tc-num"><%= v.monto.toLocaleString('en-US') %></span>
                         <span class="tc-per">/mes</span>
                       </div>
                       <a class="btn <%= p.recomendado ? 'btn-primary' : 'btn-ghost' %>" href="/registro?plan=<%= p.id %>">
@@ -76,7 +77,8 @@
           </div>
         <% } %>
 
-        <p class="muted-text" style="margin-top:1.5rem;font-size:.85rem">Los precios se muestran según tu país. ¿Tenés dudas sobre cuál elegir? <a href="<%= site.whatsappUrl %>" target="_blank" rel="noopener" style="color:var(--primary-2)">Escribinos por WhatsApp</a>.</p>
+        <p class="muted-text" style="margin-top:1.5rem;font-size:.85rem">Los precios se muestran en la moneda que elijas arriba. ¿Tenés dudas sobre cuál elegir? <a href="<%= site.whatsappUrl %>" target="_blank" rel="noopener" style="color:var(--primary-2)">Escribinos por WhatsApp</a>.</p>
+        <%- include('partials/nota-cambio') %>
       </div>
     </section>
   </main>

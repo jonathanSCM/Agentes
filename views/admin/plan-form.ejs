@@ -32,45 +32,23 @@
     </div>
   </div>
 
-  <h3 class="form-section-title">Precio en Bolivia (Bs)</h3>
-  <p class="muted" style="font-size:.85rem;margin:-.5rem 0 .8rem">Este es el precio "de siempre": lo ve cualquier visitante que no tenga un precio de país propio configurado más abajo, y tampoco un precio en US$ cargado.</p>
-  <div class="field-row">
-    <div class="field">
-      <label for="mensualidadBs">Mensualidad</label>
-      <div class="input-prefijo"><span>Bs</span><input id="mensualidadBs" name="mensualidadBs" type="number" min="0" step="0.01" class="calc-bs"
-             value="<%= plan ? Number(plan.mensualidadBs) : 0 %>" /></div>
-    </div>
-    <div class="field">
-      <label for="implementacionBs">Implementación</label>
-      <div class="input-prefijo"><span>Bs</span><input id="implementacionBs" name="implementacionBs" type="number" min="0" step="0.01" class="calc-bs"
-             value="<%= plan ? Number(plan.implementacionBs) : 0 %>" /></div>
-      <p class="muted" style="font-size:.78rem;margin:.3rem 0 0">Cobro único al contratar. Si no cobras esto, dejalo en 0.</p>
-    </div>
-    <div class="field">
-      <label for="primerPagoBs">Primer pago <span id="auto-tag-bs" class="badge-auto">calculado automático</span></label>
-      <div class="input-prefijo"><span>Bs</span><input id="primerPagoBs" name="primerPagoBs" type="number" min="0" step="0.01"
-             value="<%= plan ? Number(plan.primerPagoBs) : 0 %>" /></div>
-      <p class="muted" style="font-size:.78rem;margin:.3rem 0 0">Se suma solo (Implementación + Mensualidad). Si lo editás a mano, deja de recalcularse.</p>
-    </div>
-  </div>
-
-  <h3 class="form-section-title">Precio internacional por default (US$)</h3>
-  <p class="muted" style="font-size:.85rem;margin:-.5rem 0 .8rem">Opcional. Si un visitante es de un país sin precio propio (ver más abajo, solo aplica editando un plan ya creado), ve este precio en vez del de Bolivia. Dejalo vacío si por ahora solo vendés en Bolivia.</p>
+  <h3 class="form-section-title">Precio del plan (US$)</h3>
+  <p class="muted" style="font-size:.85rem;margin:-.5rem 0 .8rem">Es lo que se cobra. Cada visitante lo ve convertido a su moneda, salvo que su país tenga un precio propio (ver más abajo, al editar un plan ya creado).</p>
   <div class="field-row">
     <div class="field">
       <label for="mensualidadUsd">Mensualidad</label>
       <div class="input-prefijo"><span>US$</span><input id="mensualidadUsd" name="mensualidadUsd" type="number" min="0" step="0.01" class="calc-usd"
-             value="<%= plan && plan.mensualidadUsd != null ? Number(plan.mensualidadUsd) : '' %>" placeholder="Vacío = no aplica" /></div>
+             value="<%= plan && plan.mensualidadUsd != null ? Number(plan.mensualidadUsd) : 0 %>" required /></div>
     </div>
     <div class="field">
       <label for="implementacionUsd">Implementación</label>
       <div class="input-prefijo"><span>US$</span><input id="implementacionUsd" name="implementacionUsd" type="number" min="0" step="0.01" class="calc-usd"
-             value="<%= plan && plan.implementacionUsd != null ? Number(plan.implementacionUsd) : '' %>" placeholder="Vacío = no aplica" /></div>
+             value="<%= plan && plan.implementacionUsd != null ? Number(plan.implementacionUsd) : 0 %>" required /></div>
     </div>
     <div class="field">
       <label for="primerPagoUsd">Primer pago <span id="auto-tag-usd" class="badge-auto">calculado automático</span></label>
       <div class="input-prefijo"><span>US$</span><input id="primerPagoUsd" name="primerPagoUsd" type="number" min="0" step="0.01"
-             value="<%= plan && plan.primerPagoUsd != null ? Number(plan.primerPagoUsd) : '' %>" placeholder="Vacío = no aplica" /></div>
+             value="<%= plan && plan.primerPagoUsd != null ? Number(plan.primerPagoUsd) : 0 %>" required /></div>
     </div>
   </div>
 

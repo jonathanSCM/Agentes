@@ -17,7 +17,7 @@
           <td><strong><%= m.nombre %></strong><br /><span class="muted"><%= m.detalle %></span></td>
           <td>
             <form method="POST" action="/admin/modulos/<%= m.codigo %>" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:end">
-              <div class="field"><label for="p-<%= m.codigo %>">Precio (Bs)</label><input id="p-<%= m.codigo %>" name="precioBs" type="number" min="0" step="0.01" required value="<%= m.precioBs %>" /></div>
+              <div class="field"><label for="p-<%= m.codigo %>">Precio (US$)</label><input id="p-<%= m.codigo %>" name="precioUsd" type="number" min="0" step="0.01" required value="<%= m.precioUsd %>" /></div>
               <div class="field"><label for="c-<%= m.codigo %>">Créditos</label><input id="c-<%= m.codigo %>" name="creditosMes" type="number" min="0" step="1" required value="<%= m.creditosMes %>" /></div>
               <button class="btn btn-primary" type="submit">Guardar</button>
             </form>
@@ -35,7 +35,7 @@
     <tbody>
       <% combos.forEach(function (c) { %>
         <tr><td><%= c.modulos.map(function (x) { return modulos.filter(function (m) { return m.codigo === x; })[0].nombre; }).join(' + ') %></td>
-          <td class="num">Bs <%= num(c.precioBs) %></td><td class="num"><%= num(c.creditosMes) %></td>
+          <td class="num">US$ <%= num(c.precioUsd) %></td><td class="num"><%= num(c.creditosMes) %></td>
           <td class="muted"><%= c.planId ? 'Plan visible' : 'Suma de módulos' %></td></tr>
       <% }); %>
     </tbody>

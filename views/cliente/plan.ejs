@@ -1,12 +1,15 @@
 <%- include('partials/inicio') %>
 <link rel="stylesheet" href="/css/plan.css" />
 <link rel="stylesheet" href="/css/armador.css" />
+<div style="display:flex;justify-content:flex-end"><%- include('../partials/selector-moneda') %></div>
+<%- include('../partials/nota-cambio') %>
 <%
   var ESTADO = { PRUEBA: ['Prueba gratis', 'badge-done'], ACTIVA: ['Activo', 'badge-new'], MOROSA: ['Vencido', 'badge-off'], CANCELADA: ['Cancelado', 'badge-off'] };
   var est = estado ? ESTADO[estado] : null;
   var fecha = function (f) { return new Date(f).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' }); };
   var pendientes = solicitudes.filter(function (s) { return s.estado === 'PENDIENTE'; });
-  var bs = function (n) { return 'Bs ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
+  // Se cobra en dolares; se muestra en la moneda elegida.
+  var precioDe = function (p, campo, veces) { var usd = p[campo + 'Usd']; return usd != null ? verPrecio(Number(usd) * (veces || 1)) : verPrecio(Number(p[campo + 'Bs']) * (veces || 1), 'BOB'); };
   var ETQ_SOL = { PENDIENTE: ['En revisión', 'badge-done'], APROBADA: ['Aprobado', 'badge-new'], RECHAZADA: ['Rechazado', 'badge-off'] };
 %>
 
@@ -64,8 +67,8 @@
       <article class="plan-card <%= esActual ? 'es-actual' : '' %> <%= p.recomendado ? 'es-recomendado' : '' %>">
         <% if (p.recomendado) { %><span class="plan-cinta">Recomendado</span><% } %>
         <h3><%= p.nombre %></h3>
-        <p class="plan-precio"><strong><%= bs(p.mensualidadBs) %></strong> <span class="muted">/ mes</span></p>
-        <% if (Number(p.implementacionBs) > 0) { %><p class="muted plan-impl">+ <%= bs(p.implementacionBs) %> de implementación (una sola vez)</p><% } %>
+        <p class="plan-precio"><strong><%= precioDe(p, 'mensualidad') %></strong> <span class="muted">/ mes</span></p>
+        <% if (Number(p.implementacionUsd != null ? p.implementacionUsd : p.implementacionBs) > 0) { %><p class="muted plan-impl">+ <%= precioDe(p, 'implementacion') %> de implementación (una sola vez)</p><% } %>
         <ul class="plan-modulos">
           <% p.modulos.forEach(function (m) { %><li><span aria-hidden="true">✓</span> <%= nombresModulo[m] || m %></li><% }); %>
         </ul>
@@ -97,7 +100,7 @@
               <div class="field">
                 <label for="meses-<%= p.id %>">Duración</label>
                 <select id="meses-<%= p.id %>" name="meses">
-                  <% meses.forEach(function (m) { %><option value="<%= m %>" <%= datos && Number(datos.planId) === p.id && Number(datos.meses) === m ? 'selected' : '' %>><%= m %> <%= m === 1 ? 'mes' : 'meses' %> · <%= bs(Number(p.mensualidadBs) * m) %></option><% }); %>
+                  <% meses.forEach(function (m) { %><option value="<%= m %>" <%= datos && Number(datos.planId) === p.id && Number(datos.meses) === m ? 'selected' : '' %>><%= m %> <%= m === 1 ? 'mes' : 'meses' %> · <%= precioDe(p, 'mensualidad', m) %></option><% }); %>
                 </select>
               </div>
               <div class="field">

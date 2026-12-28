@@ -29,17 +29,17 @@
             <div class="lp-kpis">
               <div class="lp-kpi"><b data-count="38">0</b><span>Clientes atendidos</span></div>
               <div class="lp-kpi"><b data-count="12">0</b><span>Pedidos y citas</span></div>
-              <div class="lp-kpi"><b data-count="2840" data-pref="Bs ">0</b><span>Vendido hoy</span></div>
+              <div class="lp-kpi"><b><%= ejemploBs(2840) %></b><span>Vendido hoy</span></div>
             </div>
             <div class="lp-chat" id="lpChat" aria-label="Ejemplo de conversación con el agente">
               <div class="lp-msg in">Hola, ¿tienen zapatillas para correr talla 42?</div>
-              <div class="lp-msg out">¡Hola! 👋 Sí. Tengo estas disponibles:<br>• Runner Pro — Bs 450<br>• AirLite — Bs 380</div>
+              <div class="lp-msg out">¡Hola! 👋 Sí. Tengo estas disponibles:<br>• Runner Pro — <%= ejemploBs(450) %><br>• AirLite — <%= ejemploBs(380) %></div>
               <div class="lp-msg in">La AirLite. ¿Hacen envíos?</div>
               <div class="lp-msg out">Claro. Agregué la AirLite a tu pedido. ¿Lo confirmo con envío a domicilio?</div>
               <span class="lp-typing" aria-hidden="true"><i></i><i></i><i></i></span>
             </div>
           </div>
-          <div class="lp-toast lp-toast-1"><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Pedido registrado</b><small>AirLite · Bs 380</small></div></div>
+          <div class="lp-toast lp-toast-1"><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Pedido registrado</b><small>AirLite · <%= ejemploBs(380) %></small></div></div>
           <div class="lp-toast lp-toast-2"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><div><b>Cita agendada</b><small>Mañana 10:30 · Corte</small></div></div>
         </div>
       </div>
@@ -59,7 +59,7 @@
           <div class="lp-num"><b data-count="24" data-suf="/7">0</b><span>atención sin descanso</span></div>
           <div class="lp-num"><b>Segundos</b><span>para responder un mensaje</span></div>
           <div class="lp-num"><b data-count="1">0</b><span>panel para vender, agendar y cobrar</span></div>
-          <div class="lp-num"><b data-count="0" data-pref="Bs ">0</b><span>para empezar a probar</span></div>
+          <div class="lp-num"><b><%= verPrecio(0) %></b><span>para empezar a probar</span></div>
         </div>
       </div>
     </section>
@@ -146,11 +146,11 @@
             </div>
             <div class="lp-shot lp-ticket">
               <div class="lp-shot-h">Venta #0142 <small>Efectivo</small></div>
-              <div class="lp-row"><span>2 × Polera básica</span><b>Bs 120</b></div>
-              <div class="lp-row"><span>1 × Gorra negra</span><b>Bs 60</b></div>
-              <div class="lp-row"><span>1 × AirLite 42</span><b>Bs 380</b></div>
-              <div class="lp-total"><span>Total</span><span>Bs 560</span></div>
-              <div class="lp-row" style="margin-top:.8rem"><span>Recibido Bs 600</span><span class="lp-tag ok">Vuelto Bs 40</span></div>
+              <div class="lp-row"><span>2 × Polera básica</span><b><%= ejemploBs(120) %></b></div>
+              <div class="lp-row"><span>1 × Gorra negra</span><b><%= ejemploBs(60) %></b></div>
+              <div class="lp-row"><span>1 × AirLite 42</span><b><%= ejemploBs(380) %></b></div>
+              <div class="lp-total"><span>Total</span><span><%= ejemploBs(560) %></span></div>
+              <div class="lp-row" style="margin-top:.8rem"><span>Recibido <%= ejemploBs(600) %></span><span class="lp-tag ok">Vuelto <%= ejemploBs(40) %></span></div>
             </div>
           </div>
 
@@ -168,7 +168,7 @@
               <a class="btn btn-primary" href="/registro">Ver mis datos</a>
             </div>
             <div class="lp-shot">
-              <div class="lp-shot-h">Ventas de los últimos 8 meses <small>Bs</small></div>
+              <div class="lp-shot-h">Ventas de los últimos 8 meses <small><%= monedaVer %></small></div>
               <div class="lp-bars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:48%"></i><i style="--h:42%"></i><i style="--h:60%"></i><i style="--h:55%"></i><i style="--h:72%"></i><i style="--h:80%"></i><i style="--h:94%"></i></div>
               <div class="lp-row" style="margin-top:.9rem"><div><b>Lucía Paz</b><small>No compra hace 45 días</small></div><span class="lp-tag bad">En riesgo</span></div>
               <div class="lp-row"><div><b>"Llegó rápido y quedó perfecto"</b><small>Respuesta a tu pedido de comentario</small></div><span class="lp-tag ok">Comentario</span></div>
@@ -191,7 +191,7 @@
             <div class="lp-shot">
               <div class="lp-shot-h">tutienda.proshop.lat <small>Catálogo</small></div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
-                <% [['AirLite', 'Bs 380'], ['Runner Pro', 'Bs 450'], ['Mochila urbana', 'Bs 210'], ['Gorra negra', 'Bs 60']].forEach(function (p, i) { %>
+                <% [['AirLite', ejemploBs(380)], ['Runner Pro', ejemploBs(450)], ['Mochila urbana', ejemploBs(210)], ['Gorra negra', ejemploBs(60)]].forEach(function (p, i) { %>
                   <div class="lp-row" style="flex-direction:column;align-items:flex-start;margin:0"><div style="width:100%;height:70px;border-radius:6px;background:var(--chip-tint)"></div><b><%= p[0] %></b><span class="lp-tag <%= i === 1 ? 'ok' : '' %>"><%= p[1] %></span></div>
                 <% }); %>
               </div>
@@ -319,7 +319,7 @@
               <div class="calc-step-body">
                 <label for="calcTicket">¿Cuánto paga normalmente un cliente?</label>
                 <span class="calc-step-hint">Ticket promedio</span>
-                <div class="input-prefijo"><span id="calcSimboloTicket">Bs</span><input id="calcTicket" type="number" min="0" step="0.01" placeholder="Ej: 300" /></div>
+                <div class="input-prefijo"><span id="calcSimboloTicket"><%= partesPrecio(0).simbolo %></span><input id="calcTicket" type="number" min="0" step="0.01" placeholder="Ej: 300" /></div>
               </div>
             </div>
             <div class="calc-step">
@@ -327,7 +327,7 @@
               <div class="calc-step-body">
                 <label for="calcGanancia">¿Cuánto ganás realmente por cada venta?</label>
                 <span class="calc-step-hint">Ganancia o margen por venta, no el precio total</span>
-                <div class="input-prefijo"><span id="calcSimboloGanancia">Bs</span><input id="calcGanancia" type="number" min="0" step="0.01" placeholder="Ej: 90" /></div>
+                <div class="input-prefijo"><span id="calcSimboloGanancia"><%= partesPrecio(0).simbolo %></span><input id="calcGanancia" type="number" min="0" step="0.01" placeholder="Ej: 90" /></div>
               </div>
             </div>
             <div class="calc-step">
@@ -336,14 +336,15 @@
                 <label for="calcPlan">¿Cuánto cuesta el plan mensual?</label>
                 <span class="calc-step-hint">Elegí uno de tus planes, o escribí otro monto vos mismo</span>
                 <select id="calcPlan">
-                  <option value="" data-simbolo="Bs">Elegí un plan...</option>
+                  <option value="" data-simbolo="<%= partesPrecio(0).simbolo %>">Elegí un plan...</option>
                   <% planes.forEach(function (p) { %>
-                    <option value="<%= p.precio.mensualidad %>" data-simbolo="<%= simboloMoneda(p.precio.moneda) %>"><%= p.nombre %> — <%= simboloMoneda(p.precio.moneda) %> <%= p.precio.mensualidad.toLocaleString('en-US') %>/mes</option>
+                    <% var v = partesPrecio(p.precio.mensualidad, p.precio.moneda); %>
+                    <option value="<%= v.monto %>" data-simbolo="<%= v.simbolo %>"><%= p.nombre %> — <%= verPrecio(p.precio.mensualidad, p.precio.moneda) %>/mes</option>
                   <% }); %>
                   <option value="manual">Otro monto...</option>
                 </select>
                 <div class="input-prefijo" id="calcCostoWrap" style="display:none;margin-top:.6rem">
-                  <span id="calcSimboloCosto">Bs</span><input id="calcCosto" type="number" min="0" step="0.01" placeholder="Ej: 490" />
+                  <span id="calcSimboloCosto"><%= partesPrecio(0).simbolo %></span><input id="calcCosto" type="number" min="0" step="0.01" placeholder="Ej: 490" />
                 </div>
               </div>
             </div>
@@ -414,12 +415,15 @@
               </div>
             </div>
 
+            <%- include('partials/nota-cambio') %>
+
             <script>
               (function () {
                 var paquetes = <%- JSON.stringify(paquetes.map(function (p) {
-                  return { cantidad: unidades(p), precio: p.precio.precio, unitario: unitario(p), simbolo: simboloMoneda(p.precio.moneda) };
+                  var v = partesPrecio(p.precio.precio, p.precio.moneda);
+                  return { cantidad: unidades(p), precio: v.monto, unitario: partesPrecio(unitario(p), p.precio.moneda, { exacto: true }).monto, simbolo: v.simbolo };
                 })) %>;
-                var costoBase = <%- costoBase %>;
+                var costoBase = Math.max.apply(null, paquetes.map(function (p) { return p.unitario; }));
 
                 var rango = document.getElementById('rangoPaqueteLanding');
                 var elCantidad = document.getElementById('slCantidadLanding');
@@ -478,7 +482,7 @@
         var simboloGanancia = document.getElementById('calcSimboloGanancia');
         selectPlan.addEventListener('change', function () {
           var opcion = selectPlan.options[selectPlan.selectedIndex];
-          var simbolo = opcion.getAttribute('data-simbolo') || 'Bs';
+          var simbolo = opcion.getAttribute('data-simbolo') || '<%= partesPrecio(0).simbolo %>';
           simboloCosto.textContent = simbolo;
           simboloTicket.textContent = simbolo;
           simboloGanancia.textContent = simbolo;

@@ -1,0 +1,15 @@
+.sel-moneda { position: relative; }
+.sel-moneda summary { display: flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; font-size: .9rem; color: var(--ink); }
+.sel-moneda summary::-webkit-details-marker { display: none; }
+.sel-moneda img, .sel-moneda-sin { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; flex: none; }
+.sel-moneda-sin { border: 1px solid var(--line); }
+.sel-moneda ul { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 60; min-width: 15rem; margin: 0; padding: .35rem; list-style: none; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.sel-moneda ul a { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: .9rem; }
+.sel-moneda ul a:hover, .sel-moneda ul a[aria-current] { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.sel-moneda ul small { margin-left: auto; opacity: .7; }
+.mobile-menu .sel-moneda ul { position: static; margin-top: .35rem; }
+.nota-cambio { font-size: .8rem; opacity: .75; margin: .8rem 0 0; }
+.nota-cambio a { color: inherit; text-decoration: underline; }
+/* El selector suma ancho a la cabecera: los enlaces no se parten en dos lineas. */
+.site-header .nav-links a { white-space: nowrap; }
+@media (max-width: 1180px) { .site-header .nav-links { gap: .9rem; font-size: .88rem; } .site-header .nav-actions .sel-moneda summary span { display: none; } }

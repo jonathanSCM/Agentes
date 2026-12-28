@@ -12,7 +12,7 @@
       var clave = ORDEN.filter(function (m) { return m === 'AGENTE' || marcados.indexOf(m) !== -1; }).join('_');
       var combo = combos.filter(function (c) { return c.clave === clave; })[0];
       if (!combo) return;
-      caja.querySelector('[data-total]').textContent = combo.precioBs.toLocaleString('en-US');
+      caja.querySelector('[data-total]').textContent = combo.precio;
       var cantidad = caja.dataset.creditos === '1' ? combo.creditosMes : Math.round(combo.creditosMes / 13);
       caja.querySelector('[data-incluye]').textContent = 'Incluye ' + cantidad.toLocaleString('en-US') + (caja.dataset.creditos === '1' ? ' créditos' : ' conversaciones') + ' por mes';
     }

@@ -25,7 +25,7 @@
           <tr class="<%= s.estado !== 'PENDIENTE' ? 'is-done' : '' %>">
             <td class="nowrap muted"><%= new Date(s.createdAt).toLocaleString('es-BO') %></td>
             <td><a href="/admin/registrados/<%= s.empresa.id %>/editar#plan"><strong><%= s.empresa.nombre %></strong></a></td>
-            <td><strong><%= s.planNombre %></strong><% if (s.plan) { %><br /><span class="muted"><%= s.plan.modulos.join(' + ') %> · Bs <%= Number(s.plan.mensualidadBs).toLocaleString('en-US') %>/mes</span><% } %></td>
+            <td><strong><%= s.planNombre %></strong><% if (s.plan) { %><br /><span class="muted"><%= s.plan.modulos.join(' + ') %> · US$ <%= Number(s.plan.mensualidadUsd != null ? s.plan.mensualidadUsd : 0).toLocaleString('en-US') %>/mes</span><% } %></td>
             <td class="nowrap"><%= s.meses %> <%= s.meses === 1 ? 'mes' : 'meses' %></td>
             <td style="max-width:260px"><%= s.nota || '—' %></td>
             <td>

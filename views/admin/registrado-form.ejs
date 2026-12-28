@@ -8,15 +8,20 @@
 <% if (error) { %><div class="alert-err"><%= error %></div><% } %>
 <% if (typeof mensaje !== 'undefined' && mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
 
-<%# Selector de duracion: 1, 2, 3, 6, 12 meses o una fecha personalizada %>
+<%# Selector de duracion: meses, una cantidad de días o una fecha personalizada %>
 <% function selectorDuracion(prefijo) { %>
   <div class="field-row">
     <div class="field">
       <label for="<%= prefijo %>meses">Duración</label>
       <select id="<%= prefijo %>meses" name="meses">
         <% [1, 2, 3, 6, 12].forEach(function (m) { %><option value="<%= m %>"><%= m %> <%= m === 1 ? 'mes' : 'meses' %></option><% }); %>
+        <option value="dias">Por días…</option>
         <option value="personalizada">Fecha personalizada…</option>
       </select>
+    </div>
+    <div class="field">
+      <label for="<%= prefijo %>dias">Días <span class="muted">(solo si es por días)</span></label>
+      <input id="<%= prefijo %>dias" name="dias" type="number" min="1" max="730" placeholder="15" />
     </div>
     <div class="field">
       <label for="<%= prefijo %>fechaFin">Vence el <span class="muted">(solo si es personalizada)</span></label>
@@ -98,13 +103,18 @@
 <% if (s) { %>
 <form method="POST" action="/admin/registrados/<%= empresa.id %>/renovar" class="form-card">
   <h3>Renovar</h3>
-  <p class="muted">Suma meses al vencimiento actual (si ya venció, cuenta desde hoy).</p>
+  <p class="muted">Suma meses o días al vencimiento actual (si ya venció, cuenta desde hoy).</p>
   <div class="field-row">
     <div class="field">
       <label for="renovarMeses">Sumar</label>
       <select id="renovarMeses" name="meses">
         <% [1, 2, 3, 6, 12].forEach(function (m) { %><option value="<%= m %>"><%= m %> <%= m === 1 ? 'mes' : 'meses' %></option><% }); %>
+        <option value="dias">Por días…</option>
       </select>
+    </div>
+    <div class="field">
+      <label for="renovarDias">Días <span class="muted">(solo si es por días)</span></label>
+      <input id="renovarDias" name="dias" type="number" min="1" max="730" placeholder="15" />
     </div>
   </div>
   <div class="form-actions"><button class="btn btn-primary" type="submit">Renovar</button></div>

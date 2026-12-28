@@ -1,0 +1,17 @@
+<%# Bandera y moneda en que se ven los precios. Enlaces simples: funciona sin JavaScript. %>
+<% var _actual = opcionesMoneda.filter(function (o) { return o.activo; })[0] || opcionesMoneda[0]; %>
+<link rel="stylesheet" href="/css/moneda.css" />
+<details class="sel-moneda">
+  <summary aria-label="Moneda de los precios: <%= _actual.nombre %>">
+    <% if (_actual.bandera) { %><img src="<%= _actual.bandera %>" alt="" width="22" height="15" /><% } %>
+    <span><%= _actual.codigo %></span>
+  </summary>
+  <ul>
+    <% opcionesMoneda.forEach(function (o) { %>
+      <li><a href="/moneda/<%= o.codigo %>" rel="nofollow" <%- o.activo ? 'aria-current="true"' : '' %>>
+        <% if (o.bandera) { %><img src="<%= o.bandera %>" alt="" width="22" height="15" /><% } else { %><span class="sel-moneda-sin"></span><% } %>
+        <span><%= o.nombre %></span><small><%= o.simbolo %></small>
+      </a></li>
+    <% }); %>
+  </ul>
+</details>

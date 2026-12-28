@@ -18,7 +18,7 @@
         <% if (p.recomendado) { %><span class="badge badge-star">Recomendado</span><% } %>
         <% if (!p.activo) { %><span class="badge badge-off">Inactivo</span><% } %>
       </h3>
-      <div class="plan-price">Bs <%= Number(p.mensualidadBs).toLocaleString('en-US') %><small>/mes</small></div>
+      <div class="plan-price">US$ <%= Number(p.mensualidadUsd != null ? p.mensualidadUsd : 0).toLocaleString('en-US') %><small>/mes</small></div>
       <ul class="plan-meta">
         <li>Código: <b><%= p.codigo %></b></li>
         <li>Implementación: <b>Bs <%= Number(p.implementacionBs).toLocaleString('en-US') %></b></li>

@@ -37,14 +37,14 @@ describe('países', () => {
 
 describe('plan a medida', () => {
   before(async () => {
-    for (const [codigo, precioBs, creditosMes] of [['AGENTE', 490, 3900], ['POS', 500, 2600], ['PANEL', 400, 0]]) await M.guardarPrecio(codigo, { precioBs, creditosMes });
+    for (const [codigo, precioUsd, creditosMes] of [['AGENTE', 490, 3900], ['POS', 500, 2600], ['PANEL', 400, 0]]) await M.guardarPrecio(codigo, { precioUsd, creditosMes });
   });
 
   test('el agente va siempre y el precio es la suma o el del plan visible', async () => {
     assert.deepEqual(M.normalizar(['PANEL', 'cualquiera']), ['AGENTE', 'PANEL']);
     const { combos } = await M.combinaciones();
     assert.equal(combos.length, 4);
-    assert.equal(combos.find((c) => c.clave === 'AGENTE_PANEL').precioBs, 890);
+    assert.equal(combos.find((c) => c.clave === 'AGENTE_PANEL').precioUsd, 890);
   });
 
   test('pedir una combinación sin plan visible crea un plan oculto', async () => {
@@ -52,7 +52,7 @@ describe('plan a medida', () => {
     const s = await solicitudes.crear(id, { meses: 1, modulos: ['PANEL'] });
     const plan = await prisma.plan.findUnique({ where: { id: s.planId } });
     assert.equal(plan.oculto, true);
-    assert.equal(Number(plan.mensualidadBs), 890);
+    assert.equal(Number(plan.mensualidadUsd), 890);
     assert.deepEqual(plan.modulos, ['AGENTE', 'PANEL']);
     // Un plan oculto no se puede pedir por su número.
     await assert.rejects(() => solicitudes.crear(id, { meses: 1, planId: plan.id }), /no está disponible/);
