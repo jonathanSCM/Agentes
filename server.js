@@ -141,11 +141,11 @@ app.get('/health', (_req, res) => {
 // ---- Configuracion del negocio (editable por variables de entorno) ----
 const site = {
   name: 'Proshop',
-  tagline: 'Software a medida que impulsa tu negocio',
+  tagline: 'Agente de ventas y citas por WhatsApp',
   // Numero de WhatsApp en formato internacional SIN el signo +, ej: 51999888777
   whatsapp: process.env.WHATSAPP_NUMBER || '51999888777',
   whatsappUrl: process.env.WHATSAPP_URL || `https://wa.me/${process.env.WHATSAPP_NUMBER || '51999888777'}`,
-  email: process.env.CONTACT_EMAIL || 'contacto@proshop.com',
+  email: process.env.CONTACT_EMAIL || 'soporte@proshop.lat',
   // Sin CONTACT_PHONE se muestra el mismo numero que abre el enlace: el texto y el destino nunca se contradicen.
   phone: process.env.CONTACT_PHONE || `+${(/wa\.me\/(\d+)/.exec(process.env.WHATSAPP_URL || '') || [])[1] || process.env.WHATSAPP_NUMBER || '51999888777'}`,
   location: process.env.CONTACT_LOCATION || 'Lima, Peru',
@@ -259,6 +259,8 @@ app.use((req, res, next) => { res.locals.googleActivo = googleAcceso.configurado
 // Hace disponible "site" en todas las vistas
 app.use((req, res, next) => {
   res.locals.site = site;
+  // Como paga un negocio su plan o sus creditos (COBRO_MEDIOS y COBRO_PLAZO).
+  res.locals.cobro = { medios: process.env.COBRO_MEDIOS || 'QR o transferencia', plazo: process.env.COBRO_PLAZO || 'menos de 24 horas' };
   res.locals.U = require('./lib/services/unidad').unidad();
   next();
 });
@@ -574,7 +576,7 @@ const limiteEdicionCarritoWeb = crearLimiteCarritoWeb('editar', 60);
 app.post('/catalogo/:slug/producto/:id/carrito', limiteCarritoWeb, async (req, res, next) => {
   try {
     const sesion = verificarTokenSesion((req.body || {}).s || req.query.s);
-    if (!sesion) return res.status(401).send('Este link ya venció. Volvé a pedirlo por WhatsApp.');
+    if (!sesion) return res.status(401).send('Este link ya venció. Vuelve a pedirlo por WhatsApp.');
 
     const empresa = await prisma.empresa.findUnique({ where: { slug: req.params.slug } });
     if (!empresa || empresa.id !== sesion.empresaId) return res.status(404).send('No encontrado.');
@@ -590,7 +592,7 @@ app.post('/catalogo/:slug/producto/:id/carrito', limiteCarritoWeb, async (req, r
 
     let variante = null;
     if (producto.variantes.length) {
-      if (!idVariante) return res.status(400).send('Elegí una combinación (talla/color).');
+      if (!idVariante) return res.status(400).send('Elige una combinación (talla/color).');
       variante = producto.variantes.find((v) => v.id === idVariante);
       if (!variante) return res.status(400).send('Esa combinación no existe.');
       if (variante.stock < cantidad) return res.status(400).send('No hay stock suficiente de esa combinación.');
@@ -711,7 +713,7 @@ app.post('/catalogo/:slug/carrito/linea', limiteEdicionCarritoWeb, async (req, r
   try {
     const body = req.body || {};
     const sesion = verificarTokenSesion(body.s || req.query.s);
-    if (!sesion) return res.status(401).send('Este link ya venció. Volvé a pedirlo por WhatsApp.');
+    if (!sesion) return res.status(401).send('Este link ya venció. Vuelve a pedirlo por WhatsApp.');
     const empresa = await prisma.empresa.findUnique({ where: { slug: req.params.slug } });
     if (!empresa || empresa.id !== sesion.empresaId) return res.status(404).send('No encontrado.');
     const volver = (extra) => res.redirect(`/catalogo/${req.params.slug}/carrito?${new URLSearchParams({ s: body.s, ...extra }).toString()}`);
@@ -895,6 +897,37 @@ app.post('/ingresar', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// ==================== RECUPERAR CONTRASEÑA ====================
+const recuperarClave = require('./lib/services/recuperarClave');
+const vistaRecuperar = (res, datos = {}, status = 200) => res.status(status).render('recuperar', {
+  title: 'Recuperar contraseña - Proshop', token: null, enviado: false, error: null, porCorreo: recuperarClave.configurado(), ...datos,
+});
+app.get('/olvide', (req, res) => vistaRecuperar(res));
+app.post('/olvide', async (req, res, next) => {
+  try {
+    if (!recuperarClave.configurado()) return vistaRecuperar(res);
+    // La direccion del enlace sale de la configuracion, nunca de la cabecera Host del pedido.
+    await recuperarClave.solicitar((req.body || {}).email, { baseUrl: (process.env.APP_BASE_URL || 'https://agentes.proshop.lat').replace(/\/$/, '') });
+    vistaRecuperar(res, { enviado: true });
+  } catch (err) { next(err); }
+});
+app.get('/restablecer', async (req, res, next) => {
+  try {
+    const token = String(req.query.t || '');
+    res.set('Referrer-Policy', 'no-referrer');
+    if (!(await recuperarClave.usuarioDeToken(token))) return vistaRecuperar(res, { error: 'El enlace venció o ya se usó. Pide uno nuevo.' }, 400);
+    vistaRecuperar(res, { token });
+  } catch (err) { next(err); }
+});
+app.post('/restablecer', async (req, res, next) => {
+  try {
+    const { t, password } = req.body || {};
+    const r = await recuperarClave.cambiar(t, password);
+    if (!r.ok) return vistaRecuperar(res, { token: (await recuperarClave.usuarioDeToken(t)) ? t : null, error: r.error }, 400);
+    res.redirect('/ingresar?ok=' + encodeURIComponent('Contraseña cambiada. Ya puedes ingresar.'));
+  } catch (err) { next(err); }
+});
+
 // ==================== ENTRAR O CREAR CUENTA CON GOOGLE ====================
 const volverAIngresar = (res, mensaje) => res.redirect('/ingresar?err=' + encodeURIComponent(mensaje));
 
@@ -909,12 +942,12 @@ app.get('/auth/google/callback', async (req, res, next) => {
   try {
     const esperado = req.session.googleEstado;
     delete req.session.googleEstado;
-    if (!esperado || req.query.state !== esperado) return volverAIngresar(res, 'No pudimos verificar el inicio de sesión. Probá de nuevo.');
+    if (!esperado || req.query.state !== esperado) return volverAIngresar(res, 'No pudimos verificar el inicio de sesión. Prueba de nuevo.');
     if (req.query.error || !req.query.code) return volverAIngresar(res, 'Cancelaste el inicio de sesión con Google.');
     const perfil = await googleAcceso.perfilDesdeCodigo({ codigo: String(req.query.code) });
     const usuario = await prisma.usuario.findUnique({ where: { email: perfil.email } });
     if (usuario) {
-      if (!usuario.empresaId) return volverAIngresar(res, 'Esa cuenta no es de un negocio. Ingresá con tu correo y contraseña.');
+      if (!usuario.empresaId) return volverAIngresar(res, 'Esa cuenta no es de un negocio. Ingresa con tu correo y contraseña.');
       req.session.clienteId = usuario.id;
       req.session.empresaId = usuario.empresaId;
       req.session.clienteNombre = usuario.nombre;
@@ -942,7 +975,7 @@ app.post('/registro/google', async (req, res, next) => {
   const empresa = String((req.body || {}).empresa || '').trim();
   const nombre = String((req.body || {}).nombre || perfil.nombre).trim();
   if (!empresa || !nombre) {
-    return res.status(400).render('registro-google', { title: 'Último paso - Proshop', correo: perfil.email, nombre, error: 'Completá el nombre del negocio y el tuyo.', datos: { empresa }, diasPrueba: planesCliente.DIAS_PRUEBA });
+    return res.status(400).render('registro-google', { title: 'Último paso - Proshop', correo: perfil.email, nombre, error: 'Completa el nombre del negocio y el tuyo.', datos: { empresa }, diasPrueba: planesCliente.DIAS_PRUEBA });
   }
   try {
     // La contraseña es aleatoria: la cuenta entra con Google.
@@ -955,7 +988,7 @@ app.post('/registro/google', async (req, res, next) => {
     await require('./lib/services/onboarding').iniciar(usuario.empresaId);
     res.redirect('/panel/guia');
   } catch (err) {
-    if (err.codigo === 'EMAIL_DUPLICADO') return volverAIngresar(res, 'Ya existe una cuenta con ese correo. Ingresá con Google.');
+    if (err.codigo === 'EMAIL_DUPLICADO') return volverAIngresar(res, 'Ya existe una cuenta con ese correo. Ingresa con Google.');
     next(err);
   }
 });
@@ -1023,6 +1056,7 @@ app.use('/panel', async (req, res, next) => {
     res.locals.moneda = empresa ? empresa.moneda : 'BOB';
     // Zona horaria del negocio: con ella se escriben las fechas y horas del panel.
     res.locals.zona = (empresa && empresa.zonaHoraria) || 'America/La_Paz';
+    if (empresa && res.locals.monedaDeCuenta) res.locals.monedaDeCuenta(empresa.pais);
     res.locals.simboloCatalogo = simboloMoneda(empresa ? empresa.moneda : 'BOB');
     // Notificaciones para la campanita
     const [notificaciones, notifCount] = await Promise.all([
@@ -1043,7 +1077,7 @@ app.use('/panel', async (req, res, next) => {
     if (valoresPlan.pruebaCreditos) res.locals.U = require('./lib/services/unidad').unidad({ CREDITOS_MODO: 'ACTIVO' });
     res.locals.topeTexto = planesCliente.topeTexto; // 'Ilimitado' si no hay tope
     res.locals.menu = menuPanel.construirMenu({
-      esCitas: res.locals.modeloNegocio === 'CITAS', rol: req.session.clienteRol,
+      esCitas: res.locals.modeloNegocio === 'CITAS', mixto: res.locals.modeloNegocio === 'MIXTO', rol: req.session.clienteRol,
       modulos: valoresPlan.modulos, vocab: res.locals.vocab, creditos: res.locals.U.activo, badges: { pedidos: pedidosNuevos, conversaciones: noLeidosMenu },
     });
     res.locals.menuPlan = {
@@ -1101,12 +1135,20 @@ async function agenteIdsDe(empresaId) {
 app.get('/panel', requireCliente, async (req, res, next) => {
   try {
     const empresaId = req.session.empresaId;
-    const resumen = await obtenerResumenEmpresa(empresaId);
-    // Sin prueba comenzada (suscripcion) el dueno vuelve a la guia; sin esto /panel e /ingresar se redirigen en bucle.
-    if (!resumen && req.session.clienteRol === 'OWNER') return res.redirect('/panel/guia');
+    let resumen = await obtenerResumenEmpresa(empresaId);
+    // La prueba empieza al activar el asistente: quien termino la guia sin activar entra igual a su panel.
+    let sinPrueba = false;
+    if (!resumen && req.session.clienteRol === 'OWNER') {
+      const onboarding = require('./lib/services/onboarding');
+      const estado = onboarding.estadoDe(await prisma.empresa.findUnique({ where: { id: empresaId }, select: { onboarding: true } }));
+      // Sin guia terminada vuelve a ella; sin esto /panel e /ingresar se redirigen en bucle.
+      if (!estado || !estado.completado) return res.redirect('/panel/guia');
+      sinPrueba = true;
+      resumen = { consumo: { totalDisponible: 0, porcentajeUsado: 0, extraDisponible: 0, ilimitado: false } };
+    }
     if (!resumen) {
       // Colaborador de un negocio sin prueba: no puede entrar todavia. Cerramos la sesion para no rebotar entre /panel e /ingresar.
-      return req.session.destroy(() => res.redirect('/ingresar?err=' + encodeURIComponent('Tu negocio todavia no tiene la prueba activa. Pedile al dueno que la comience.')));
+      return req.session.destroy(() => res.redirect('/ingresar?err=' + encodeURIComponent('Tu negocio todavia no tiene la prueba activa. Pídele al dueno que la comience.')));
     }
 
     const agenteIds = await agenteIdsDe(empresaId);
@@ -1114,12 +1156,15 @@ app.get('/panel', requireCliente, async (req, res, next) => {
 
     const hace30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
+    // El chat de prueba del panel usa telefonos 'demo...': no son clientes.
+    const reales = { NOT: { telefonoCliente: { startsWith: 'demo' } } };
+
     const [clientesHoy, pedidosHoy, ventasAgg, convTotal, convConIA, atencion, stockBajo, ventasAnunciosAgg] = await Promise.all([
-      prisma.conversacion.count({ where: { agenteId: { in: agenteIds }, createdAt: { gte: hoy } } }),
+      prisma.conversacion.count({ where: { ...reales, agenteId: { in: agenteIds }, createdAt: { gte: hoy } } }),
       prisma.pedido.count({ where: { empresaId, createdAt: { gte: hoy } } }),
       prisma.pedido.aggregate({ where: { empresaId, estado: { not: 'CANCELADO' }, createdAt: { gte: hoy } }, _sum: { total: true } }),
-      prisma.conversacion.count({ where: { agenteId: { in: agenteIds } } }),
-      prisma.conversacion.count({ where: { agenteId: { in: agenteIds }, mensajes: { some: { rol: 'AGENTE' } } } }),
+      prisma.conversacion.count({ where: { ...reales, agenteId: { in: agenteIds } } }),
+      prisma.conversacion.count({ where: { ...reales, agenteId: { in: agenteIds }, mensajes: { some: { rol: 'AGENTE' } } } }),
       // Conversaciones SIN respuesta del agente = necesitan atencion humana
       prisma.conversacion.findMany({
         where: { agenteId: { in: agenteIds }, mensajes: { none: { rol: 'AGENTE' } } },
@@ -1148,8 +1193,9 @@ app.get('/panel', requireCliente, async (req, res, next) => {
 
     const resueltasIA = convTotal > 0 ? Math.round((convConIA / convTotal) * 100) : 0;
     const credPanel = await require('./lib/services/creditosPanel').resumenCliente(empresaId);
-    const avisoSaldo = credPanel
-      ? (credPanel.total <= 0 ? 'Te quedaste sin créditos: tu agente sigue atendiendo con menús, pero sin IA.' : (credPanel.diasAlcanza !== null && credPanel.diasAlcanza <= 3 ? 'Tus créditos alcanzan para unos ' + credPanel.diasAlcanza + ' días al ritmo actual.' : null))
+    const prueba_ = await prisma.suscripcion.findUnique({ where: { empresaId }, select: { pruebaCreditos: true } });
+    const avisoSaldo = sinPrueba ? null : credPanel
+      ? (credPanel.total <= 0 ? (prueba_ && prueba_.pruebaCreditos ? 'Te quedaste sin créditos: tu agente dejó de contestar.' : 'Te quedaste sin créditos: tu agente sigue atendiendo con menús, pero sin IA.') : (credPanel.diasAlcanza !== null && credPanel.diasAlcanza <= 3 ? 'Tus créditos alcanzan para unos ' + credPanel.diasAlcanza + ' días al ritmo actual.' : null))
       : resumen.consumo.totalDisponible === 0
       ? (res.locals.U.activo ? 'Te quedaste sin créditos.' : 'Te quedaste sin conversaciones: tu agente dejó de atender.')
       : (resumen.consumo.porcentajeUsado >= 80 && resumen.consumo.extraDisponible === 0
@@ -1182,6 +1228,7 @@ app.get('/panel', requireCliente, async (req, res, next) => {
     res.render('cliente/inicio', {
       title: 'Inicio - Proshop', tituloPagina: 'Inicio', activo: 'inicio',
       prueba,
+      sinPrueba, diasPrueba: planesCliente.DIAS_PRUEBA,
       primerosPasos,
       creditos: credPanel,
       consumo: resumen.consumo,
@@ -1332,8 +1379,8 @@ app.post('/panel/conversaciones/:telefono/responder-pendiente', requireCliente, 
       NADA_PENDIENTE: 'No hay nada pendiente en este chat.',
       EN_MANOS_HUMANAS: 'Este chat lo tiene una persona del equipo: devolvelo al agente primero.',
       SIN_WHATSAPP: 'WhatsApp no está conectado, no se puede enviar.',
-      IA_NO_DISPONIBLE: 'La IA todavía no responde. En cuanto vuelva, el agente contesta solo; también podés escribirle vos al cliente.',
-      ENVIO_FALLIDO: 'WhatsApp rechazó el mensaje. Probá de nuevo o escribile vos.',
+      IA_NO_DISPONIBLE: 'La IA todavía no responde. En cuanto vuelva, el agente contesta solo; también puedes escribirle vos al cliente.',
+      ENVIO_FALLIDO: 'WhatsApp rechazó el mensaje. Prueba de nuevo o escribile vos.',
       NO_EXISTE: 'No se encontró la conversación.',
     };
     const base = `/panel/conversaciones/${req.params.telefono}`;
@@ -1480,7 +1527,7 @@ app.post('/panel/conversaciones/:telefono/mensaje', requireCliente, async (req, 
     if (!conversaciones.length) return res.redirect('/panel/conversaciones');
     const conversacion = conversaciones[conversaciones.length - 1];
     if (conversacion.modo !== 'HUMANO') {
-      return res.redirect(`/panel/conversaciones/${req.params.telefono}?err=` + encodeURIComponent('Primero tenés que tomar el control de este chat.'));
+      return res.redirect(`/panel/conversaciones/${req.params.telefono}?err=` + encodeURIComponent('Primero tienes que tomar el control de este chat.'));
     }
     const texto = String((req.body || {}).texto || '').trim();
     if (!texto) return res.redirect(`/panel/conversaciones/${req.params.telefono}`);
@@ -1521,7 +1568,7 @@ async function conversacionHumana(req, res) {
   const conversaciones = await cargarConversacionesDelCliente(req);
   if (!conversaciones.length) { res.status(404).json({ ok: false, error: 'Esa conversación no existe.' }); return null; }
   const conversacion = conversaciones[conversaciones.length - 1];
-  if (conversacion.modo !== 'HUMANO') { res.status(400).json({ ok: false, error: 'Primero tenés que tomar el control de este chat.' }); return null; }
+  if (conversacion.modo !== 'HUMANO') { res.status(400).json({ ok: false, error: 'Primero tienes que tomar el control de este chat.' }); return null; }
   return conversacion;
 }
 
@@ -1550,7 +1597,7 @@ app.post('/panel/conversaciones/:telefono/archivo', requireCliente, (req, res, n
   try {
     const conversacion = await conversacionHumana(req, res);
     if (!conversacion) { if (subido) quitarArchivo(subido.filename); return; }
-    if (!subido) return res.status(400).json({ ok: false, error: 'Elegí un archivo.' });
+    if (!subido) return res.status(400).json({ ok: false, error: 'Elige un archivo.' });
     let info;
     try { info = chatHumano.clasificarArchivo({ nombre: subido.originalname, bytes: subido.size }); } catch (err) { quitarArchivo(subido.filename); return res.status(400).json({ ok: false, error: err.message }); }
 
@@ -1570,7 +1617,7 @@ app.post('/panel/conversaciones/:telefono/archivo', requireCliente, (req, res, n
   } catch (err) {
     if (subido) quitarArchivo(subido.filename);
     console.error('[chat] error al mandar archivo:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo enviar por un problema técnico. Probá de nuevo.' });
+    res.status(500).json({ ok: false, error: 'No se pudo enviar por un problema técnico. Prueba de nuevo.' });
   }
 });
 
@@ -1597,7 +1644,7 @@ app.post('/panel/conversaciones/:telefono/ubicacion', requireCliente, async (req
     res.json({ ok: true });
   } catch (err) {
     console.error('[chat] error al mandar ubicación:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo enviar por un problema técnico. Probá de nuevo.' });
+    res.status(500).json({ ok: false, error: 'No se pudo enviar por un problema técnico. Prueba de nuevo.' });
   }
 });
 
@@ -1635,7 +1682,7 @@ app.post('/panel/conversaciones/:telefono/producto', requireCliente, async (req,
     if (!conversaciones.length) return res.redirect('/panel/conversaciones');
     const conversacion = conversaciones[conversaciones.length - 1];
     if (conversacion.modo !== 'HUMANO') {
-      return res.redirect(`/panel/conversaciones/${req.params.telefono}?err=` + encodeURIComponent('Primero tenés que tomar el control de este chat.'));
+      return res.redirect(`/panel/conversaciones/${req.params.telefono}?err=` + encodeURIComponent('Primero tienes que tomar el control de este chat.'));
     }
     const productoId = Number((req.body || {}).productoId);
     const producto = await prisma.producto.findFirst({
@@ -1703,9 +1750,9 @@ app.get('/panel/pedidos', requireCliente, async (req, res, next) => {
 // error de red) simplemente no se notifica - el cambio de estado ya se guardo
 // igual, esto es un extra.
 const TEXTOS_CAMBIO_DE_ESTADO = {
-  CONFIRMADO: '¡Tu pedido fue confirmado! ✅ Ya lo estamos preparando y coordinando la entrega. Cualquier duda, escribinos por acá.',
-  ENTREGADO: '¡Tu pedido fue entregado! 📦 Esperamos que lo disfrutes. Cualquier duda o problema con lo que recibiste, escribinos por acá.',
-  CANCELADO: 'Tu pedido fue cancelado. Si tenes alguna duda o queres volver a hacerlo, escribinos por acá.',
+  CONFIRMADO: '¡Tu pedido fue confirmado! ✅ Ya lo estamos preparando y coordinando la entrega. Cualquier duda, escríbenos por aquí.',
+  ENTREGADO: '¡Tu pedido fue entregado! 📦 Esperamos que lo disfrutes. Cualquier duda o problema con lo que recibiste, escríbenos por aquí.',
+  CANCELADO: 'Tu pedido fue cancelado. Si tenes alguna duda o queres volver a hacerlo, escríbenos por aquí.',
 };
 async function notificarCambioDeEstadoPedido(empresaId, pedido, estadoNuevo) {
   // Pedir un comentario (si el negocio lo activó) no depende de que el aviso de "entregado" haya salido.
@@ -1770,7 +1817,7 @@ app.post('/panel/pedidos/:id/estado', requireCliente, async (req, res, next) => 
       await prisma.$transaction(async (tx) => {
         // Se "reclama" el cambio de estado: si dos personas cancelan a la vez, solo una repone el stock.
         const reclamo = await tx.pedido.updateMany({ where: { id: pedido.id, estado: pedido.estado }, data: { estado: estadoNuevo } });
-        if (reclamo.count === 0) throw Object.assign(new Error('Ese pedido ya cambió de estado. Actualizá la página.'), { codigo: 'PEDIDO_CAMBIO' });
+        if (reclamo.count === 0) throw Object.assign(new Error('Ese pedido ya cambió de estado. Actualiza la página.'), { codigo: 'PEDIDO_CAMBIO' });
         if (estadoNuevo === 'CANCELADO') {
           await auditoriaSrv.registrar(tx, { empresaId, actor: { id: req.session.clienteId }, accion: 'PEDIDO_CANCELADO', entidad: 'Pedido', entidadId: pedido.id, detalle: { total: Number(pedido.total), estadoAnterior: pedido.estado } });
         }
@@ -1989,7 +2036,7 @@ app.post('/panel/asistente/aplicar-precios', requireCliente, requireModulo('PANE
     const pend = req.session.asistentePendiente;
     const pct = Number((req.body || {}).porcentaje);
     if (!pend || pend.porcentaje !== pct || Date.now() - pend.en > 10 * 60 * 1000) {
-      return res.status(400).json({ ok: false, error: 'Esa simulación ya no está vigente. Volvé a preguntar el cambio.' });
+      return res.status(400).json({ ok: false, error: 'Esa simulación ya no está vigente. Vuelve a preguntar el cambio.' });
     }
     const costo = { creditos: asistenteNegocio.COSTO.cambioPrecio, motivo: 'cambio de precios' };
     const c = await asistenteNegocio.cobrar(req.session.empresaId, costo);
@@ -2003,10 +2050,10 @@ app.post('/panel/asistente/aplicar-precios', requireCliente, requireModulo('PANE
       throw err;
     }
     delete req.session.asistentePendiente;
-    const signo = pct > 0 ? 'subí' : 'bajé';
+    const signo = pct > 0 ? 'sube' : 'bajé';
     res.json({
       ok: true, origen: 'accion', creditos: c.clave ? costo.creditos : 0,
-      respuesta: `Listo: ${signo} ${Math.abs(pct)} % los precios de ${r.productos} producto${r.productos === 1 ? '' : 's'}${r.variantes ? ` y de ${r.variantes} variante${r.variantes === 1 ? '' : 's'}` : ''}. Podés revisarlos en Productos.`,
+      respuesta: `Listo: ${signo} ${Math.abs(pct)} % los precios de ${r.productos} producto${r.productos === 1 ? '' : 's'}${r.variantes ? ` y de ${r.variantes} variante${r.variantes === 1 ? '' : 's'}` : ''}. Puedes revisarlos en Productos.`,
     });
   } catch (err) { next(err); }
 });
@@ -2231,7 +2278,7 @@ async function renderPaquetes(req, res, { error = null, datos = null, status = 2
     solicitudesConv.delCliente(req.session.empresaId),
   ]);
   // Sin plan (estado base) no hay conversaciones que ampliar: primero se elige un plan.
-  if (!resumen) return res.redirect('/panel/plan?err=' + encodeURIComponent(`Para pedir más ${res.locals.U.plural} primero elegí un plan.`));
+  if (!resumen) return res.redirect('/panel/plan?err=' + encodeURIComponent(`Para pedir más ${res.locals.U.plural} primero elige un plan.`));
   const pais = res.locals.monedaVer === monedasSrv.monedaDePais(res.locals.paisVisitante) ? res.locals.paisVisitante : null;
   const cred = require('./lib/services/creditos');
   const enCreditos = res.locals.U.activo && !resumen.consumo.ilimitado;
@@ -2324,7 +2371,7 @@ app.post('/panel/categorias', requireCliente, async (req, res, next) => {
 
     const categoria = await prisma.categoria.create({ data: { empresaId, nombre, padreId } });
     // Directo a su pagina de detalle: ahi es donde se cargan los atributos.
-    res.redirect(`/panel/categorias/${categoria.id}?ok=` + encodeURIComponent('Categoría agregada. Ahora cargá sus atributos.'));
+    res.redirect(`/panel/categorias/${categoria.id}?ok=` + encodeURIComponent('Categoría agregada. Ahora carga sus atributos.'));
   } catch (err) {
     if (err.code === 'P2002') return res.redirect('/panel/categorias?err=' + encodeURIComponent('Ya existe una categoría con ese nombre.'));
     next(err);
@@ -2439,7 +2486,7 @@ app.post('/panel/categorias/plantilla', requireCliente, async (req, res, next) =
 
     const msg = creadas
       ? (existentes.size === 0
-        ? `Listo, armamos ${creadas} categorías para tu tienda. Ahora podés agregar tu primer producto.`
+        ? `Listo, armamos ${creadas} categorías para tu tienda. Ahora puedes agregar tu primer producto.`
         : `Se agregaron ${creadas} categorías. Las que ya tenías quedaron intactas: movelas a la categoría que corresponda desde su página.`)
       : 'Ya tenías todas esas categorías: no se creó ninguna.';
     res.redirect('/panel/categorias?ok=' + encodeURIComponent(msg));
@@ -2839,7 +2886,7 @@ app.post('/panel/productos/importar', requireCliente, (req, res, next) => {
   });
 }, async (req, res, next) => {
   try {
-    if (!req.file) return res.redirect('/panel/productos?ok=' + encodeURIComponent('Subí un archivo .xlsx.'));
+    if (!req.file) return res.redirect('/panel/productos?ok=' + encodeURIComponent('Sube un archivo .xlsx.'));
 
     const { productos, variantes, erroresDeFormato } = await parsearFilasExcel(req.file.buffer);
     const plan = await planDeEmpresa(req.session.empresaId);
@@ -2888,7 +2935,7 @@ app.post('/panel/productos/:id/variantes', requireCliente, upload.array('fotos',
       const existentes = await prisma.variante.findMany({ where: { productoId: producto.id }, select: { atributos: true } });
       const nuevas = sinLasExistentes(form.variantes, existentes);
       if (!nuevas.length) {
-        const msg = form.variantes.length ? 'Esas combinaciones ya estaban cargadas.' : 'Agregá al menos una combinación (ej: Talla 42).';
+        const msg = form.variantes.length ? 'Esas combinaciones ya estaban cargadas.' : 'Agrega al menos una combinación (ej: Talla 42).';
         return res.redirect(`/panel/productos/${producto.id}/editar?err=` + encodeURIComponent(msg));
       }
       await prisma.variante.createMany({
@@ -2909,7 +2956,7 @@ app.post('/panel/productos/:id/variantes', requireCliente, upload.array('fotos',
 
     const atributos = atributosDesdeForm(req.body || {});
     if (Object.keys(atributos).length === 0) {
-      return res.redirect(`/panel/productos/${producto.id}/editar?err=` + encodeURIComponent('Cargá al menos un atributo de la variante, ej: Talla = 42.'));
+      return res.redirect(`/panel/productos/${producto.id}/editar?err=` + encodeURIComponent('Carga al menos un atributo de la variante, ej: Talla = 42.'));
     }
     const nombresArchivos = await convertirFotosAJpg(req.files);
     const fotos = nombresArchivos.map((n) => urlPublicaDeArchivo(req, n));
@@ -3151,6 +3198,8 @@ app.post('/panel/configuracion', requireCliente, requireRol('OWNER', 'ADMIN'), u
         estado: ['ACTIVO', 'PAUSADO', 'BORRADOR'].includes(estado) ? estado : agente.estado,
       },
     });
+    // La prueba gratis empieza cuando el asistente se activa.
+    if (estado === 'ACTIVO') await require('./lib/services/onboarding').alActivar(req.session.empresaId);
 
     const archivosQr = (req.files && req.files.qr) || [];
     const archivosLogo = (req.files && req.files.logo) || [];
@@ -3225,7 +3274,7 @@ app.post('/panel/negocio/ejemplo', requireCliente, requireRol('OWNER', 'ADMIN'),
     const empresaId = req.session.empresaId;
     const rubro = ['clinica', 'salon', 'restaurante', 'inmobiliaria', 'otro'].includes(req.body.rubro) ? req.body.rubro : null;
     const empresa = await prisma.empresa.findUnique({ where: { id: empresaId } });
-    if (!rubro) return res.redirect('/panel/configuracion?err=' + encodeURIComponent('Elegí primero el rubro de tu negocio.'));
+    if (!rubro) return res.redirect('/panel/configuracion?err=' + encodeURIComponent('Elige primero el rubro de tu negocio.'));
     await prisma.empresa.update({ where: { id: empresaId }, data: { rubro, modeloNegocio: 'CITAS' } });
     const { servicios } = await limitesCitas.estadoDeLimites(empresaId);
     const r = await cargarEjemplo(empresaId, rubro, { topeServicios: servicios.tope });
@@ -3248,8 +3297,8 @@ const { paisDe } = require('./lib/services/configAgenda');
 const T = require('./lib/services/tiempo');
 
 function soloCitas(req, res, next) {
-  if (res.locals.modeloNegocio === 'CITAS') return next();
-  return res.redirect('/panel/configuracion?err=' + encodeURIComponent('Para usar esta sección elegí "Agendo citas" en Mi negocio.'));
+  if (require('./lib/services/modeloNegocio').agendaCitas(res.locals.modeloNegocio)) return next();
+  return res.redirect('/panel/configuracion?err=' + encodeURIComponent('Para usar esta sección elige "Agendo citas" en Mi negocio.'));
 }
 const puedeEditarAtencion = requireRol('OWNER', 'ADMIN');
 
@@ -3298,7 +3347,7 @@ const accionPlantilla = (fn, okTexto) => async (req, res, next) => {
     res.redirect('/panel/citas/recordatorios?' + (r.ok ? 'ok=' + encodeURIComponent(okTexto) : 'err=' + encodeURIComponent(r.error)));
   } catch (err) { next(err); }
 };
-app.post('/panel/citas/recordatorios/plantilla', requireCliente, soloCitas, puedeEditarAtencion, accionPlantilla((e) => recordatoriosSrv.crearPlantillaEnMeta(e), 'Plantilla enviada a Meta. Suele aprobarse en minutos u horas: tocá "Actualizar estado" para ver cómo va.'));
+app.post('/panel/citas/recordatorios/plantilla', requireCliente, soloCitas, puedeEditarAtencion, accionPlantilla((e) => recordatoriosSrv.crearPlantillaEnMeta(e), 'Plantilla enviada a Meta. Suele aprobarse en minutos u horas: toca "Actualizar estado" para ver cómo va.'));
 app.post('/panel/citas/recordatorios/plantilla/estado', requireCliente, soloCitas, puedeEditarAtencion, accionPlantilla((e) => recordatoriosSrv.actualizarEstadoPlantilla(e), 'Estado actualizado.'));
 
 // ---- Calendario (semana / mes / dia) ----
@@ -3348,7 +3397,7 @@ app.post('/panel/mi-agenda/:id(\\d+)/estado', requireCliente, requireRol('PROFES
     const cita = await prisma.cita.findFirst({ where: { id: Number(req.params.id), empresaId: empresa.id }, select: { id: true, recursoId: true } });
     // Solo SUS citas, y solo marcar si vino o no vino (cancelar o mover es del negocio).
     if (!cita || !recursoId || cita.recursoId !== recursoId || !['COMPLETADA', 'NO_ASISTIO'].includes(String(req.body.estado))) {
-      return res.redirect(volver + '&err=' + encodeURIComponent('No podés cambiar esa cita.'));
+      return res.redirect(volver + '&err=' + encodeURIComponent('No puedes cambiar esa cita.'));
     }
     await citasPanel.cambiarEstado(empresa, cita.id, String(req.body.estado), { id: req.session.clienteId, rol: req.session.clienteRol });
     res.redirect(volver + '&ok=' + encodeURIComponent('Listo, actualizado.'));
@@ -3437,7 +3486,7 @@ app.post('/panel/pos/venta', ...POS, async (req, res) => {
   } catch (err) {
     if (esErrorDeNegocio(err)) return res.status(400).json({ ok: false, error: err.message });
     console.error('[pos] error al cobrar:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo cobrar por un problema técnico. Probá de nuevo: si ya se cobró, no se cobra dos veces.' });
+    res.status(500).json({ ok: false, error: 'No se pudo cobrar por un problema técnico. Prueba de nuevo: si ya se cobró, no se cobra dos veces.' });
   }
 });
 
@@ -3445,7 +3494,7 @@ app.post('/panel/pos/venta', ...POS, async (req, res) => {
 const errorJson = (res, err, tecnico) => {
   if (esErrorDeNegocio(err)) return res.status(400).json({ ok: false, error: err.message });
   console.error(tecnico, err);
-  return res.status(500).json({ ok: false, error: 'No se pudo por un problema técnico. Probá de nuevo.' });
+  return res.status(500).json({ ok: false, error: 'No se pudo por un problema técnico. Prueba de nuevo.' });
 };
 app.get('/panel/pos/espera', ...POS, async (req, res) => {
   try { res.json({ ok: true, ventas: await ventasEsperaSrv.listar(req.session.empresaId) }); } catch (err) { errorJson(res, err, '[pos] espera:'); }
@@ -3474,7 +3523,7 @@ app.post('/panel/pos/cambio/calcular', ...POS, async (req, res) => {
     res.json({ ok: true, creditoCentavos: r.creditoCentavos });
   } catch (err) {
     // Aun no eligió nada: no es un error, el crédito es 0.
-    if (esErrorDeNegocio(err) && /Elegí qué productos/.test(err.message)) return res.json({ ok: true, creditoCentavos: 0 });
+    if (esErrorDeNegocio(err) && /Elige qué productos/.test(err.message)) return res.json({ ok: true, creditoCentavos: 0 });
     errorJson(res, err, '[pos] calcular cambio:');
   }
 });
@@ -3675,7 +3724,7 @@ app.post('/panel/compras-proveedor', ...COMPRAS, async (req, res) => {
   } catch (err) {
     if (esErrorDeCompra(err)) return res.status(400).json({ ok: false, error: err.message });
     console.error('[compras] error al registrar:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo registrar por un problema técnico. Probá de nuevo: si ya se registró, no se duplica.' });
+    res.status(500).json({ ok: false, error: 'No se pudo registrar por un problema técnico. Prueba de nuevo: si ya se registró, no se duplica.' });
   }
 });
 
@@ -3770,7 +3819,7 @@ app.post('/panel/pos/pedidos/:id(\\d+)/cobrar', ...POS, async (req, res) => {
   } catch (err) {
     if (esErrorDeNegocio(err)) return res.status(400).json({ ok: false, error: err.message });
     console.error('[pos] error al cobrar pedido:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo cobrar por un problema técnico. Probá de nuevo: si ya se cobró, no se cobra dos veces.' });
+    res.status(500).json({ ok: false, error: 'No se pudo cobrar por un problema técnico. Prueba de nuevo: si ya se cobró, no se cobra dos veces.' });
   }
 });
 
@@ -3815,7 +3864,7 @@ app.post('/panel/pos/pedidos/:id(\\d+)/editar', ...POS, async (req, res) => {
   } catch (err) {
     if (esErrorDePedido(err)) return res.status(400).json({ ok: false, error: err.message });
     console.error('[pos] error al editar pedido:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo guardar por un problema técnico. Probá de nuevo.' });
+    res.status(500).json({ ok: false, error: 'No se pudo guardar por un problema técnico. Prueba de nuevo.' });
   }
 });
 
@@ -3827,7 +3876,7 @@ const jsonCuenta = (fn) => async (req, res) => {
   try { res.json({ ok: true, ...(await fn(req)) }); } catch (err) {
     if (esErrorDeCuenta(err)) return res.status(400).json({ ok: false, error: err.message });
     console.error('[cuentas] error:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo por un problema técnico. Probá de nuevo.' });
+    res.status(500).json({ ok: false, error: 'No se pudo por un problema técnico. Prueba de nuevo.' });
   }
 };
 
@@ -3906,7 +3955,7 @@ app.post('/panel/cuentas/:id(\\d+)/cobrar', ...POS, async (req, res) => {
   } catch (err) {
     if (esErrorDeCuenta(err)) return res.status(400).json({ ok: false, error: err.message });
     console.error('[cuentas] error al cobrar:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo cobrar por un problema técnico. Probá de nuevo: si ya se cobró, no se cobra dos veces.' });
+    res.status(500).json({ ok: false, error: 'No se pudo cobrar por un problema técnico. Prueba de nuevo: si ya se cobró, no se cobra dos veces.' });
   }
 });
 
@@ -4145,7 +4194,7 @@ app.get('/panel/equipo', requireCliente, requireRol('OWNER'), async (req, res, n
     ]);
     res.render('cliente/equipo', {
       title: 'Mi equipo - Proshop', tituloPagina: 'Mi equipo', activo: 'equipo',
-      usuarios, invitaciones, recursos, esCitas: res.locals.modeloNegocio === 'CITAS', etiquetaRol: menuPanel.etiquetaRol,
+      usuarios, invitaciones, recursos, esCitas: require('./lib/services/modeloNegocio').agendaCitas(res.locals.modeloNegocio), etiquetaRol: menuPanel.etiquetaRol,
       cupo: { usados: usuarios.length + invitaciones.length, tope: planesCliente.topeNumerico(valores.limites.maxUsuarios), topeTexto: planesCliente.topeTexto(valores.limites.maxUsuarios) },
       porRol: limitesRol.estadoPorRol(usuarios, invitaciones.filter((i) => i.expiraEn > new Date()), valores.limites).filter((r) => r.rol !== 'PROFESIONAL' || res.locals.modeloNegocio === 'CITAS'),
       mensaje: req.query.ok || null, error: req.query.err || null,
@@ -4161,7 +4210,7 @@ app.post('/panel/equipo/invitar', requireCliente, requireRol('OWNER'), async (re
       return res.redirect('/panel/equipo?err=' + encodeURIComponent('Ingresa un correo.'));
     }
     // Un profesional solo existe en negocios de citas.
-    if (rol === 'PROFESIONAL' && res.locals.modeloNegocio !== 'CITAS') {
+    if (rol === 'PROFESIONAL' && !require('./lib/services/modeloNegocio').agendaCitas(res.locals.modeloNegocio)) {
       return res.redirect('/panel/equipo?err=' + encodeURIComponent('El rol Profesional es para negocios que agendan citas.'));
     }
     // Tope de usuarios del plan (cuenta a los que ya estan y a las invitaciones pendientes).
@@ -4179,7 +4228,7 @@ app.post('/panel/equipo/invitar', requireCliente, requireRol('OWNER'), async (re
     if (!porRol.ok) return res.redirect('/panel/equipo?err=' + encodeURIComponent(porRol.mensaje));
     const tope = planesCliente.topeNumerico(valoresPlan.limites.maxUsuarios);
     if (cantidad + pendientes >= tope) {
-      return res.redirect('/panel/equipo?err=' + encodeURIComponent(`Tu plan permite ${planesCliente.topeTexto(valoresPlan.limites.maxUsuarios)} usuario${tope === 1 ? '' : 's'} (contando las invitaciones pendientes). Para sumar más personas, cambiá de plan o escribinos.`));
+      return res.redirect('/panel/equipo?err=' + encodeURIComponent(`Tu plan permite ${planesCliente.topeTexto(valoresPlan.limites.maxUsuarios)} usuario${tope === 1 ? '' : 's'} (contando las invitaciones pendientes). Para sumar más personas, cambia de plan o escríbenos.`));
     }
     const invitacion = await crearInvitacion({ empresaId: req.session.empresaId, email, rol, recursoId });
     await auditoriaSrv.registrarSinRiesgo({ empresaId: req.session.empresaId, actor: { id: req.session.clienteId }, accion: 'EQUIPO_INVITADO', entidad: 'Invitacion', entidadId: invitacion.id, detalle: { email: String(email).trim().toLowerCase(), rol: invitacion.rol || rol } });
@@ -4197,7 +4246,7 @@ app.post('/panel/equipo/invitar', requireCliente, requireRol('OWNER'), async (re
 app.post('/panel/equipo/:id(\\d+)/recurso', requireCliente, requireRol('OWNER'), async (req, res, next) => {
   try {
     const recurso = await prisma.recurso.findFirst({ where: { id: Number(req.body.recursoId) || 0, empresaId: req.session.empresaId, activo: true }, select: { id: true } });
-    if (!recurso) return res.redirect('/panel/equipo?err=' + encodeURIComponent('Elegí un profesional de la agenda.'));
+    if (!recurso) return res.redirect('/panel/equipo?err=' + encodeURIComponent('Elige un profesional de la agenda.'));
     const r = await prisma.usuario.updateMany({ where: { id: Number(req.params.id), empresaId: req.session.empresaId, rol: 'PROFESIONAL' }, data: { recursoId: recurso.id } });
     res.redirect('/panel/equipo?' + (r.count ? 'ok=' + encodeURIComponent('Listo: esa persona ahora ve la agenda de ese profesional.') : 'err=' + encodeURIComponent('Esa persona no es un profesional.')));
   } catch (err) { next(err); }
@@ -4306,7 +4355,7 @@ app.post('/panel/whatsapp/coexistence', requireCliente, requireRol('OWNER', 'ADM
   } catch (err) {
     if (err.codigo === 'META') return res.status(400).json({ ok: false, error: err.message });
     console.error('[whatsapp] error al conectar por coexistence:', err);
-    res.status(500).json({ ok: false, error: 'No se pudo conectar por un problema técnico. Probá de nuevo.' });
+    res.status(500).json({ ok: false, error: 'No se pudo conectar por un problema técnico. Prueba de nuevo.' });
   }
 });
 
@@ -4397,8 +4446,25 @@ app.get('/panel/agente', requireCliente, requireRol('OWNER', 'ADMIN'), async (re
     res.render('cliente/agente', {
       title: 'Probar mi agente - Proshop', tituloPagina: 'Probar mi agente', activo: 'agente',
       productos, iaActiva: proveedorActivo() !== 'demo',
+      // Cuanto descuenta una conversacion nueva (null = no descuenta: cuenta sin prueba o sin creditos).
+      costoPrueba: await (async () => {
+        const cr = require('./lib/services/creditos');
+        const conPlan = await prisma.suscripcion.findUnique({ where: { empresaId: req.session.empresaId }, select: { id: true } });
+        return conPlan && await cr.activoEmpresa(req.session.empresaId) ? cr.precio(cr.ACCIONES.CONVERSACION_NUEVA) : null;
+      })(),
     });
   } catch (err) { next(err); }
+});
+
+// Activar el asistente desde Inicio. Con la primera activacion empieza la prueba gratis.
+app.post('/panel/agente/activar', requireCliente, requireRol('OWNER', 'ADMIN'), async (req, res, next) => {
+  try {
+    const prueba = await require('./lib/services/onboarding').activar(req.session.empresaId);
+    res.redirect('/panel?ok=' + encodeURIComponent(prueba ? '¡Tu asistente está atendiendo y tu prueba gratis empezó!' : '¡Tu asistente está atendiendo!'));
+  } catch (err) {
+    if (err.codigo === 'GUIA') return res.redirect('/panel?err=' + encodeURIComponent(err.message));
+    next(err);
+  }
 });
 
 app.post('/panel/agente/mensaje', requireCliente, requireRol('OWNER', 'ADMIN'), async (req, res, next) => {
@@ -4436,7 +4502,7 @@ app.post('/panel/agente/mensaje', requireCliente, requireRol('OWNER', 'ADMIN'), 
       const motivos = {
         SIN_SALDO: `Te quedaste sin ${res.locals.U.plural}. Compra un paquete para seguir probando.`,
         PERIODO_VENCIDO: 'Tu suscripción venció.',
-        SIN_CREDITOS: 'Te quedaste sin créditos. Contratá un plan o pedí créditos para seguir.',
+        SIN_CREDITOS: 'Te quedaste sin créditos. Contratá un plan o pide créditos para seguir.',
         PRUEBA_REPETIDA: 'Este número de WhatsApp ya usó la prueba gratis. Contratá un plan para seguir.',
         SUSCRIPCION_INACTIVA: 'Tu suscripción no está activa.',
         LIMITE_ENSAYO: 'Llegaste al límite de mensajes de ensayo. Comienza tu prueba gratuita para seguir probando.',
@@ -4779,8 +4845,8 @@ app.post('/admin/estado-ia/probar-alerta', requireAuth, async (req, res) => {
   if (!salud.canalesConfigurados().length) {
     return res.redirect('/admin/estado-ia?err=' + encodeURIComponent('No hay ningún canal de alertas configurado (ver variables ALERTA_* en Coolify).'));
   }
-  const r = await salud.alertar('prueba:' + Date.now(), '🔔 Prueba de alerta de Proshop', 'Si leés esto, los avisos de caída de la IA te van a llegar.');
-  res.redirect('/admin/estado-ia?' + (r.enviada ? 'ok=' + encodeURIComponent('Alerta de prueba enviada por: ' + r.canales.join(', ')) : 'err=' + encodeURIComponent('No se pudo enviar la alerta de prueba (revisá los logs).')));
+  const r = await salud.alertar('prueba:' + Date.now(), '🔔 Prueba de alerta de Proshop', 'Si lees esto, los avisos de caída de la IA te van a llegar.');
+  res.redirect('/admin/estado-ia?' + (r.enviada ? 'ok=' + encodeURIComponent('Alerta de prueba enviada por: ' + r.canales.join(', ')) : 'err=' + encodeURIComponent('No se pudo enviar la alerta de prueba (revisa los logs).')));
 });
 
 // Informe de costo REAL de IA (fase 2 del planning): usa el costo guardado en cada solicitud (tarifa vigente en su fecha), con fallidas, servicios,

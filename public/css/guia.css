@@ -105,3 +105,13 @@ body.guia { min-height: 100vh; background: var(--bg); color: var(--ink); margin:
 .guia select:focus-visible, .guia textarea:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; border-color: var(--rust); }
 .guia input::placeholder, .guia textarea::placeholder { color: var(--muted); opacity: .85; }
 @media (max-width: 480px) { .guia-dia { grid-template-columns: 1fr 1fr; } .guia-dia span { grid-column: 1 / -1; } }
+
+/* Oferta: nombre, precio y (en servicios) duracion en una fila. */
+.guia-oferta { display: grid; grid-template-columns: 1fr 7rem 6rem; gap: 0.5rem; margin-bottom: 0.5rem; }
+.guia-oferta-servicio { grid-template-columns: 1fr 8.5rem 6.5rem; }
+.guia-oferta input, .guia-oferta select { width: 100%; min-width: 0; padding: 0.65rem 0.75rem; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-md, 10px); background: var(--superficie); color: var(--texto); font: inherit; }
+@media (max-width: 480px) { .guia-oferta-servicio { grid-template-columns: 1fr 1fr; } .guia-oferta-servicio input:first-child { grid-column: 1 / -1; } }
+/* Preguntas sugeridas del chat de prueba. */
+.guia-sugeridas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+.guia-sugerida { padding: 0.35rem 0.7rem; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: var(--superficie); color: var(--texto); font: inherit; font-size: 0.85rem; cursor: pointer; }
+@media (max-width: 480px) { .guia-oferta:not(.guia-oferta-servicio) { grid-template-columns: 1fr 1fr; } .guia-oferta:not(.guia-oferta-servicio) input:first-child { grid-column: 1 / -1; } }

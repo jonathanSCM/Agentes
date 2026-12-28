@@ -47,7 +47,7 @@
     <h3 class="pf-titulo">Tipos dentro de “<%= categoria.nombre %>”</h3>
     <p class="pf-ayuda">
       Cuando el cliente elige esta categoría, le ofrecemos esta lista y recién después le mostramos productos.
-      Si no agregás tipos, pasa directo a los productos.
+      Si no agregas tipos, pasa directo a los productos.
     </p>
 
     <% if (categoria.hijas && categoria.hijas.length) { %>
@@ -88,8 +88,8 @@
   <summary>Qué le pregunta el agente al cliente <em>(avanzado<%= categoria.atributos.length ? ' · ' + categoria.atributos.length + ' configurado' + (categoria.atributos.length === 1 ? '' : 's') : '' %>)</em></summary>
   <div class="pf-mas-cuerpo">
     <p class="pf-ayuda">
-      Podés pedirle al agente que averigüe un dato antes de recomendar productos de esta categoría (por ejemplo el género en una tienda de ropa).
-      Elegí qué tan importante es cada uno:
+      Puedes pedirle al agente que averigüe un dato antes de recomendar productos de esta categoría (por ejemplo el género en una tienda de ropa).
+      Elige qué tan importante es cada uno:
     </p>
     <ul class="cat-niveles">
       <li><strong>Obligatorio</strong>: no muestra ningún producto hasta saberlo.</li>

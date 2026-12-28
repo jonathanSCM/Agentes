@@ -175,8 +175,8 @@ describe('Mi negocio', () => {
 });
 
 describe('rubros de ejemplo', () => {
-  test('hay 5 rubros y el vocabulario cambia con el rubro y con lo que el negocio edite', () => {
-    assert.equal(Object.keys(RUBROS).length, 5);
+  test('hay 7 rubros y el vocabulario cambia con el rubro y con lo que el negocio edite', () => {
+    assert.equal(Object.keys(RUBROS).length, 7);
     assert.equal(vocabularioDe({ rubro: 'salon' }).cita, 'turno');
     assert.equal(vocabularioDe({ rubro: 'restaurante' }).profesionales, 'Áreas / Salones');
     assert.equal(vocabularioDe({ rubro: 'salon', vocabulario: { cita: 'sesión', zzz: 'x' } }).cita, 'sesión');

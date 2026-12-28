@@ -19,8 +19,8 @@
 <% if (!servicios.length) { %>
   <div class="cat-inicio">
     <form method="POST" action="/panel/negocio/ejemplo" class="pf-card cat-camino">
-      <h3>Empezá con un ejemplo</h3>
-      <p class="muted">Cargamos servicios, equipo y horario típicos de tu rubro. Después cambiás todo lo que quieras.</p>
+      <h3>Empieza con un ejemplo</h3>
+      <p class="muted">Cargamos servicios, equipo y horario típicos de tu rubro. Después cambias todo lo que quieras.</p>
       <div class="field">
         <label for="rubro-ej">Mi rubro</label>
         <select id="rubro-ej" name="rubro">
@@ -31,7 +31,7 @@
     </form>
     <div class="pf-card cat-camino">
       <h3>Prefiero armarlos yo</h3>
-      <p class="muted">Agregá el primero con el formulario de abajo.</p>
+      <p class="muted">Agrega el primero con el formulario de abajo.</p>
     </div>
   </div>
 <% } %>
@@ -76,7 +76,7 @@
 
 <% if (puedeEditar) { %>
   <% if (lleno) { %>
-    <div class="pf-card"><p class="muted">No podés agregar más servicios activos con tu plan actual.</p></div>
+    <div class="pf-card"><p class="muted">No puedes agregar más servicios activos con tu plan actual.</p></div>
   <% } else { %>
     <form method="POST" action="/panel/atencion/servicios" class="pf-card atn-form">
       <h3 class="pf-titulo">Agregar un servicio</h3>

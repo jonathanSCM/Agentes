@@ -2,7 +2,7 @@
 
 <%
   const EXPLICACION_ESTADO = {
-    PRUEBA: 'Estás usando el agente sin haber pagado todavía. Podés probarlo con tu catálogo real, pero para que quede activo de forma permanente falta confirmar el primer pago.',
+    PRUEBA: 'Estás usando el agente sin haber pagado todavía. Puedes probarlo con tu catálogo real, pero para que quede activo de forma permanente falta confirmar el primer pago.',
     ACTIVA: 'Tu plan está al día: el agente atiende con normalidad.',
     MOROSA: 'Tu período venció y el pago aún no se confirmó: el agente dejó de responder hasta que se regularice.',
     CANCELADA: 'Tu suscripción está cancelada: el agente no atiende.',
@@ -21,11 +21,11 @@
 <% if (valores.vigencia.estado === 'POR_VENCER') { %>
   <div class="alert-err">
     <%= suscripcion.estado === 'PRUEBA' ? 'Tu prueba gratis' : 'Tu plan' %> vence el <strong><%= new Date(valores.planFin).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></strong>
-    (faltan <%= valores.vigencia.diasRestantes %> días). Pedí la renovación a tiempo para que tu agente no deje de atender.
+    (faltan <%= valores.vigencia.diasRestantes %> días). Pide la renovación a tiempo para que tu agente no deje de atender.
   </div>
 <% } else if (valores.vigencia.estado === 'GRACIA') { %>
   <div class="alert-err">
-    Tu plan venció el <strong><%= new Date(valores.planFin).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></strong>. Tenés hasta el
+    Tu plan venció el <strong><%= new Date(valores.planFin).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></strong>. Tienes hasta el
     <strong><%= new Date(valores.vigencia.graciaHasta).toLocaleDateString('es-BO', { timeZone: locals.zona, timeZone: locals.zona }) %></strong> con todo funcionando; después tu agente deja de atender hasta que se renueve.
   </div>
 <% } %>
@@ -87,7 +87,7 @@
   </div>
 </div>
 <% if (creditos.total <= 0) { %>
-  <div class="alert-err"><strong>Te quedaste sin créditos.</strong> Tu agente sigue atendiendo con menús, catálogo y carrito, pero sin IA. <a href="/panel/paquetes" style="color:var(--primary-2)">Pedí créditos</a> para volver a la atención completa.</div>
+  <div class="alert-err"><strong>Te quedaste sin créditos.</strong> <% if (suscripcion.pruebaCreditos) { %>En la prueba gratis, sin créditos tu agente deja de contestar.<% } else { %>Tu agente sigue atendiendo con menús, catálogo y carrito, pero sin IA.<% } %> <a href="/panel/paquetes" style="color:var(--primary-2)">Pide créditos</a> para volver a la atención completa.</div>
 <% } %>
 <div class="admin-stats">
   <div class="stat-card"><span class="stat-num"><%= nf(creditos.gastoPorDia) %></span><span class="stat-label">Créditos por día (últimos 7 días)</span></div>

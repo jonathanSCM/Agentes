@@ -2,7 +2,7 @@
 
 <div class="page-head">
   <h2>Horarios</h2>
-  <p>Los días y horas en que atendés, tus cierres (vacaciones, feriados propios) y los feriados nacionales. Tu agente solo ofrece horarios que de verdad están libres.</p>
+  <p>Los días y horas en que atiendes, tus cierres (vacaciones, feriados propios) y los feriados nacionales. Tu agente solo ofrece horarios que de verdad están libres.</p>
 </div>
 
 <% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
@@ -10,7 +10,7 @@
 
 <form method="POST" action="/panel/atencion/horarios/general" class="pf-card atn-form">
   <h3 class="pf-titulo">Horario general</h3>
-  <p class="muted">Un día sin turnos está cerrado. Para un horario partido (mañana y tarde) agregá dos turnos. Todo el equipo usa este horario salvo que le pongas uno propio.</p>
+  <p class="muted">Un día sin turnos está cerrado. Para un horario partido (mañana y tarde) agrega dos turnos. Todo el equipo usa este horario salvo que le pongas uno propio.</p>
   <%- include('partials/horario-semana', { filasPorDia: general }) %>
   <% if (puedeEditar) { %><button class="btn btn-primary" type="submit">Guardar horario general</button><% } %>
 </form>
@@ -18,7 +18,7 @@
 <% if (recursos.length) { %>
   <div class="pf-card">
     <h3 class="pf-titulo">Horario propio de cada uno <em class="opcional">(opcional)</em></h3>
-    <p class="muted">Si alguien trabaja otros días u horas, dale un horario propio. Si no lo cargás, usa el general.</p>
+    <p class="muted">Si alguien trabaja otros días u horas, dale un horario propio. Si no lo cargas, usa el general.</p>
     <% recursos.forEach(function (r) { %>
       <details class="atn-editar">
         <summary><%= r.nombre %> <%= r.tienePropio ? '· horario propio' : '· usa el general' %></summary>
@@ -90,11 +90,11 @@
 <div class="pf-card">
   <h3 class="pf-titulo">Feriados nacionales</h3>
   <% if (!cerrarFeriados) { %>
-    <p class="muted">Tenés desactivado "No agendar en feriados nacionales" (Configuración → Mi negocio): se agenda todos los días.</p>
+    <p class="muted">Tienes desactivado "No agendar en feriados nacionales" (Configuración → Mi negocio): se agenda todos los días.</p>
   <% } else if (!feriados.length) { %>
     <p class="muted">No pude cargar los próximos feriados ahora. Los feriados nacionales de tu país (<%= empresa.pais || 'según tu zona horaria' %>) cierran la agenda automáticamente.</p>
   <% } else { %>
-    <p class="muted">Estos feriados cierran la agenda automáticamente. Marcá los que SÍ trabajás.</p>
+    <p class="muted">Estos feriados cierran la agenda automáticamente. Marca los que SÍ trabajas.</p>
     <form method="POST" action="/panel/atencion/horarios/feriados" class="atn-form">
       <% feriados.forEach(function (f) { %>
         <label class="pf-check"><input type="checkbox" name="abierto" value="<%= f.fecha %>" <%= feriadosAbiertos.indexOf(f.fecha) >= 0 ? 'checked' : '' %> <%= puedeEditar ? '' : 'disabled' %> /> <b><%= f.fecha %></b> · <%= f.nombre %> <span class="muted">(trabajamos ese día)</span></label>

@@ -15,7 +15,8 @@
 
 <div class="page-head">
   <h2>Cambiar de plan</h2>
-  <p>Elegí el plan que mejor se ajusta a tu negocio. Tu plan actual sigue igual hasta que confirmemos el cambio.</p>
+  <p>Elige el plan que mejor se ajusta a tu negocio. Tu plan actual sigue igual hasta que confirmemos el cambio.</p>
+  <%- include('partials/como-pagar') %>
 </div>
 
 <% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
@@ -29,7 +30,7 @@
       Incluye: <%= valores.modulos.map(function (m) { return nombresModulo[m] || m; }).join(' + ') %>.
       <% if (valores.planFin) { %>
         <%= valores.vigencia.estado === 'VENCIDO' || valores.vigencia.estado === 'GRACIA' ? 'Venció' : 'Vence' %> el <strong><%= fecha(valores.planFin) %></strong><% if (valores.vigencia.diasRestantes !== null && valores.vigencia.diasRestantes >= 0) { %> (faltan <%= valores.vigencia.diasRestantes %> días)<% } %>.
-      <% } else if (valores.ilimitado) { %>Acceso total, sin vencimiento.<% } else if (valores.origen === 'BASE') { %>Todavía no tenés un plan: solo está el módulo Agente, sin saldo incluido.<% } %>
+      <% } else if (valores.ilimitado) { %>Acceso total, sin vencimiento.<% } else if (valores.origen === 'BASE') { %>Todavía no tienes un plan: solo está el módulo Agente, sin saldo incluido.<% } %>
     </p>
   </div>
   <% if (locals.U && locals.U.activo) { %>
@@ -50,12 +51,12 @@
 
 <% if (pendientes.length) { %>
   <div class="alert-ok" role="status">
-    Tenés <%= pendientes.length === 1 ? 'un pedido' : pendientes.length + ' pedidos' %> en revisión (<%= pendientes.map(function (s) { return s.planNombre + ' · ' + s.meses + (s.meses === 1 ? ' mes' : ' meses'); }).join(', ') %>). Te avisamos apenas se confirme.
+    Tienes <%= pendientes.length === 1 ? 'un pedido' : pendientes.length + ' pedidos' %> en revisión (<%= pendientes.map(function (s) { return s.planNombre + ' · ' + s.meses + (s.meses === 1 ? ' mes' : ' meses'); }).join(', ') %>). Te avisamos apenas se confirme.
   </div>
 <% } %>
 
 <% if (!planes.length) { %>
-  <div class="empty-state"><h3>No hay planes disponibles por ahora</h3><p>Escribinos y te ayudamos a elegir.</p></div>
+  <div class="empty-state"><h3>No hay planes disponibles por ahora</h3><p>Escríbenos y te ayudamos a elegir.</p></div>
 <% } else { %>
   <div class="planes-grid">
     <% planes.forEach(function (p) {
@@ -115,13 +116,13 @@
       </article>
     <% }); %>
   </div>
-  <p class="muted plan-nota">Cuando enviás el pedido lo revisamos y, al confirmar el pago, cambiamos tu plan: empieza ese mismo día y los valores del plan se aplican a tu cuenta. Si pasás a un plan con menos módulos, tus datos no se borran: solo se bloquea el acceso a esos módulos.
-    ¿Dudas? <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hola Proshop, quiero cambiar de plan (' + empresaNombre + ')') %>" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
+  <p class="muted plan-nota">Cuando envías el pedido lo revisamos y, al confirmar el pago, cambiamos tu plan: empieza ese mismo día y los valores del plan se aplican a tu cuenta. Si pasas a un plan con menos módulos, tus datos no se borran: solo se bloquea el acceso a esos módulos.
+    ¿Dudas? <a href="<%= site.whatsappUrl %>?text=<%= encodeURIComponent('Hola Proshop, quiero cambiar de plan (' + empresaNombre + ')') %>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
 <% } %>
 
 <section class="card-form plan-medida" aria-labelledby="medida-titulo">
-  <h3 id="medida-titulo">Armá tu plan</h3>
-  <p class="muted">Marcá solo lo que vas a usar. El precio se suma.</p>
+  <h3 id="medida-titulo">Arma tu plan</h3>
+  <p class="muted">Marca solo lo que vas a usar. El precio se suma.</p>
   <form method="POST" action="/panel/plan/solicitar">
     <input type="hidden" name="aMedida" value="1" />
     <%- include('../partials/armador-plan', { armador: armador, marcados: marcados, enCreditos: locals.U ? U.activo : false }) %>

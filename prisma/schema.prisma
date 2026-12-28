@@ -329,6 +329,8 @@ model Empresa {
 enum ModeloNegocio {
   PRODUCTOS
   CITAS
+  /// Vende productos y ademas agenda citas, con el mismo numero.
+  MIXTO
 }
 
 enum EstadoCita {
@@ -768,6 +770,8 @@ model AgenteConfig {
   conocimiento      String?
   aceptaEfectivo    Boolean  @default(true)
   aceptaTarjeta     Boolean  @default(false)
+  /// Medios propios del pais que el asistente informa: YAPE, PLIN, TRANSFERENCIA.
+  mediosPago        String[] @default([])
   // Ubicacion REAL del local, para los pedidos con retiro en tienda. El bot
   // nunca inventa una direccion: si esto esta vacio, dice que no la tiene
   // cargada en vez de improvisar una (ver crear_pedido).

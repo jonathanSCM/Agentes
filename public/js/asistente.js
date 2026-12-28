@@ -105,7 +105,7 @@
           caja.remove();
           burbuja('es-asistente', d.ok ? d.respuesta + (d.creditos ? ' · ' + d.creditos + ' créditos' : '') : d.error);
         })
-        .catch(function () { caja.remove(); burbuja('es-asistente', 'No hay conexión. Probá de nuevo.'); });
+        .catch(function () { caja.remove(); burbuja('es-asistente', 'No hay conexión. Prueba de nuevo.'); });
     });
   }
 
@@ -140,7 +140,7 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (d) { mostrarRespuesta(espera, d); })
-      .catch(function () { mostrarRespuesta(espera, { ok: false, error: 'No hay conexión. Probá de nuevo.' }); })
+      .catch(function () { mostrarRespuesta(espera, { ok: false, error: 'No hay conexión. Prueba de nuevo.' }); })
       .then(function () { boton.disabled = false; campo.focus(); hilo.scrollTop = hilo.scrollHeight; });
   }
 

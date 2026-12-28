@@ -3,7 +3,7 @@
   var ESTADO = {
     APPROVED: ['Aprobada', 'badge-new', 'Lista: se usa para recordar a quienes no te escribieron en las últimas 24 h.'],
     PENDING: ['Esperando aprobación de Meta', 'badge-done', 'Meta la está revisando. Suele tardar de minutos a unas horas.'],
-    REJECTED: ['Rechazada por Meta', 'badge-off', 'Meta no la aprobó. Podés volver a intentarlo o escribirnos.'],
+    REJECTED: ['Rechazada por Meta', 'badge-off', 'Meta no la aprobó. Puedes volver a intentarlo o escribirnos.'],
     PAUSED: ['Pausada por Meta', 'badge-off', 'Meta la pausó por baja calidad. Los recordatorios fuera de las 24 h no se mandan mientras esté pausada.'],
     DISABLED: ['Desactivada por Meta', 'badge-off', 'Meta la desactivó.'],
     NO_EXISTE: ['Todavía no creada', 'badge-off', 'Creala para poder recordar también a quienes no escribieron en las últimas 24 h.']
@@ -53,7 +53,7 @@
       <form method="POST" action="/panel/citas/recordatorios/plantilla/estado" class="inline-form"><button class="btn btn-ghost" type="submit" <%= conectado ? '' : 'disabled' %>>Ya la creé: ver estado</button></form>
     <% } %>
   </div>
-  <% if (conexion && !conexion.wabaId) { %><p class="muted" style="font-size:.82rem;margin-top:.8rem">Para crear la plantilla desde acá hace falta cargar el <strong>ID de la cuenta de WhatsApp Business (WABA)</strong> en tu conexión de <a href="/panel/whatsapp">WhatsApp</a>.</p><% } %>
+  <% if (conexion && !conexion.wabaId) { %><p class="muted" style="font-size:.82rem;margin-top:.8rem">Para crear la plantilla desde aquí hace falta cargar el <strong>ID de la cuenta de WhatsApp Business (WABA)</strong> en tu conexión de <a href="/panel/whatsapp">WhatsApp</a>.</p><% } %>
 </div>
 
 <%- include('partials/fin') %>

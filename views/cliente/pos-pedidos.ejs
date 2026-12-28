@@ -7,7 +7,7 @@
 <div class="page-head page-head-row">
   <div>
     <h2>Pedidos por cobrar</h2>
-    <p>Pedidos que tomó el agente por WhatsApp y todavía no se entregaron. Si el cliente viene al local, cobralo acá: el stock ya se descontó y no se descuenta otra vez.</p>
+    <p>Pedidos que tomó el agente por WhatsApp y todavía no se entregaron. Si el cliente viene al local, cobralo aquí: el stock ya se descontó y no se descuenta otra vez.</p>
   </div>
   <a class="btn btn-primary" href="/panel/pos">Ir al punto de venta</a>
 </div>
@@ -17,7 +17,7 @@
 <% if (!sesion) { %><div class="alert-err">La caja está cerrada. Abrila en <a href="/panel/pos">Punto de venta</a> para poder cobrar.</div><% } %>
 
 <% if (!pedidos.length) { %>
-  <div class="empty-state"><h3>No hay pedidos por cobrar</h3><p>Cuando el agente tome un pedido por WhatsApp, aparece acá hasta que se entregue.</p></div>
+  <div class="empty-state"><h3>No hay pedidos por cobrar</h3><p>Cuando el agente tome un pedido por WhatsApp, aparece aquí hasta que se entregue.</p></div>
 <% } else { %>
   <div class="table-wrap">
     <table class="leads-table">

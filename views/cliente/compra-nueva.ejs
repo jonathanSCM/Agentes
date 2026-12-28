@@ -3,7 +3,7 @@
 <div class="page-head page-head-row">
   <div>
     <h2>Nueva compra</h2>
-    <p>Buscá los productos que te llegaron, poné cuántos y a qué costo. Al guardar, el stock sube solo.</p>
+    <p>Busca los productos que te llegaron, pon cuántos y a qué costo. Al guardar, el stock sube solo.</p>
   </div>
   <a class="btn btn-ghost" href="/panel/compras-proveedor">← Volver</a>
 </div>
@@ -36,7 +36,7 @@
           <option value="">Sin proveedor</option>
           <% proveedores.forEach(function (p) { %><option value="<%= p.id %>" <%= String(proveedorId) === String(p.id) ? 'selected' : '' %>><%= p.nombre %></option><% }); %>
         </select>
-        <% if (!proveedores.length) { %><p class="pf-ayuda"><a href="/panel/proveedores">Cargá un proveedor</a> para saber cuánto le comprás y le debés.</p><% } %>
+        <% if (!proveedores.length) { %><p class="pf-ayuda"><a href="/panel/proveedores">Carga un proveedor</a> para saber cuánto le compras y le debes.</p><% } %>
       </div>
       <div class="field"><label for="cmpRef">Factura o remito</label><input id="cmpRef" maxlength="60" placeholder="Opcional" /></div>
     </div>
@@ -45,7 +45,7 @@
       <legend>¿Ya la pagaste?</legend>
       <label><input type="radio" name="pago" value="PENDIENTE" checked /> Todavía no (queda por pagar)</label>
       <label><input type="radio" name="pago" value="OTRO" /> Sí, por transferencia u otro medio</label>
-      <label><input type="radio" name="pago" value="EFECTIVO_CAJA" <%= cajaAbierta ? '' : 'disabled' %> /> Sí, con efectivo de la caja<%= cajaAbierta ? '' : ' (abrí la caja primero)' %></label>
+      <label><input type="radio" name="pago" value="EFECTIVO_CAJA" <%= cajaAbierta ? '' : 'disabled' %> /> Sí, con efectivo de la caja<%= cajaAbierta ? '' : ' (abre la caja primero)' %></label>
     </fieldset>
 
     <div class="field"><label for="cmpNotas">Notas</label><input id="cmpNotas" maxlength="300" placeholder="Opcional" /></div>

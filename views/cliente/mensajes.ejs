@@ -2,7 +2,7 @@
 
 <div class="page-head">
   <h2>Mensajes del agente</h2>
-  <p>Tu agente <strong>no inventa frases</strong>: elige uno de estos mensajes y el sistema completa precios, stock y nombres con datos reales. Acá cambiás cómo suenan, creás los tuyos y cargás datos de tu negocio.</p>
+  <p>Tu agente <strong>no inventa frases</strong>: elige uno de estos mensajes y el sistema completa precios, stock y nombres con datos reales. Aquí cambias cómo suenan, creas los tuyos y cargas datos de tu negocio.</p>
 </div>
 
 <% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
@@ -10,7 +10,7 @@
 
 <div class="pf-card">
   <h3 class="pf-titulo">Datos de mi negocio</h3>
-  <p class="muted">Datos que podés usar dentro de cualquier mensaje escribiendo <code>{{dato.garantia}}</code> (con el nombre que le pongas). Ej: garantía, política de cambios, promociones.</p>
+  <p class="muted">Datos que puedes usar dentro de cualquier mensaje escribiendo <code>{{dato.garantia}}</code> (con el nombre que le pongas). Ej: garantía, política de cambios, promociones.</p>
   <% if (datos.length) { %>
     <div class="table-wrap"><table class="leads-table">
       <thead><tr><th>Dato</th><th>Cómo se escribe</th><th>Valor</th><th></th></tr></thead>
@@ -72,10 +72,10 @@
     <div class="field"><label>Nombre</label><input type="text" name="nombre" required maxlength="60" placeholder="Ej: Política de cambios" /></div>
     <div class="field"><label>Cuándo se usa</label><input type="text" name="descripcion" required maxlength="300" placeholder="Ej: El cliente pregunta si puede cambiar o devolver un producto" /></div>
     <div class="field"><label>Texto</label><textarea name="texto" rows="3" required maxlength="1000" placeholder="Ej: Aceptamos cambios hasta 7 días después, con el producto sin uso."></textarea>
-      <p class="pf-ayuda">Podés usar <code>{{negocio}}</code> y tus datos, como <code>{{dato.garantia}}</code>.</p></div>
+      <p class="pf-ayuda">Puedes usar <code>{{negocio}}</code> y tus datos, como <code>{{dato.garantia}}</code>.</p></div>
     <button class="btn btn-primary" type="submit">Crear mensaje</button>
   </form>
-  <% } else if (llenoP) { %><p class="muted">Llegaste al tope. Borrá alguno o <a href="/panel/consumo">mejorá tu plan</a>.</p><% } %>
+  <% } else if (llenoP) { %><p class="muted">Llegaste al tope. Borra alguno o <a href="/panel/consumo">mejorá tu plan</a>.</p><% } %>
 </div>
 
 <% grupos.forEach(function (g) { %>
@@ -89,7 +89,7 @@
       <form method="POST" action="/panel/mensajes/texto" class="atn-form">
         <input type="hidden" name="clave" value="<%= m.clave %>" />
         <div class="field"><textarea name="texto" rows="3" required maxlength="1000"><%= m.textoActual %></textarea>
-          <% if (m.variables.length) { %><p class="pf-ayuda">El sistema completa: <% m.variables.forEach(function (v) { %><code>{{<%= v %>}}</code> <% }); %>. Dejalas tal cual. También podés usar <code>{{negocio}}</code> y tus datos.</p><% } %></div>
+          <% if (m.variables.length) { %><p class="pf-ayuda">El sistema completa: <% m.variables.forEach(function (v) { %><code>{{<%= v %>}}</code> <% }); %>. Dejalas tal cual. También puedes usar <code>{{negocio}}</code> y tus datos.</p><% } %></div>
         <button class="btn btn-primary btn-chico" type="submit">Guardar</button>
       </form>
       <% if (m.personalizado) { %>

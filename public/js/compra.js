@@ -72,7 +72,7 @@
     var q = $('cmpQ').value.trim();
     fetch('/panel/compras-proveedor/buscar?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); }).then(function (d) { mostrarResultados(d.productos || []); })
-      .catch(function () { error('No se pudo buscar. Revisá tu conexión.'); });
+      .catch(function () { error('No se pudo buscar. Revisa tu conexión.'); });
   }
   $('cmpQ').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(buscar, 250); });
   $('cmpQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); buscar(); } });
@@ -92,7 +92,7 @@
         if (x.ok && x.d.ok) { window.location = x.d.url + '?ok=' + encodeURIComponent('Compra registrada: el stock ya subió.'); return; }
         guardando = false; $('cmpGuardar').textContent = 'Registrar la compra'; error((x.d && x.d.error) || 'No se pudo registrar.'); pie();
       })
-      .catch(function () { guardando = false; $('cmpGuardar').textContent = 'Registrar la compra'; error('No hay conexión. Probá de nuevo: si ya se registró, no se duplica.'); pie(); });
+      .catch(function () { guardando = false; $('cmpGuardar').textContent = 'Registrar la compra'; error('No hay conexión. Prueba de nuevo: si ya se registró, no se duplica.'); pie(); });
   });
 
   dibujar(); buscar();

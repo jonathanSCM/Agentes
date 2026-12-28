@@ -15,7 +15,7 @@
   function accion(ruta, cuerpo) {
     error('');
     post(ruta, cuerpo).then(function (d) { if (d.ok) window.location.reload(); else error(d.error || 'No se pudo.'); })
-      .catch(function () { error('No hay conexión. Probá de nuevo.'); });
+      .catch(function () { error('No hay conexión. Prueba de nuevo.'); });
   }
 
   // ---- líneas: cantidad, precio libre y quitar
@@ -64,7 +64,7 @@
   function buscar() {
     fetch('/panel/pos/buscar?q=' + encodeURIComponent($('cuQ').value.trim()), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); }).then(function (d) { mostrar(aplanar(d)); })
-      .catch(function () { error('No se pudo buscar. Revisá tu conexión.'); });
+      .catch(function () { error('No se pudo buscar. Revisa tu conexión.'); });
   }
   if ($('cuQ')) {
     $('cuQ').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(buscar, 250); });
@@ -96,7 +96,7 @@
     var suma = pagos().reduce(function (t, p) { return t + p.monto; }, 0);
     var ok = suma === C.totalCentavos && C.totalCentavos > 0;
     var e = $('cuEstado');
-    e.textContent = C.totalCentavos <= 0 ? 'La cuenta está en 0: sumá algo o ponele precio.' : (ok ? 'Listo para cobrar.' : (suma < C.totalCentavos ? 'Falta cobrar ' + fmt(C.totalCentavos - suma) + '.' : 'Los pagos suman ' + fmt(suma - C.totalCentavos) + ' de más.'));
+    e.textContent = C.totalCentavos <= 0 ? 'La cuenta está en 0: suma algo o ponle precio.' : (ok ? 'Listo para cobrar.' : (suma < C.totalCentavos ? 'Falta cobrar ' + fmt(C.totalCentavos - suma) + '.' : 'Los pagos suman ' + fmt(suma - C.totalCentavos) + ' de más.'));
     e.className = 'pos-cobro-estado ' + (ok ? 'ok' : 'falta');
     $('cuConfirmar').disabled = !ok;
   }
@@ -118,6 +118,6 @@
         $('cuResumen').textContent = 'Venta V-' + String(d.venta.numero).padStart(4, '0') + ' por ' + fmt(Math.round(d.venta.total * 100)) + (d.venta.vuelto > 0 ? ' · vuelto ' + fmt(Math.round(d.venta.vuelto * 100)) : '') + '.';
         $('cuRecibo').href = d.venta.reciboUrl + '?imprimir=1'; $('cuListo').hidden = false;
       })
-      .catch(function () { btn.textContent = 'Cobrar la cuenta'; err.textContent = 'No hay conexión. Probá de nuevo: si ya se cobró, no se cobra dos veces.'; err.hidden = false; actualizar(); });
+      .catch(function () { btn.textContent = 'Cobrar la cuenta'; err.textContent = 'No hay conexión. Prueba de nuevo: si ya se cobró, no se cobra dos veces.'; err.hidden = false; actualizar(); });
   });
 })();

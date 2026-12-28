@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <%- include('partials/head') %>
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-login">
+  <main class="login-wrap">
+    <form class="login-card" method="POST" action="<%= token ? '/restablecer' : '/olvide' %>">
+      <div class="login-brand">
+        <img src="/img/logo-icon.png" alt="" class="brand-mark-icon" width="38" height="38" />
+        <div>
+          <strong><%= token ? 'Nueva contraseña' : 'Recuperar contraseña' %></strong>
+          <span>Panel de tu negocio</span>
+        </div>
+      </div>
+
+      <% if (error) { %><p class="login-error" role="alert"><%= error %></p><% } %>
+
+      <% if (enviado) { %>
+        <p class="alert-ok" role="status">Si ese correo tiene una cuenta, te enviamos un enlace. Revisa también el correo no deseado.</p>
+      <% } else if (token) { %>
+        <input type="hidden" name="t" value="<%= token %>" />
+        <div class="field">
+          <label for="password">Contraseña nueva</label>
+          <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password" autofocus />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Guardar contraseña</button>
+      <% } else if (porCorreo) { %>
+        <div class="field">
+          <label for="email">Correo de tu cuenta</label>
+          <input id="email" name="email" type="email" required autocomplete="email" autofocus />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Enviarme el enlace</button>
+      <% } else { %>
+        <p>Escríbenos desde el número de tu negocio y te ayudamos a recuperar el acceso.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="<%= site.whatsappUrl %>" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      <% } %>
+      <a class="login-back" href="/ingresar">← Volver a ingresar</a>
+    </form>
+  </main>
+</body>
+</html>

@@ -109,7 +109,7 @@
         if (!d.ok) { errorAdj.textContent = d.error || 'No se pudo enviar.'; errorAdj.hidden = false; btnEnviar.disabled = false; btnEnviar.textContent = 'Reintentar'; return; }
         cola.shift(); mostrarSiguiente(); // el mensaje aparece en el chat por el canal en vivo
       })
-      .catch(function () { enviando = false; errorAdj.textContent = 'No hay conexión. Probá de nuevo.'; errorAdj.hidden = false; btnEnviar.disabled = false; btnEnviar.textContent = 'Reintentar'; });
+      .catch(function () { enviando = false; errorAdj.textContent = 'No hay conexión. Prueba de nuevo.'; errorAdj.hidden = false; btnEnviar.disabled = false; btnEnviar.textContent = 'Reintentar'; });
   });
   $('adjCancelar').addEventListener('click', cancelarTodo);
   $('adjCerrar').addEventListener('click', cancelarTodo);
@@ -146,14 +146,14 @@
 
   $('ubiMia').addEventListener('click', function () {
     uError.hidden = true;
-    if (!navigator.geolocation) { errorUbi('Tu navegador no puede darme tu ubicación. Pegá un link de Google Maps.'); return; }
+    if (!navigator.geolocation) { errorUbi('Tu navegador no puede darme tu ubicación. Pega un link de Google Maps.'); return; }
     var b = $('ubiMia'); b.disabled = true; b.textContent = 'Buscando…';
     navigator.geolocation.getCurrentPosition(function (pos) {
       b.disabled = false; b.textContent = '📍 Mi ubicación actual';
       campos.lat.value = pos.coords.latitude.toFixed(6); campos.lng.value = pos.coords.longitude.toFixed(6); campos.enlace.value = '';
     }, function () {
       b.disabled = false; b.textContent = '📍 Mi ubicación actual';
-      errorUbi('No pude obtener tu ubicación (revisá el permiso del navegador). Pegá un link de Google Maps.');
+      errorUbi('No pude obtener tu ubicación (revisa el permiso del navegador). Pega un link de Google Maps.');
     }, { enableHighAccuracy: true, timeout: 10000 });
   });
 
@@ -166,14 +166,14 @@
         if (!d.ok) { errorUbi(d.error || 'No se pudo enviar.'); return; }
         cerrarUbicacion();
       })
-      .catch(function () { uEnviar.disabled = false; uEnviar.textContent = 'Enviar ubicación'; errorUbi('No hay conexión. Probá de nuevo.'); });
+      .catch(function () { uEnviar.disabled = false; uEnviar.textContent = 'Enviar ubicación'; errorUbi('No hay conexión. Prueba de nuevo.'); });
   }
   $('ubiLocal').addEventListener('click', function () { enviarUbicacion({ tienda: true, nombre: campos.nombre.value, direccion: campos.direccion.value }); });
   uEnviar.addEventListener('click', function () {
     var c = { nombre: campos.nombre.value, direccion: campos.direccion.value };
     if (campos.lat.value.trim() || campos.lng.value.trim()) { c.lat = campos.lat.value.trim().replace(',', '.'); c.lng = campos.lng.value.trim().replace(',', '.'); }
     else if (campos.enlace.value.trim()) c.enlace = campos.enlace.value.trim();
-    else { errorUbi('Pegá un link de Google Maps, escribí las coordenadas o usá "Mi ubicación actual".'); return; }
+    else { errorUbi('Pega un link de Google Maps, escribe las coordenadas o usa "Mi ubicación actual".'); return; }
     enviarUbicacion(c);
   });
 })();

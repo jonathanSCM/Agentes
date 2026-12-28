@@ -20,9 +20,9 @@
 <% if (!lista.length) { %>
   <li class="conv-vacio">
     <% if (q) { %>Ninguna conversación coincide con «<%= q %>».
-    <% } else if (filtro === 'no_leidas') { %>No tenés conversaciones sin leer. 🎉
+    <% } else if (filtro === 'no_leidas') { %>No tienes conversaciones sin leer. 🎉
     <% } else if (filtro === 'persona') { %>Nadie espera a una persona ahora.
-    <% } else { %>Todavía no hay conversaciones. Cuando un cliente le escriba a tu agente, va a aparecer acá.<% } %>
+    <% } else { %>Todavía no hay conversaciones. Cuando un cliente le escriba a tu agente, va a aparecer aquí.<% } %>
   </li>
 <% } %>
 <% lista.forEach(function (c) { %>

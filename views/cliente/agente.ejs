@@ -2,14 +2,14 @@
 
 <div class="page-head">
   <h2>Probar mi agente</h2>
-  <p>Simula una conversación de WhatsApp para ver cómo responde tu agente con tu catálogo. <strong>Cada conversación nueva consume 1 de tu saldo.</strong></p>
+  <p>Simula una conversación de WhatsApp para ver cómo responde tu agente con lo que cargaste. <% if (costoPrueba) { %><strong>Cada conversación nueva descuenta <%= costoPrueba %> créditos.</strong><% } else { %><strong>Probar no descuenta créditos.</strong><% } %></p>
 </div>
 
-<% if (productos === 0) { %>
+<% if (productos === 0 && locals.modeloNegocio !== 'CITAS') { %>
   <div class="alert-err">Tu catálogo está vacío. <a href="/panel/productos" style="color:var(--primary-2)">Agrega productos</a> para que el agente tenga qué ofrecer.</div>
 <% } %>
 <% if (!iaActiva) { %>
-  <div class="alert-ok">Modo demostración: el agente responde con reglas simples. Para activar la IA real (Claude), configura <code>ANTHROPIC_API_KEY</code> en el servidor.</div>
+  <div class="alert-ok">Modo demostración: el agente responde con reglas simples. Para activar la IA real (Claude), escríbenos.</div>
 <% } %>
 
 <div class="chat-window" style="max-width:560px">

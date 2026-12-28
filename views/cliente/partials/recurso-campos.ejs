@@ -28,7 +28,7 @@
 <% if (servicios.length) { %>
 <div class="field">
   <label>¿Qué servicios atiende?</label>
-  <p class="pf-ayuda">Si no marcás ninguno, atiende todos.</p>
+  <p class="pf-ayuda">Si no marcas ninguno, atiende todos.</p>
   <% servicios.forEach(function (s) { %>
     <label class="pf-check"><input type="checkbox" name="servicios" value="<%= s.id %>" <%= asignados.indexOf(s.id) >= 0 ? 'checked' : '' %> /> <%= s.nombre %></label>
   <% }); %>

@@ -9,6 +9,7 @@
     <h2>Hola, <%= empresaNombre %></h2>
     <p>Resumen de hoy · <%= new Date().toLocaleDateString('es-BO', { timeZone: locals.zona, weekday: 'long', day: 'numeric', month: 'long' }) %></p>
   <% } %>
+  <% if (locals.sinPrueba) { %><p class="prueba-activa">Tus <%= diasPrueba %> días de prueba empiezan cuando actives tu asistente.</p><% } %>
 </div>
 
 <% if (avisoSaldo) { %>
@@ -37,7 +38,9 @@
             <strong><%= p.titulo %></strong>
             <% if (!p.hecho) { %><span class="muted"><%= p.detalle %></span><% } %>
           </div>
-          <% if (!p.hecho) { %>
+          <% if (!p.hecho && p.accion && primerosPasos.pasos.every(function (x) { return x.hecho || x.clave === p.clave || x.clave === 'datos' || x.clave === 'asistente'; })) { %>
+            <form method="POST" action="<%= p.accion %>"><button type="submit" class="btn btn-primary"><%= p.boton %></button></form>
+          <% } else if (!p.hecho) { %>
             <a class="btn <%= primerosPasos.siguiente && primerosPasos.siguiente.clave === p.clave ? 'btn-primary' : 'btn-ghost' %>" href="<%= p.href %>"><%= p.boton %></a>
           <% } %>
         </li>
@@ -146,6 +149,7 @@
   </div>
 
   <!-- Consumo rápido -->
+  <% if (!locals.sinPrueba) { %>
   <div class="dash-card">
     <div class="dash-card-head">
       <h3>Tu saldo</h3>
@@ -166,6 +170,7 @@
       <% } %>
     </div>
   </div>
+  <% } %>
 
   <!-- Ventas por anuncios: atribucion automatica via Click to WhatsApp de Meta -->
   <div class="dash-card">
@@ -174,7 +179,7 @@
       <a href="/panel/reportes">Ver detalle</a>
     </div>
     <% if (ventasAnuncios.cantidad === 0) { %>
-      <p class="dash-empty">Todavía no detectamos ventas desde un anuncio. En cuanto un cliente te escriba desde un anuncio de Meta (Click to WhatsApp), aparecerán acá solas.</p>
+      <p class="dash-empty">Todavía no detectamos ventas desde un anuncio. En cuanto un cliente te escriba desde un anuncio de Meta (Click to WhatsApp), aparecerán aquí solas.</p>
     <% } else { %>
       <div style="text-align:center;padding:.5rem 0">
         <div class="gauge-num" style="font-size:2.2rem"><%= ventasAnuncios.cantidad %></div>

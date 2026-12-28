@@ -41,8 +41,8 @@ h1, h2, h3, h4 { font-family: var(--display); line-height: 1.15; letter-spacing:
 .btn:active { transform: translateY(1px); }
 .btn-lg { --pad: 0.85rem 1.6rem; font-size: 1rem; }
 .btn-block { width: 100%; }
-.btn-primary { background: var(--rust); color: var(--on-fill); }
-.btn-primary:hover { background: var(--rust-dark); }
+.btn-primary { background: var(--btn-fill); color: var(--on-btn); }
+.btn-primary:hover { background: var(--btn-fill-hover); }
 .btn-mint { background: var(--moss); color: var(--on-moss); }
 .btn-mint:hover { background: var(--moss-dark); }
 .btn-ghost { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }

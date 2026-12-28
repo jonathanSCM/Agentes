@@ -30,7 +30,7 @@ describe('tokens', () => {
     assert.equal(claro.rust, '#6d28d9'); assert.equal(oscuro.rust, '#8b5cf6'); assert.equal(oscuro.moss, '#2fe3a6'); assert.equal(claro.paper, '#ffffff'); assert.equal(oscuro.paper, '#0f0e17');
   });
   test('el contraste de los pares de texto cumple 4,5:1 en los dos temas', () => {
-    const pares = [['ink', 'paper'], ['ink-soft', 'paper'], ['ink-faint', 'paper'], ['ink-faint', 'paper-raised-2'], ['on-fill', 'rust'], ['rust', 'paper'], ['on-moss', 'moss'], ['moss-ink', 'paper'], ['danger', 'paper'], ['warn', 'paper'], ['blue', 'paper'], ['ink', 'chip-tint'], ['ink', 'bubble-mine'], ['ink', 'chat-bg']];
+    const pares = [['ink', 'paper'], ['ink-soft', 'paper'], ['ink-faint', 'paper'], ['ink-faint', 'paper-raised-2'], ['on-fill', 'rust'], ['on-btn', 'btn-fill'], ['on-btn', 'btn-fill-hover'], ['rust', 'paper'], ['on-moss', 'moss'], ['moss-ink', 'paper'], ['danger', 'paper'], ['warn', 'paper'], ['blue', 'paper'], ['ink', 'chip-tint'], ['ink', 'bubble-mine'], ['ink', 'chat-bg']];
     for (const [t, f] of pares) {
       for (const [nombre, tema] of [['claro', claro], ['oscuro', oscuro]]) {
         const r = contraste(tema[t], tema[f]);

@@ -78,7 +78,7 @@
   function buscar() {
     fetch('/panel/pos/buscar?q=' + encodeURIComponent($('pedQ').value.trim()), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); }).then(function (d) { mostrar(aplanar(d)); })
-      .catch(function () { error('No se pudo buscar. Revisá tu conexión.'); });
+      .catch(function () { error('No se pudo buscar. Revisa tu conexión.'); });
   }
   $('pedQ').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(buscar, 250); });
   $('pedQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); buscar(); } });
@@ -94,7 +94,7 @@
         if (x.ok && x.d.ok) { window.location = x.d.url; return; }
         guardando = false; $('pedGuardar').textContent = 'Guardar los cambios'; error((x.d && x.d.error) || 'No se pudo guardar.'); pie();
       })
-      .catch(function () { guardando = false; $('pedGuardar').textContent = 'Guardar los cambios'; error('No hay conexión. Probá de nuevo.'); pie(); });
+      .catch(function () { guardando = false; $('pedGuardar').textContent = 'Guardar los cambios'; error('No hay conexión. Prueba de nuevo.'); pie(); });
   });
 
   dibujar(); buscar();

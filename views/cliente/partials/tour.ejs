@@ -21,7 +21,7 @@
     },
     {
       activo: 'conversaciones', selector: '.admin-stats', emoji: '💬', titulo: 'Conversaciones',
-      desc: 'Cada chat que tu agente atendió por WhatsApp. Podés leerlo completo, tomar el control vos mismo, o reiniciar la memoria de un cliente. Ej: un cliente escribe "¿Tienen zapatillas talla 40?" y acá ves cómo tu agente le responde solo, en tiempo real.',
+      desc: 'Cada chat que tu agente atendió por WhatsApp. Puedes leerlo completo, tomar el control vos mismo, o reiniciar la memoria de un cliente. Ej: un cliente escribe "¿Tienen zapatillas talla 40?" y aquí ves cómo tu agente le responde solo, en tiempo real.',
     },
     {
       activo: 'pedidos', selector: '.admin-stats', emoji: '📦', titulo: 'Pedidos',
@@ -29,27 +29,27 @@
     },
     {
       activo: 'productos', selector: '.admin-stats', emoji: '🛍️', titulo: 'Productos',
-      desc: 'Acá armás tu catálogo: qué vendés, con qué variantes (talla, color) y a qué precio. Ej: cargás "Zapatilla Urbana" con variantes de talla 38 a 42.',
+      desc: 'Aquí armas tu catálogo: qué vendes, con qué variantes (talla, color) y a qué precio. Ej: cargas "Zapatilla Urbana" con variantes de talla 38 a 42.',
     },
     {
       activo: 'categorias', selector: '.empty-state, .table-wrap', emoji: '🗂️', titulo: 'Categorías',
-      desc: 'Las categorías y tipos que le ofrece tu agente al cliente cuando pregunta qué vendés (Calzado → Botas, Zapatillas...). El cliente elige primero la categoría y después el tipo, así no recibe todo de golpe.',
+      desc: 'Las categorías y tipos que le ofrece tu agente al cliente cuando pregunta qué vendes (Calzado → Botas, Zapatillas...). El cliente elige primero la categoría y después el tipo, así no recibe todo de golpe.',
     },
     {
       activo: 'inventario', selector: '.admin-stats', emoji: '📊', titulo: 'Inventario',
-      desc: 'Cuánto stock tenés de cada variante, para saber qué reponer antes de que se agote.',
+      desc: 'Cuánto stock tienes de cada variante, para saber qué reponer antes de que se agote.',
     },
     {
       activo: 'whatsapp', selector: '.wa-status', emoji: '📱', titulo: 'WhatsApp',
-      desc: 'Acá conectás el número de WhatsApp que va a atender tu agente. Con un solo campo alcanza para el flujo simple.',
+      desc: 'Aquí conectas el número de WhatsApp que va a atender tu agente. Con un solo campo alcanza para el flujo simple.',
     },
     {
       activo: 'configuracion', selector: '.config-nav', emoji: '⚙️', titulo: 'Configuración',
-      desc: 'El nombre y personalidad de tu agente, qué formas de pago aceptás, y cómo se ve tu catálogo web (logo, colores, plantilla). Ej: cambiás el tono a "divertido y casual" y tu agente empieza a hablarles distinto a tus clientes.',
+      desc: 'El nombre y personalidad de tu agente, qué formas de pago aceptas, y cómo se ve tu catálogo web (logo, colores, plantilla). Ej: cambias el tono a "divertido y casual" y tu agente empieza a hablarles distinto a tus clientes.',
     },
     {
       activo: 'inteligencia', selector: '.admin-stats', emoji: '🧠', titulo: 'Inteligencia de negocio',
-      desc: 'Un resumen gerencial de cómo va tu negocio, qué clientes podrían dejar de comprarte, y un buscador de comentarios de clientes. Todavía es una vista previa con datos de ejemplo. ¡Y con esto ya conocés todo el panel! 🎉',
+      desc: 'Un resumen gerencial de cómo va tu negocio, qué clientes podrían dejar de comprarte, y un buscador de comentarios de clientes. Todavía es una vista previa con datos de ejemplo. ¡Y con esto ya conoces todo el panel! 🎉',
     },
   ];
 
@@ -64,7 +64,7 @@
     var enlace = document.querySelector('#sidebarNav a[href="' + RUTAS[p.activo] + '"]');
     return enlace && !enlace.classList.contains('is-bloqueado');
   });
-  if (PASOS.length) PASOS[PASOS.length - 1].desc = PASOS[PASOS.length - 1].desc.replace(' ¡Y con esto ya conocés todo el panel! 🎉', '');
+  if (PASOS.length) PASOS[PASOS.length - 1].desc = PASOS[PASOS.length - 1].desc.replace(' ¡Y con esto ya conoces todo el panel! 🎉', '');
 
   var PANEL_ACTIVO = <%- JSON.stringify(typeof activo !== 'undefined' ? activo : '') %>;
   var CLAVE_INDICE = 'ps_tour_indice';
@@ -174,7 +174,7 @@
   function mostrarCelebracion() {
     var toast = document.createElement('div');
     toast.className = 'tour-celebracion';
-    toast.textContent = '🎉 ¡Listo! Ya conocés todo el panel.';
+    toast.textContent = '🎉 ¡Listo! Ya conoces todo el panel.';
     document.body.appendChild(toast);
     setTimeout(function () { toast.classList.add('is-saliendo'); }, 2600);
     setTimeout(function () { toast.remove(); }, 3200);

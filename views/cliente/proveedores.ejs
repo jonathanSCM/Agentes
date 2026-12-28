@@ -3,7 +3,7 @@
 <div class="page-head page-head-row">
   <div>
     <h2>Proveedores</h2>
-    <p>A quién le comprás la mercadería. Con ellos registrás compras, que suman stock y te dicen cuánto debés.</p>
+    <p>A quién le compras la mercadería. Con ellos registras compras, que suman stock y te dicen cuánto debes.</p>
   </div>
   <a class="btn btn-primary" href="/panel/compras-proveedor/nueva">Nueva compra</a>
 </div>
@@ -29,11 +29,11 @@
 </form>
 
 <% if (!proveedores.length) { %>
-  <div class="empty-state"><h3>Todavía no cargaste proveedores</h3><p>Agregá el primero arriba. También podés registrar compras sin proveedor.</p></div>
+  <div class="empty-state"><h3>Todavía no cargaste proveedores</h3><p>Agrega el primero arriba. También puedes registrar compras sin proveedor.</p></div>
 <% } else { %>
   <div class="table-wrap">
     <table class="leads-table">
-      <thead><tr><th>Proveedor</th><th>Contacto</th><th class="num">Compras</th><th class="num">Comprado</th><th class="num">Le debés</th><th>Acciones</th></tr></thead>
+      <thead><tr><th>Proveedor</th><th>Contacto</th><th class="num">Compras</th><th class="num">Comprado</th><th class="num">Le debes</th><th>Acciones</th></tr></thead>
       <tbody>
         <% proveedores.forEach(function (p) { %>
           <tr class="<%= p.activo ? '' : 'is-done' %>">

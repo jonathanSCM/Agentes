@@ -17,13 +17,13 @@
 <div class="vb" data-vb data-sugeridas='<%- JSON.stringify(opcionesSugeridas) %>' data-inicial='<%- JSON.stringify(opcionesIniciales).replace(/'/g, "&#39;") %>'>
   <input type="hidden" name="variantesJson" value="[]" data-vb-json />
 
-  <p class="vb-paso"><strong>¿En qué se diferencian?</strong> Tocá todas las que apliquen.</p>
+  <p class="vb-paso"><strong>¿En qué se diferencian?</strong> Toca todas las que apliquen.</p>
   <div class="vb-chips" data-vb-chips></div>
 
   <div class="vb-valores" data-vb-valores></div>
 
   <div class="vb-tabla-wrap" data-vb-resultado hidden>
-    <p class="vb-paso"><strong>Listo, estas son tus combinaciones.</strong> Poné cuántas unidades tenés de cada una.</p>
+    <p class="vb-paso"><strong>Listo, estas son tus combinaciones.</strong> Pon cuántas unidades tienes de cada una.</p>
     <div class="vb-masivo">
       <label>Mismo stock para todas
         <input type="number" min="0" inputmode="numeric" placeholder="Ej: 5" data-vb-masivo />
@@ -125,7 +125,7 @@
       var fila = document.createElement('div');
       fila.className = 'vb-fila-valores';
       var id = 'vb-valores-' + idx;
-      var ejemplo = /talla/i.test(o.nombre) ? '38, 39, 40' : (/color/i.test(o.nombre) ? 'Negro, Blanco, Azul' : 'Escribí los valores separados por coma');
+      var ejemplo = /talla/i.test(o.nombre) ? '38, 39, 40' : (/color/i.test(o.nombre) ? 'Negro, Blanco, Azul' : 'Escribe los valores separados por coma');
       fila.innerHTML = '<label for="' + id + '"></label><input id="' + id + '" type="text" maxlength="300" /><button type="button" class="vb-quitar" aria-label="Quitar esta opción">×</button>';
       fila.querySelector('label').textContent = o.nombre + ': ¿cuáles?';
       var inp = fila.querySelector('input');
@@ -192,7 +192,7 @@
       });
     }
     notaEl.textContent = combinaciones.length
-      ? combinaciones.length + (combinaciones.length === 1 ? ' combinación' : ' combinaciones') + '.' + (truncado ? ' Mostramos las primeras ' + MAX + ': cargá el resto en una segunda tanda.' : '')
+      ? combinaciones.length + (combinaciones.length === 1 ? ' combinación' : ' combinaciones') + '.' + (truncado ? ' Mostramos las primeras ' + MAX + ': carga el resto en una segunda tanda.' : '')
       : '';
     exportar();
   }

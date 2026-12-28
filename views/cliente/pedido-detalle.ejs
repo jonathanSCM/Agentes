@@ -103,7 +103,7 @@
           </form>
         <% } %>
       <% } else if (abierto && pedido.formaPago && pedido.formaPago !== 'EFECTIVO') { %>
-        <p class="muted" style="font-size:.85rem">Cuando veas el comprobante, confirmá el pago: ya no se cobra de nuevo, solo se entrega.</p>
+        <p class="muted" style="font-size:.85rem">Cuando veas el comprobante, confirma el pago: ya no se cobra de nuevo, solo se entrega.</p>
         <form method="POST" action="/panel/pedidos/<%= pedido.id %>/pago" class="inline-form">
           <input type="hidden" name="accion" value="confirmar" />
           <input type="hidden" name="metodo" value="<%= pedido.formaPago %>" />

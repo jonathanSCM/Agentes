@@ -2,7 +2,7 @@
 
 <div class="page-head">
   <h2>Configuración</h2>
-  <p>Cómo atiende tu agente, cómo cobrás y cómo se ve tu catálogo. Se guarda todo junto con el botón de abajo.</p>
+  <p>Cómo atiende tu agente, cómo cobras y cómo se ve tu catálogo. Se guarda todo junto con el botón de abajo.</p>
 </div>
 
 <% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
@@ -23,13 +23,14 @@
   <!-- ===== Mi negocio ===== -->
   <section class="dash-card config-seccion" id="config-negocio" role="tabpanel" data-panel="negocio">
     <div class="dash-card-head"><h3>Mi negocio</h3></div>
-    <p class="pf-ayuda">Elegí qué hace tu negocio: el menú, las pantallas y tu agente se arman según eso. Si cambiás de idea no se borra nada: lo que cargaste queda guardado.</p>
+    <p class="pf-ayuda">Elige qué hace tu negocio: el menú, las pantallas y tu agente se arman según eso. Si cambias de idea no se borra nada: lo que cargaste queda guardado.</p>
 
-    <% var esCitasCfg = (empresa && empresa.modeloNegocio) === 'CITAS'; var vocabCfg = vocab; var agendaCfg = negocioCfg.agenda; %>
+    <% var modeloCfg = (empresa && empresa.modeloNegocio) || 'PRODUCTOS'; var esCitasCfg = modeloCfg !== 'PRODUCTOS'; var vocabCfg = vocab; var agendaCfg = negocioCfg.agenda; %>
     <div class="field">
       <label>¿Qué hace tu negocio?</label>
-      <label class="pf-check pf-opcion"><input type="radio" name="modeloNegocio" value="PRODUCTOS" data-actual="<%= esCitasCfg ? '' : '1' %>" <%= esCitasCfg ? '' : 'checked' %> /> <span><b>Vendo productos</b><br /><small>Catálogo, carrito y pedidos. Tu agente muestra productos y cierra ventas.</small></span></label>
-      <label class="pf-check pf-opcion"><input type="radio" name="modeloNegocio" value="CITAS" data-actual="<%= esCitasCfg ? '1' : '' %>" <%= esCitasCfg ? 'checked' : '' %> /> <span><b>Agendo citas</b><br /><small>Servicios con turno: clínicas, salones, restaurantes, visitas. Tu agente ofrece horarios libres y agenda.</small></span></label>
+      <% [['PRODUCTOS', 'Vendo productos', 'Catálogo, carrito y pedidos.'], ['CITAS', 'Agendo citas', 'Servicios con turno: clínicas, salones, restaurantes.'], ['MIXTO', 'Las dos cosas', 'Vendes productos y agendas citas con el mismo número de WhatsApp.']].forEach(function (m) { %>
+      <label class="pf-check pf-opcion"><input type="radio" name="modeloNegocio" value="<%= m[0] %>" data-actual="<%= modeloCfg === m[0] ? '1' : '' %>" <%= modeloCfg === m[0] ? 'checked' : '' %> /> <span><b><%= m[1] %></b><br /><small><%= m[2] %></small></span></label>
+      <% }); %>
     </div>
 
     <div id="bloque-citas" <%= esCitasCfg ? '' : 'hidden' %>>
@@ -41,12 +42,12 @@
             <option value="<%= r.id %>" <%= (empresa && empresa.rubro) === r.id ? 'selected' : '' %>><%= r.nombre %></option>
           <% }); %>
         </select>
-        <p class="pf-ayuda">Si todavía no cargaste nada, podés empezar con servicios, equipo y horario de ejemplo de tu rubro. Es solo un punto de partida: después lo cambiás todo.</p>
+        <p class="pf-ayuda">Si todavía no cargaste nada, puedes empezar con servicios, equipo y horario de ejemplo de tu rubro. Es solo un punto de partida: después lo cambias todo.</p>
         <button type="submit" class="btn btn-ghost btn-small" formaction="/panel/negocio/ejemplo" formnovalidate>Cargar datos de ejemplo</button>
       </div>
 
       <div class="field">
-        <label>Cómo les decís a las cosas</label>
+        <label>Cómo les dices a las cosas</label>
         <div class="cfg-vocab">
           <label>Una cita <input type="text" name="vocabCita" maxlength="40" value="<%= vocabCfg.cita %>" placeholder="cita / turno / reserva / visita" /></label>
           <label>Varias citas <input type="text" name="vocabCitas" maxlength="40" value="<%= vocabCfg.citas %>" /></label>
@@ -122,7 +123,7 @@
     <div class="field">
       <label for="registro">¿Cómo trata a tus clientes?</label>
       <select id="registro" name="registro">
-        <option value="vos" <%= (config.registro || 'vos') === 'vos' ? 'selected' : '' %>>De vos (¿Querés ver algo más? · Tocá el botón)</option>
+        <option value="vos" <%= (config.registro || 'vos') === 'vos' ? 'selected' : '' %>>De vos (¿Quieres ver algo más? · Toca el botón)</option>
         <option value="tu" <%= config.registro === 'tu' ? 'selected' : '' %>>De tú (¿Quieres ver algo más? · Toca el botón)</option>
       </select>
     </div>
@@ -133,7 +134,7 @@
       <label for="mensajeBienvenida">Mensaje de bienvenida <em class="opcional">(opcional)</em></label>
       <input id="mensajeBienvenida" name="mensajeBienvenida" type="text" maxlength="200"
              value="<%= config.mensajeBienvenida || '' %>" placeholder="Ej: Bienvenido a Tienda Doña Rosa, tu tienda de ropa y calzado" />
-      <p class="pf-ayuda">Si lo dejás vacío, el agente se presenta solo (su nombre, tu tienda y qué vendés). Normalmente funciona mejor así.</p>
+      <p class="pf-ayuda">Si lo dejas vacío, el agente se presenta solo (su nombre, tu tienda y qué vendes). Normalmente funciona mejor así.</p>
     </div>
 
     <div class="field">
@@ -163,7 +164,7 @@
   <!-- ===== Preguntas y horario ===== -->
   <section class="dash-card config-seccion" id="config-preguntas" role="tabpanel" data-panel="preguntas">
     <div class="dash-card-head"><h3>Preguntas y horario</h3></div>
-    <p class="pf-ayuda">Lo que cargues acá lo contesta tu agente <b>al instante y sin gastar IA</b>, con tus propias palabras. Si el cliente pregunta otra cosa, el agente sigue como siempre.</p>
+    <p class="pf-ayuda">Lo que cargues aquí lo contesta tu agente <b>al instante y sin gastar IA</b>, con tus propias palabras. Si el cliente pregunta otra cosa, el agente sigue como siempre.</p>
 
     <%
       var NOMBRES_DIA = [['Lunes', 1], ['Martes', 2], ['Miércoles', 3], ['Jueves', 4], ['Viernes', 5], ['Sábado', 6], ['Domingo', 0]];
@@ -174,7 +175,7 @@
 
     <div class="field">
       <label>Horario de atención <em class="opcional">(opcional)</em></label>
-      <p class="pf-ayuda">Si lo cargás, cuando un cliente pregunte "¿a qué hora abren?" el agente responde con esto. Si lo dejás vacío, el agente no inventa nada: ofrece pasarlo con una persona.</p>
+      <p class="pf-ayuda">Si lo cargas, cuando un cliente pregunte "¿a qué hora abren?" el agente responde con esto. Si lo dejas vacío, el agente no inventa nada: ofrece pasarlo con una persona.</p>
       <div class="cfg-horario">
         <% NOMBRES_DIA.forEach(function (d) { var g = diaGuardado(d[1]); var abierto = g && !g.cerrado; %>
           <div class="cfg-horario-fila">
@@ -189,7 +190,7 @@
 
     <div class="field">
       <label>Preguntas frecuentes <em class="opcional">(opcional)</em></label>
-      <p class="pf-ayuda">Escribí la pregunta como la haría un cliente y tu respuesta. Ejemplos: "¿Hacen envíos a otras ciudades?" → "Sí, por flota a todo el país, el costo lo paga el cliente." · "¿Tienen garantía?" → "30 días por falla de fábrica." Usá pocas palabras clave en la pregunta.</p>
+      <p class="pf-ayuda">Escribe la pregunta como la haría un cliente y tu respuesta. Ejemplos: "¿Hacen envíos a otras ciudades?" → "Sí, por flota a todo el país, el costo lo paga el cliente." · "¿Tienen garantía?" → "30 días por falla de fábrica." Usa pocas palabras clave en la pregunta.</p>
       <div id="faq-lista" class="cfg-faq">
         <% (faqGuardada.length ? faqGuardada : [{ pregunta: '', respuesta: '' }]).forEach(function (f) { %>
           <div class="cfg-faq-item">
@@ -215,14 +216,14 @@
 
     <div class="field">
       <label>¿Cómo te pueden pagar?</label>
-      <p class="pf-ayuda">El agente solo le ofrece al cliente lo que marques acá.</p>
+      <p class="pf-ayuda">El agente solo le ofrece al cliente lo que marques aquí.</p>
       <label class="pf-check"><input type="checkbox" name="aceptaEfectivo" value="1" <%= config.aceptaEfectivo !== false ? 'checked' : '' %> /> Efectivo</label>
       <label class="pf-check"><input type="checkbox" id="aceptaQr" name="aceptaQr" value="1" <%= config.aceptaQr ? 'checked' : '' %> /> QR</label>
     </div>
 
     <div class="field" id="campo-qr" <%= config.aceptaQr ? '' : 'hidden' %>>
       <label for="qr">Imagen de tu QR de cobro</label>
-      <p class="pf-ayuda">La misma que ya usás hoy (banco, billetera, etc.). El agente la manda tal cual cuando el cliente elige pagar por QR.</p>
+      <p class="pf-ayuda">La misma que ya usas hoy (banco, billetera, etc.). El agente la manda tal cual cuando el cliente elige pagar por QR.</p>
       <% if (config.qrCobroUrl) { %>
         <div class="cfg-imagen"><img src="<%= config.qrCobroUrl %>" alt="QR de cobro actual" class="cfg-qr" /></div>
         <label class="pf-check"><input type="checkbox" name="quitarQr" value="1" /> Quitar el QR actual</label>
@@ -242,7 +243,7 @@
 
     <div class="field">
       <label for="direccionTienda">Dirección de tu local <em class="opcional">(para retiro en tienda)</em></label>
-      <p class="pf-ayuda">Si la dejás vacía, el agente solo ofrece entrega a domicilio. Si la cargás, se la manda tal cual a quien elija retirar.</p>
+      <p class="pf-ayuda">Si la dejas vacía, el agente solo ofrece entrega a domicilio. Si la cargas, se la manda tal cual a quien elija retirar.</p>
       <input id="direccionTienda" name="direccionTienda" type="text" maxlength="200"
              value="<%= config.direccionTienda || '' %>" placeholder="Ej: Av. Ballivián 1234, entre 2do y 3er anillo" />
     </div>
@@ -250,7 +251,7 @@
     <details class="pf-mas cfg-mapa" id="detalle-mapa" <%= (config.tiendaLat != null && config.tiendaLng != null) ? 'open' : '' %>>
       <summary>Marcar mi local en el mapa <em>(opcional)</em></summary>
       <div class="pf-mas-cuerpo">
-        <p class="pf-ayuda">Tocá el mapa donde queda tu local, o usá tu ubicación actual. Es lo que ve el cliente que elige retirar en tienda.</p>
+        <p class="pf-ayuda">Toca el mapa donde queda tu local, o usa tu ubicación actual. Es lo que ve el cliente que elige retirar en tienda.</p>
         <div class="cfg-mapa-acciones">
           <button type="button" class="btn btn-ghost btn-chico" id="btnUbicacionActual">📍 Usar mi ubicación</button>
           <span class="muted" id="ubicacionTexto">
@@ -331,7 +332,7 @@
             mapa.setView(latlng, 16);
           },
           function () {
-            texto.textContent = 'No pudimos acceder a tu ubicación. Tocá el mapa para marcarla a mano.';
+            texto.textContent = 'No pudimos acceder a tu ubicación. Toca el mapa para marcarla a mano.';
           }
         );
       });
@@ -409,13 +410,13 @@
   <!-- ===== Avanzado ===== -->
   <section class="dash-card config-seccion" id="config-avanzado" role="tabpanel" data-panel="avanzado">
     <div class="dash-card-head"><h3>Avanzado</h3></div>
-    <p class="pf-ayuda">Ajustes finos. Si todo funciona bien, no hace falta tocar nada acá.</p>
+    <p class="pf-ayuda">Ajustes finos. Si todo funciona bien, no hace falta tocar nada aquí.</p>
 
     <div class="field">
       <label for="preguntasIniciales">Qué pregunta el agente antes de mostrar nada</label>
       <p class="pf-ayuda">
-        Datos que pide <strong>al principio</strong> y que filtran todo tu catálogo (por ejemplo el género). Los pregunta de a uno, en este orden, con las opciones reales que tenés.
-        Separalos por coma. Si lo dejás vacío, arranca mostrando el menú.
+        Datos que pide <strong>al principio</strong> y que filtran todo tu catálogo (por ejemplo el género). Los pregunta de a uno, en este orden, con las opciones reales que tienes.
+        Separalos por coma. Si lo dejas vacío, arranca mostrando el menú.
       </p>
       <input id="preguntasIniciales" name="preguntasIniciales" type="text" maxlength="120"
              value="<%= (config.preguntasIniciales || []).join(', ') %>" placeholder="Genero" />
@@ -434,7 +435,7 @@
   // Mi negocio: mostrar lo de citas solo si eligio "Agendo citas", y precargar las palabras del rubro
   var radios = Array.prototype.slice.call(document.querySelectorAll('input[name=modeloNegocio]'));
   var bloqueCitas = document.getElementById('bloque-citas');
-  radios.forEach(function (r) { r.addEventListener('change', function () { if (bloqueCitas) bloqueCitas.hidden = document.querySelector('input[name=modeloNegocio]:checked').value !== 'CITAS'; }); });
+  radios.forEach(function (r) { r.addEventListener('change', function () { if (bloqueCitas) bloqueCitas.hidden = document.querySelector('input[name=modeloNegocio]:checked').value === 'PRODUCTOS'; }); });
   var rubros = <%- JSON.stringify(negocioCfg.rubros) %>;
   var selRubro = document.getElementById('rubro');
   if (selRubro) selRubro.addEventListener('change', function () {

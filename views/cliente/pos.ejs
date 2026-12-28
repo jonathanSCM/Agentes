@@ -6,7 +6,7 @@
 <% if (!sesion) { %>
   <div class="page-head">
     <h2>Punto de venta</h2>
-    <p>Para vender, primero abrí la caja con el efectivo que tenés para dar vuelto.</p>
+    <p>Para vender, primero abre la caja con el efectivo que tienes para dar vuelto.</p>
   </div>
   <form method="POST" action="/panel/pos/caja/abrir" class="form-card pos-abrir">
     <h3>Abrir la caja</h3>
@@ -28,7 +28,7 @@
   <%# ---------- Catalogo ---------- %>
   <section class="pos-catalogo" aria-label="Productos">
     <div class="pos-buscar">
-      <input id="posBuscar" type="search" placeholder="Escaneá un código de barras o buscá por nombre…" autocomplete="off" autofocus aria-label="Buscar o escanear un producto" />
+      <input id="posBuscar" type="search" placeholder="Escaneá un código de barras o busca por nombre…" autocomplete="off" autofocus aria-label="Buscar o escanear un producto" />
       <button type="button" class="btn btn-ghost" id="posCamara" hidden title="Escanear con la cámara">📷</button>
     </div>
     <div class="pos-aviso" id="posAviso" role="status" hidden></div>
@@ -47,7 +47,7 @@
     <% if (cambio) { %>
       <section class="pos-cambio" id="posCambio" aria-label="Lo que devuelve el cliente">
         <h4>Cambio sobre la venta V-<%= String(cambio.numero).padStart(4, '0') %></h4>
-        <p class="muted">Indicá cuántas unidades devuelve. Después agregá abajo lo que se lleva.</p>
+        <p class="muted">Indicá cuántas unidades devuelve. Después agrega abajo lo que se lleva.</p>
         <% cambio.items.forEach(function (i) { %>
           <label class="pos-cambio-fila"><span><strong><%= i.nombre %></strong><small>Puede devolver hasta <%= i.quedan %></small></span>
             <input type="number" class="pos-cambio-cant" data-item="<%= i.id %>" min="0" max="<%= i.quedan %>" value="0" aria-label="Unidades que devuelve de <%= i.nombre %>" /></label>
@@ -58,7 +58,7 @@
       </section>
     <% } %>
     <ul class="pos-lineas" id="posLineas"></ul>
-    <div class="pos-vacio" id="posVacio">Escaneá o tocá un producto para empezar.</div>
+    <div class="pos-vacio" id="posVacio">Escaneá o toca un producto para empezar.</div>
     <div class="pos-totales">
       <div class="pos-fila"><span>Subtotal</span><strong id="posSubtotal"></strong></div>
       <div class="pos-fila pos-fila-desc">
@@ -80,7 +80,7 @@
 <div class="pos-modal" id="modalOpciones" hidden>
   <div class="pos-modal-caja" role="dialog" aria-modal="true" aria-labelledby="opcionesTitulo">
     <button type="button" class="pos-cerrar" data-cerrar aria-label="Cerrar">✕</button>
-    <h3 id="opcionesTitulo">Elegí la opción</h3>
+    <h3 id="opcionesTitulo">Elige la opción</h3>
     <div class="pos-opciones" id="opcionesLista"></div>
   </div>
 </div>
@@ -111,7 +111,7 @@
     <button type="button" class="pos-cerrar" data-cerrar aria-label="Cerrar">✕</button>
     <h3 id="esperaTitulo">Ventas en espera</h3>
     <div class="pos-espera-guardar" id="esperaGuardar">
-      <p class="muted">Dejá esta venta guardada y atendé a otro cliente. No reserva stock ni toca la caja.</p>
+      <p class="muted">Deja esta venta guardada y atendé a otro cliente. No reserva stock ni toca la caja.</p>
       <div class="pos-espera-fila"><input type="text" id="esperaEtiqueta" maxlength="40" placeholder="Nombre o referencia (opcional)" autocomplete="off" /><button type="button" class="btn btn-primary" id="esperaDejar">Dejar en espera</button></div>
     </div>
     <h4>Guardadas</h4>

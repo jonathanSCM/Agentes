@@ -13,11 +13,11 @@
 
 <% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
 <% if (error) { %><div class="alert-err" role="alert"><%= error %></div><% } %>
-<% if (!sesion) { %><div class="alert-err">La caja está cerrada. Abrila en <a href="/panel/caja">Caja</a> para poder cobrar. Igual podés ir armando las cuentas.</div><% } %>
+<% if (!sesion) { %><div class="alert-err">La caja está cerrada. Abrila en <a href="/panel/caja">Caja</a> para poder cobrar. Igual puedes ir armando las cuentas.</div><% } %>
 
 <h3 class="cmp-form-titulo" style="margin-top:1.2rem">Cuentas abiertas</h3>
 <% if (!abiertas.length) { %>
-  <div class="empty-state"><h3>No hay cuentas abiertas</h3><p>Abrí la cuenta de una <%= vocab ? vocab.cita : 'cita' %> de hoy o la de alguien que llegó sin <%= vocab ? vocab.cita : 'cita' %>.</p></div>
+  <div class="empty-state"><h3>No hay cuentas abiertas</h3><p>Abre la cuenta de una <%= vocab ? vocab.cita : 'cita' %> de hoy o la de alguien que llegó sin <%= vocab ? vocab.cita : 'cita' %>.</p></div>
 <% } else { %>
   <div class="table-wrap">
     <table class="leads-table">

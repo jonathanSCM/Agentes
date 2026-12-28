@@ -35,8 +35,8 @@
     <% if (!abierta) { %>
       <div class="bandeja-vacio">
         <span class="vacio-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v11H8l-4 4V4Z"/></svg></span>
-        <h2>Elegí una conversación</h2>
-        <p class="muted">Tocá un cliente de la lista para ver el chat, tomar el control o escribirle.</p>
+        <h2>Elige una conversación</h2>
+        <p class="muted">Toca un cliente de la lista para ver el chat, tomar el control o escribirle.</p>
         <% if (mensaje) { %><div class="alert-ok"><%= mensaje %></div><% } %>
         <% if (error) { %><div class="alert-err"><%= error %></div><% } %>
         <% if (stats) { %>
@@ -76,7 +76,7 @@
         <div class="alert-err pendiente-ia" role="status">
           <div>
             <strong>El agente no pudo contestar este mensaje</strong>
-            <p>El cliente escribió: «<%= pendiente.texto %>». Solo recibió el menú. Cuando la IA vuelva, el agente le contesta solo; si no querés esperar, tocá el botón (o escribile vos).</p>
+            <p>El cliente escribió: «<%= pendiente.texto %>». Solo recibió el menú. Cuando la IA vuelva, el agente le contesta solo; si no quieres esperar, toca el botón (o escribile vos).</p>
           </div>
           <form method="POST" action="<%= hrefBase %>/responder-pendiente" class="inline-form"><button class="btn btn-primary" type="submit">Que el agente responda ahora</button></form>
         </div>
@@ -155,7 +155,7 @@
               <button type="button" role="menuitem" id="btnAbrirProducto">📦 Producto</button>
             </div>
           </div>
-          <textarea name="texto" id="chatTexto" rows="1" autocomplete="off" maxlength="4000" placeholder="Escribí tu respuesta…" title="Enter envía · Shift+Enter hace un salto de línea"></textarea>
+          <textarea name="texto" id="chatTexto" rows="1" autocomplete="off" maxlength="4000" placeholder="Escribe tu respuesta…" title="Enter envía · Shift+Enter hace un salto de línea"></textarea>
           <button class="btn btn-primary" type="submit">Enviar</button>
         </form>
         <input type="file" id="adjArchivo" accept="<%= aceptados %>" multiple hidden />
@@ -239,7 +239,7 @@
     <button type="button" class="prod-cerrar" id="adjCerrar" aria-label="Cerrar">✕</button>
     <h3 id="adjTitulo">Enviar archivo</h3>
     <div class="adj-previa" id="adjPrevia"></div>
-    <div class="field" id="adjCampoCaption"><label for="adjCaption">Mensaje (opcional)</label><input id="adjCaption" type="text" maxlength="1024" autocomplete="off" placeholder="Escribí algo para acompañar el archivo…" /></div>
+    <div class="field" id="adjCampoCaption"><label for="adjCaption">Mensaje (opcional)</label><input id="adjCaption" type="text" maxlength="1024" autocomplete="off" placeholder="Escribe algo para acompañar el archivo…" /></div>
     <p class="alert-err" id="adjError" role="alert" hidden></p>
     <div class="adj-acciones"><span class="muted" id="adjCola"></span><button class="btn btn-ghost" type="button" id="adjCancelar">Cancelar</button><button class="btn btn-primary" type="button" id="adjEnviar">Enviar</button></div>
   </div>
@@ -250,7 +250,7 @@
     <h3 id="ubiTitulo">Enviar ubicación</h3>
     <div class="ubi-atajos">
       <button class="btn btn-ghost" type="button" id="ubiMia">📍 Mi ubicación actual</button>
-      <button class="btn btn-ghost" type="button" id="ubiLocal" <%= tiendaConUbicacion ? '' : 'disabled title="Cargá la ubicación del local en Configuración"' %>>🏪 Ubicación del local</button>
+      <button class="btn btn-ghost" type="button" id="ubiLocal" <%= tiendaConUbicacion ? '' : 'disabled title="Carga la ubicación del local en Configuración"' %>>🏪 Ubicación del local</button>
     </div>
     <div class="field"><label for="ubiEnlace">Link de Google Maps</label><input id="ubiEnlace" type="text" autocomplete="off" placeholder="https://maps.app.goo.gl/…" /></div>
     <div class="field-row">

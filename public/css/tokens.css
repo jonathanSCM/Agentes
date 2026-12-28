@@ -33,7 +33,7 @@
   --warn: #b45309;
   --ring: rgba(109, 40, 217, .22);
   /* texto sobre relleno (la menta lleva texto oscuro tambien en claro: contraste 8,9:1) */
-  --on-fill: #ffffff;
+  --on-fill: #ffffff; --btn-fill: #6d28d9; --btn-fill-hover: #5b21b6; --on-btn: #ffffff;
   --on-moss: #0b2e22;
   --on-danger: #ffffff;
   /* chat y chips */
@@ -61,7 +61,7 @@
     --ink: #edebf8; --ink-soft: #bdb8d4; --ink-faint: #8f8aa9; --line: #2c2a40; --line-strong: #403d5c;
     --rust: #8b5cf6; --rust-dark: #7c3aed; --accent: #a78bfa; --moss: #2fe3a6; --moss-dark: #5eecbb; --moss-ink: #34d399;
     --blue: #60a5fa; --danger: #f87171; --danger-bg: rgba(248, 113, 113, .12); --warn: #fbbf24; --ring: rgba(139, 92, 246, .4);
-    --on-fill: #0f0e17; --on-moss: #0b2e22; --on-danger: #0f0e17;
+    --on-fill: #0f0e17; --btn-fill: #7c3aed; --btn-fill-hover: #6d28d9; --on-btn: #ffffff; --on-moss: #0b2e22; --on-danger: #0f0e17;
     --chat-bg: #12111c; --bubble-mine: #3a2f6e; --chip-tint: #2a2347;
     --st-epic: #a78bfa; --st-done: #34d399; --st-task: #60a5fa; --st-bug: #f87171; --st-todo: #9490b0; --st-review: #fbbf24;
     --shadow-sm: 0 1px 2px rgb(0 0 0 / .3); --shadow-md: 0 4px 14px rgb(0 0 0 / .35); --shadow-lg: 0 12px 32px rgb(0 0 0 / .5);
@@ -72,7 +72,7 @@
   --ink: #edebf8; --ink-soft: #bdb8d4; --ink-faint: #8f8aa9; --line: #2c2a40; --line-strong: #403d5c;
   --rust: #8b5cf6; --rust-dark: #7c3aed; --accent: #a78bfa; --moss: #2fe3a6; --moss-dark: #5eecbb; --moss-ink: #34d399;
   --blue: #60a5fa; --danger: #f87171; --danger-bg: rgba(248, 113, 113, .12); --warn: #fbbf24; --ring: rgba(139, 92, 246, .4);
-  --on-fill: #0f0e17; --on-moss: #0b2e22; --on-danger: #0f0e17;
+  --on-fill: #0f0e17; --btn-fill: #7c3aed; --btn-fill-hover: #6d28d9; --on-btn: #ffffff; --on-moss: #0b2e22; --on-danger: #0f0e17;
   --chat-bg: #12111c; --bubble-mine: #3a2f6e; --chip-tint: #2a2347;
   --st-epic: #a78bfa; --st-done: #34d399; --st-task: #60a5fa; --st-bug: #f87171; --st-todo: #9490b0; --st-review: #fbbf24;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / .3); --shadow-md: 0 4px 14px rgb(0 0 0 / .35); --shadow-lg: 0 12px 32px rgb(0 0 0 / .5);

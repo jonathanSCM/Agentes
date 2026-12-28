@@ -24,6 +24,12 @@
   // Negocio: muestra los rubros del tipo elegido.
   alCambiar('modeloNegocio', function () { var m = marcado('modeloNegocio'); todos('[data-modelo]').forEach(function (f) { f.hidden = f.dataset.modelo !== m; }); });
 
+  // Oferta: rellena los nombres de ejemplo en los campos vacios (el precio lo escribe el dueño).
+  var ejemplos = id('btnEjemplos');
+  if (ejemplos) ejemplos.addEventListener('click', function () {
+    todos('[data-ejemplo]').forEach(function (i) { if (!i.value && i.dataset.ejemplo) i.value = i.dataset.ejemplo; });
+  });
+
   // Datos: direccion y mapa solo con local; horario general o por dia; QR solo si se marco.
   alCambiar('local', function () { var no = marcado('local') === 'no'; todos('[data-local]').forEach(function (d) { d.hidden = no; }); });
   var dias = id('diasAtencion');
@@ -139,6 +145,7 @@
         .catch(function () { espera.textContent = 'No hay conexión. Inténtalo de nuevo.'; })
         .then(function () { boton.disabled = false; chat.scrollTop = chat.scrollHeight; });
     };
+    todos('.guia-sugerida').forEach(function (b) { b.addEventListener('click', function () { enviar(b.textContent); }); });
     boton.addEventListener('click', function () { enviar(campo.value.trim()); });
     campo.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enviar(campo.value.trim()); } });
   }

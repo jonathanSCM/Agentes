@@ -46,7 +46,7 @@
   <div class="dash-card">
     <div class="dash-card-head"><h3>Ventas desde anuncios</h3></div>
     <% if (r.anuncios.length === 0) { %>
-      <p class="dash-empty">Todavía no detectamos ventas desde un anuncio de Meta. En cuanto un cliente escriba desde un anuncio "Click to WhatsApp", aparecerán acá automáticamente (sin conectar nada).</p>
+      <p class="dash-empty">Todavía no detectamos ventas desde un anuncio de Meta. En cuanto un cliente escriba desde un anuncio "Click to WhatsApp", aparecerán aquí automáticamente (sin conectar nada).</p>
     <% } else { %>
       <p class="muted" style="font-size:.82rem;margin:-.2rem 0 .6rem">
         <%= r.ventasAnuncios.cantidad %> venta<%= r.ventasAnuncios.cantidad === 1 ? '' : 's' %> · <%= simboloCatalogo %> <%= dinero(r.ventasAnuncios.total) %> · últimos 30 días

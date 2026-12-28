@@ -76,7 +76,7 @@ describe('guía de configuración', () => {
     await G.guardar(id, 'whatsapp', { modo: 'COEXISTENCE' });
     await G.guardar(id, 'ajustes', { aceptaEfectivo: '1' });
     await G.guardar(id, 'asistente', { nombre: 'Sofi', tono: 'cercano y amable', registro: 'vos' });
-    await G.guardar(id, 'carga', { categorias: ['Poleras'], otrasCategorias: 'Gorras', prod_nombre_0: 'Polera básica', prod_precio_0: '1,500.50', prod_stock_0: '3', prod_categoria_0: 'Poleras' });
+    await G.guardar(id, 'oferta', { categorias: ['Poleras'], otrasCategorias: 'Gorras', prod_nombre_0: 'Polera básica', prod_precio_0: '1,500.50', prod_stock_0: '3', prod_categoria_0: 'Poleras' });
     const e = await empresaDe(id);
     assert.deepEqual([e.pais, e.moneda, e.rubro], ['AR', 'ARS', 'ropa']);
     assert.deepEqual(G.estadoDe(e).modulos, ['AGENTE', 'POS']);
@@ -96,12 +96,12 @@ describe('guía de configuración', () => {
     await G.guardar(id, 'pais', { pais: 'PE' });
     await G.guardar(id, 'negocio', { modeloNegocio: 'CITAS', rubro_CITAS: 'salon' });
     const datos = { serv_nombre_0: 'Corte', serv_duracion_0: '30', serv_precio_0: '40', recurso: 'Carla', dias: ['1', '2'], desde: '09:00', hasta: '18:00' };
-    await G.guardar(id, 'carga', datos);
-    await G.guardar(id, 'carga', datos);
+    await G.guardar(id, 'oferta', datos);
+    await G.guardar(id, 'oferta', datos);
     assert.equal(await prisma.servicio.count({ where: { empresaId: id } }), 1);
     assert.equal(await prisma.recurso.count({ where: { empresaId: id } }), 1);
     assert.equal(await prisma.horarioAtencion.count({ where: { empresaId: id } }), 2);
-    await assert.rejects(() => G.guardar(id, 'carga', { dias: ['1'], desde: '18:00', hasta: '09:00' }), /horario/);
+    await assert.rejects(() => G.guardar(id, 'oferta', { dias: ['1'], desde: '18:00', hasta: '09:00' }), /horario/);
   });
 
   test('las cuentas anteriores no usan la guía', async () => {

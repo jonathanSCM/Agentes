@@ -119,7 +119,7 @@
         if (alEnter && q && !d.productos.length) { aviso('No encontré "' + q + '".', 'error'); }
         pintarGrilla(d.productos || []);
       })
-      .catch(function () { aviso('No se pudo buscar. Revisá la conexión.', 'error'); });
+      .catch(function () { aviso('No se pudo buscar. Revisa la conexión.', 'error'); });
   }
 
   function pintarGrilla(productos) {
@@ -152,7 +152,7 @@
   function hayModalAbierto() { return Array.prototype.some.call(document.querySelectorAll('.pos-modal'), function (m) { return !m.hidden; }); }
 
   function abrirOpciones(p) {
-    texto($('opcionesTitulo'), p.nombre + ' · elegí la opción');
+    texto($('opcionesTitulo'), p.nombre + ' · elige la opción');
     var cont = $('opcionesLista'); cont.innerHTML = '';
     p.variantes.forEach(function (v) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pos-opcion' + (v.stock <= 0 ? ' agotado' : '');
@@ -214,7 +214,7 @@
     var t = totales();
     if (CAMBIO) {
       if (!credito) { aviso('Primero indicá qué devuelve el cliente.', 'error'); return; }
-      if (motivoCambio().length < 5) { aviso('Escribí el motivo del cambio (mínimo 5 letras).', 'error'); $('cambioMotivo').focus(); return; }
+      if (motivoCambio().length < 5) { aviso('Escribe el motivo del cambio (mínimo 5 letras).', 'error'); $('cambioMotivo').focus(); return; }
     } else if (t.total <= 0 && t.sub <= 0) return;
     claveCobro = claveCobro || nuevaClave();
     var total = t.cobrar;
@@ -289,7 +289,7 @@
       .catch(function () {
         // Sin conexion: la misma clave permite reintentar sin riesgo de cobrar dos veces.
         btn.textContent = 'Confirmar cobro';
-        var e = $('cobroError'); e.textContent = 'No hay conexión. Probá de nuevo: si ya se cobró, no se cobra dos veces.'; e.hidden = false; actualizarCobro();
+        var e = $('cobroError'); e.textContent = 'No hay conexión. Prueba de nuevo: si ya se cobró, no se cobra dos veces.'; e.hidden = false; actualizarCobro();
       });
   }
   $('cobroConfirmar').addEventListener('click', confirmarCobro);
@@ -391,7 +391,7 @@
         if (!d.ok) { credito = 0; aviso(d.error || 'No se pudo calcular.', 'error'); } else { credito = d.creditoCentavos || 0; }
         claveCobro = null; pintarCarrito();
       })
-      .catch(function () { aviso('No se pudo calcular. Revisá la conexión.', 'error'); });
+      .catch(function () { aviso('No se pudo calcular. Revisa la conexión.', 'error'); });
   }
   if (CAMBIO) {
     Array.prototype.forEach.call(document.querySelectorAll('.pos-cambio-cant'), function (i) { i.addEventListener('input', recalcularCredito); });
@@ -443,7 +443,7 @@
         carrito = d.lineas || []; $('posDescuento').value = d.descuento ? String(d.descuento) : ''; $('cobroCliente').value = d.clienteNombre || ''; claveCobro = null;
         pintarCarrito(); cargarEspera(); cerrarModal('modalEspera');
         aviso(d.avisos && d.avisos.length ? d.avisos.join(' ') : 'Venta retomada.', d.avisos && d.avisos.length ? 'error' : 'ok');
-      }).catch(function () { esperaError('No se pudo retomar. Revisá la conexión.'); });
+      }).catch(function () { esperaError('No se pudo retomar. Revisa la conexión.'); });
     };
     if (!carrito.length) { seguir(); return; }
     // Hay una venta en curso: se deja en espera antes de retomar la otra, para no perderla.
@@ -460,7 +460,7 @@
       dejarEnEspera($('esperaEtiqueta').value.trim()).then(function (d) {
         if (!d.ok) { esperaError(d.error); return; }
         vaciarVentaActual(); aviso('Venta dejada en espera.', 'ok'); cargarEspera(); $('esperaGuardar').hidden = true;
-      }).catch(function () { esperaError('No se pudo guardar. Revisá la conexión.'); });
+      }).catch(function () { esperaError('No se pudo guardar. Revisa la conexión.'); });
     });
     $('esperaEtiqueta').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('esperaDejar').click(); } });
     cargarEspera();

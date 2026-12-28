@@ -21,7 +21,7 @@
 <% if (!d.hayDatos) { %>
   <div class="empty-state">
     <h3>Todavía no hay datos para analizar</h3>
-    <p>Cuando tengas pedidos por WhatsApp o ventas en el mostrador, acá vas a ver tendencias, riesgos y clientes que conviene recuperar.</p>
+    <p>Cuando tengas pedidos por WhatsApp o ventas en el mostrador, aquí vas a ver tendencias, riesgos y clientes que conviene recuperar.</p>
   </div>
 <% } else { %>
 
@@ -86,7 +86,7 @@
 <div class="dash-card inteligencia-narrativa" style="margin-bottom:1.6rem">
   <div class="dash-card-head"><h3>Resumen del negocio</h3></div>
   <% if (!d.riesgos.length) { %>
-    <p class="muted" style="margin:0">Con los datos de los últimos 30 días no detectamos riesgos. Seguí así y volvé a revisar cada semana.</p>
+    <p class="muted" style="margin:0">Con los datos de los últimos 30 días no detectamos riesgos. Seguí así y vuelve a revisar cada semana.</p>
   <% } else { %>
     <h4>Riesgos a vigilar</h4>
     <ul><% d.riesgos.forEach(function (r) { %><li><%= r %></li><% }); %></ul>
@@ -103,7 +103,7 @@
     <h3>Buscador de comentarios</h3>
     <a href="/panel/inteligencia/comentarios">Abrir →</a>
   </div>
-  <p class="muted" style="margin:0">Buscá por tema ("talla", "caro", "demora") y encontrá lo que tus clientes escribieron por WhatsApp sobre eso.</p>
+  <p class="muted" style="margin:0">Busca por tema ("talla", "caro", "demora") y encontrá lo que tus clientes escribieron por WhatsApp sobre eso.</p>
 </div>
 
 <div class="dash-card">
@@ -161,7 +161,7 @@
     <button type="button" class="prod-cerrar" id="mensajeCerrar" aria-label="Cerrar">✕</button>
     <h3>Escribirle a <span id="mensajeCliente"></span></h3>
     <textarea id="mensajeTexto" rows="5" style="width:100%;padding:.7rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical"></textarea>
-    <p class="muted" style="font-size:.82rem;margin:.7rem 0 0">Editá el texto y tocá "Abrir en WhatsApp": se abre la conversación con el mensaje listo y lo mandás vos. No se envía nada solo.</p>
+    <p class="muted" style="font-size:.82rem;margin:.7rem 0 0">Editá el texto y toca "Abrir en WhatsApp": se abre la conversación con el mensaje listo y lo mandas vos. No se envía nada solo.</p>
     <div class="form-actions" style="border-top:none;padding-top:.9rem;gap:.5rem;display:flex;flex-wrap:wrap">
       <a class="btn btn-primary" id="mensajeWa" target="_blank" rel="noopener noreferrer">Abrir en WhatsApp</a>
       <a class="btn btn-ghost" id="mensajeConv">Ver la conversación</a>

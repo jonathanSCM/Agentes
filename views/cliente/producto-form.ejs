@@ -44,7 +44,7 @@
 
   <!-- 1. Lo básico -->
   <section class="pf-card">
-    <h3 class="pf-titulo"><span class="pf-num">1</span> ¿Qué vendés?</h3>
+    <h3 class="pf-titulo"><span class="pf-num">1</span> ¿Qué vendes?</h3>
 
     <div class="field">
       <label for="nombre">Nombre del producto *</label>
@@ -71,7 +71,7 @@
         </select>
         <button type="button" class="pf-link" id="btn-categoria-nueva">¿No está? Crear una categoría nueva</button>
       <% } else { %>
-        <p class="muted pf-ayuda">Todavía no tenés categorías (por ejemplo: Calzado, Camisetas, Accesorios). Escribí la primera y la creamos junto con el producto.</p>
+        <p class="muted pf-ayuda">Todavía no tienes categorías (por ejemplo: Calzado, Camisetas, Accesorios). Escribe la primera y la creamos junto con el producto.</p>
       <% } %>
       <div id="categoria-nueva-wrap" <%= hayCategorias && !b.categoriaNueva ? 'hidden' : '' %>>
         <input id="categoriaNueva" name="categoriaNueva" type="text" maxlength="120"
@@ -87,7 +87,7 @@
                value="<%= esEdicion ? Number(producto.precio).toFixed(2) : (b.precio || '') %>" placeholder="0.00" />
       </div>
       <div class="field" id="campo-stock">
-        <label for="stock">¿Cuántas unidades tenés?</label>
+        <label for="stock">¿Cuántas unidades tienes?</label>
         <input id="stock" name="stock" type="number" min="0" inputmode="numeric"
                value="<%= b.stock !== undefined && b.stock !== null ? b.stock : '0' %>" placeholder="0"
                <%= yaTieneVariantes ? 'disabled' : '' %> />
@@ -98,7 +98,7 @@
     <div class="field">
       <label for="fotos">Fotos</label>
       <input id="fotos" name="fotos" type="file" accept="image/*" multiple />
-      <p class="pf-ayuda">La primera es la que ve el cliente en el catálogo. Podés elegir varias a la vez.</p>
+      <p class="pf-ayuda">La primera es la que ve el cliente en el catálogo. Puedes elegir varias a la vez.</p>
       <div class="pf-fotos" id="fotos-previa">
         <% if (esEdicion && producto.fotos && producto.fotos.length) { producto.fotos.forEach(function (f) { %>
           <img src="<%= f %>" alt="Foto actual" />
@@ -115,7 +115,7 @@
   <!-- 2. Opciones (solo al crear: al editar las variantes se administran abajo) -->
   <section class="pf-card">
     <h3 class="pf-titulo"><span class="pf-num">2</span> ¿Viene en varias opciones?</h3>
-    <p class="pf-ayuda">Por ejemplo, un calzado en distintas tallas y colores. Si es un solo producto, elegí “No”.</p>
+    <p class="pf-ayuda">Por ejemplo, un calzado en distintas tallas y colores. Si es un solo producto, elige “No”.</p>
     <div class="pf-eleccion" role="radiogroup" aria-label="¿Viene en varias opciones?">
       <label class="pf-opcion">
         <input type="radio" name="variantes_modo" value="no" checked />
@@ -168,7 +168,7 @@
 
       <div class="field">
         <label>Datos extra del producto</label>
-        <p class="pf-ayuda">Marca, material, voltaje… lo que le sirva a tu tipo de producto. <strong>La talla y el color no van acá:</strong> se cargan como opciones del producto.</p>
+        <p class="pf-ayuda">Marca, material, voltaje… lo que le sirva a tu tipo de producto. <strong>La talla y el color no van aquí:</strong> se cargan como opciones del producto.</p>
         <div id="atributos-lista">
           <% entradasAtributos.forEach(function (par) { %>
             <div class="atributo-row pf-fila">
@@ -206,7 +206,7 @@
 <% if (esEdicion) { %>
   <section class="pf-card pf-variantes">
     <h3 class="pf-titulo">Opciones de este producto</h3>
-    <p class="pf-ayuda">Cada combinación (por ejemplo talla 42 en negro) tiene su propio stock y, si querés, su propio precio y fotos.</p>
+    <p class="pf-ayuda">Cada combinación (por ejemplo talla 42 en negro) tiene su propio stock y, si quieres, su propio precio y fotos.</p>
 
     <% if (typeof errorVariante !== 'undefined' && errorVariante) { %><div class="alert-err" role="alert"><%= errorVariante %></div><% } %>
     <datalist id="atributos-variante-sugeridos">
@@ -285,7 +285,7 @@
         <div class="pf-conversion" role="note">
           <strong>Este producto tiene la talla y el color guardados como datos sueltos.</strong>
           Así no podemos saber el stock de cada talla ni anotar cuál eligió el cliente en el pedido.
-          Armamos las combinaciones con lo que ya tenías: <strong>poné cuántas unidades hay de cada una</strong> y guardá.
+          Armamos las combinaciones con lo que ya tenías: <strong>pon cuántas unidades hay de cada una</strong> y guarda.
         </div>
       <% } %>
       <h4 class="pf-subtitulo"><%= convertirOpciones ? 'Convertir en opciones con stock' : (producto.variantes.length ? 'Agregar más opciones' : 'Agregar tallas, colores u otras opciones') %></h4>
@@ -458,7 +458,7 @@
     form.addEventListener('submit', function (ev) {
       if (conOpciones() && constructor && constructor.vbCantidad && constructor.vbCantidad() === 0) {
         ev.preventDefault();
-        constructor.vbMostrarError('Elegí al menos una opción (ej: Talla) y escribí sus valores, o marcá “No, es uno solo”.');
+        constructor.vbMostrarError('Elige al menos una opción (ej: Talla) y escribe sus valores, o marca “No, es uno solo”.');
         constructor.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });
@@ -471,7 +471,7 @@
       var c = formAgregar.querySelector('[data-vb]');
       if (c && c.vbCantidad && c.vbCantidad() === 0) {
         ev.preventDefault();
-        c.vbMostrarError('Elegí una opción (ej: Talla) y escribí sus valores para armar las combinaciones.');
+        c.vbMostrarError('Elige una opción (ej: Talla) y escribe sus valores para armar las combinaciones.');
       }
     });
   }

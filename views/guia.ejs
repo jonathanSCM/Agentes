@@ -32,10 +32,10 @@
 
     <form method="POST" action="/panel/guia/<%= paso %>" <%- paso === 'ajustes' ? 'enctype="multipart/form-data"' : '' %> id="guiaForm">
 
-    <% if (paso === 'pais') { var elegido = valor('pais', e.pais || 'BO'); var moneda = valor('moneda', e.pais ? e.moneda : ''); %>
+    <% if (paso === 'pais') { var elegido = valor('pais', e.pais || e.paisDetectado || 'BO'); var moneda = valor('moneda', e.pais ? e.moneda : ''); %>
       <p class="guia-bajada">Con esto proponemos tu moneda, código telefónico y hora.</p>
       <fieldset class="guia-paises"><legend class="guia-oculto">País</legend>
-        <% paises.PAISES.forEach(function (p) { %>
+        <% paises.PAISES.slice().sort(function (a, b) { return (b.codigo === elegido) - (a.codigo === elegido); }).forEach(function (p) { %>
           <label class="guia-tarjeta">
             <input type="radio" name="pais" value="<%= p.codigo %>" data-moneda="<%= p.moneda %>" <%= elegido === p.codigo ? 'checked' : '' %> required />
             <img src="<%= paises.bandera(p.codigo) %>" alt="" width="30" height="20" />
@@ -58,20 +58,54 @@
 
     <% } else if (paso === 'negocio') { var modelo = valor('modeloNegocio', estado.hechos.indexOf('negocio') !== -1 ? e.modeloNegocio : ''); %>
       <fieldset class="guia-modelos"><legend class="guia-oculto">Tipo de negocio</legend>
-        <% [['PRODUCTOS', 'Vendo productos', 'Catálogo, carrito y pedidos por WhatsApp.'], ['CITAS', 'Agendo citas', 'Servicios, equipo, horarios y reservas.']].forEach(function (m) { %>
+        <% [['PRODUCTOS', 'Vendo productos', 'Catálogo, carrito y pedidos por WhatsApp.'], ['CITAS', 'Agendo citas', 'Servicios, equipo, horarios y reservas.'], ['MIXTO', 'Las dos cosas', 'Vendes productos y agendas citas con el mismo número.']].forEach(function (m) { %>
           <label class="guia-tarjeta guia-modelo">
             <input type="radio" name="modeloNegocio" value="<%= m[0] %>" <%= modelo === m[0] ? 'checked' : '' %> required />
             <span><strong><%= m[1] %></strong><small><%= m[2] %></small></span>
           </label>
         <% }); %>
       </fieldset>
-      <% [['PRODUCTOS', RUBROS_PRODUCTOS], ['CITAS', RUBROS]].forEach(function (g) { %>
-        <fieldset class="guia-rubros" data-modelo="<%= g[0] %>"><legend>Tu rubro<%= g[0] === 'CITAS' ? ' (citas)' : ' (productos)' %></legend>
+      <% [['PRODUCTOS', RUBROS_PRODUCTOS], ['CITAS', RUBROS], ['MIXTO', Object.assign({}, RUBROS_PRODUCTOS, RUBROS)]].forEach(function (g) { %>
+        <fieldset class="guia-rubros" data-modelo="<%= g[0] %>"><legend>Tu rubro<span class="guia-oculto"><%= g[0] === 'CITAS' ? ' (citas)' : (g[0] === 'MIXTO' ? ' (productos y citas)' : ' (productos)') %></span></legend>
           <% Object.keys(g[1]).forEach(function (k) { %>
             <label class="guia-chip"><input type="radio" name="rubro_<%= g[0] %>" value="<%= k %>" <%= valor('rubro_' + g[0], e.rubro) === k ? 'checked' : '' %> /><span><%= g[1][k].nombre %></span></label>
           <% }); %>
         </fieldset>
       <% }); %>
+
+    <% } else if (paso === 'oferta') {
+         var rubro = RUBROS[e.rubro] || RUBROS_PRODUCTOS[e.rubro] || {};
+         var simbolo = paises.MONEDAS[e.moneda] ? paises.MONEDAS[e.moneda].simbolo : e.moneda;
+         var ejProd = rubro.ejemplos || ['Producto estrella', 'Segundo producto', 'Tercer producto'];
+         var ejServ = (e.rubro === 'otro' || !rubro.servicios) ? [{ nombre: 'Asesoría inicial', duracionMin: 30 }, { nombre: 'Sesión', duracionMin: 60 }, { nombre: 'Visita a domicilio', duracionMin: 60 }] : rubro.servicios.slice(0, 3); %>
+      <p class="guia-bajada">Carga de 1 a 3 con su precio. Es lo que tu asistente va a ofrecer; después puedes agregar más.</p>
+      <% if (modeloNegocio.vende(e.modeloNegocio)) { %>
+        <h2 class="guia-sub">Productos</h2>
+        <% [0, 1, 2].forEach(function (i) { %>
+          <div class="guia-oferta">
+            <input name="prod_nombre_<%= i %>" maxlength="120" aria-label="Nombre del producto <%= i + 1 %>" placeholder="<%= ejProd[i] || 'Otro producto' %>" data-ejemplo="<%= ejProd[i] || '' %>" value="<%= valor('prod_nombre_' + i, '') %>" />
+            <input name="prod_precio_<%= i %>" inputmode="decimal" aria-label="Precio del producto <%= i + 1 %>" placeholder="Precio (<%= simbolo %>)" value="<%= valor('prod_precio_' + i, '') %>" />
+            <input name="prod_stock_<%= i %>" inputmode="numeric" aria-label="Unidades disponibles del producto <%= i + 1 %>" placeholder="Cantidad" value="<%= valor('prod_stock_' + i, '') %>" />
+          </div>
+        <% }); %>
+      <% } %>
+      <% if (modeloNegocio.agendaCitas(e.modeloNegocio)) { %>
+        <h2 class="guia-sub">Servicios</h2>
+        <% [0, 1, 2].forEach(function (i) { var s = ejServ[i] || {}; %>
+          <div class="guia-oferta guia-oferta-servicio">
+            <input name="serv_nombre_<%= i %>" maxlength="80" aria-label="Nombre del servicio <%= i + 1 %>" placeholder="<%= s.nombre || 'Otro servicio' %>" data-ejemplo="<%= s.nombre || '' %>" value="<%= valor('serv_nombre_' + i, '') %>" />
+            <input name="serv_precio_<%= i %>" inputmode="decimal" aria-label="Precio del servicio <%= i + 1 %>" placeholder="Precio (<%= simbolo %>)" value="<%= valor('serv_precio_' + i, '') %>" />
+            <select name="serv_duracion_<%= i %>" aria-label="Duración del servicio <%= i + 1 %>">
+              <% [15, 30, 45, 60, 90, 120].forEach(function (m) { %><option value="<%= m %>" <%= String(valor('serv_duracion_' + i, s.duracionMin || 30)) === String(m) ? 'selected' : '' %>><%= m %> min</option><% }); %>
+            </select>
+          </div>
+        <% }); %>
+      <% } %>
+      <% if (modeloNegocio.agendaCitas(e.modeloNegocio)) { %>
+        <label class="guia-label" for="recurso">¿Quién atiende? (opcional)</label>
+        <input id="recurso" name="recurso" maxlength="80" placeholder="Tu nombre o el de tu profesional" value="<%= valor('recurso', '') %>" />
+      <% } %>
+      <button type="button" class="guia-enlace" id="btnEjemplos">Usar los nombres de ejemplo</button>
 
     <% } else if (paso === 'plan') { %>
       <p class="guia-bajada">Explora todas las herramientas de ProShop durante tu período de prueba.</p>
@@ -79,16 +113,17 @@
         <div><strong><%= info.diasPrueba %> días</strong><small>De acceso gratuito</small></div>
         <div><strong><%= num(info.creditosPrueba) %></strong><small>Créditos de IA incluidos</small></div>
       </div>
+      <p class="guia-nota">Los créditos alcanzan para unas <%= info.conversacionesAprox %> conversaciones completas.</p>
       <h2 class="guia-sub">Todos los módulos incluidos</h2>
       <ul class="guia-modulos">
         <% ['Agente de ventas por WhatsApp', 'Agendamiento inteligente', 'Punto de venta', 'Gestión de inventario', 'Dashboard inteligente'].forEach(function (m) { %>
           <li><span><%= m %></span><span class="guia-si"><%- include('partials/icono', { n: 'check' }) %></span></li>
         <% }); %>
       </ul>
-      <p class="guia-pie-texto">Al finalizar tus créditos gratuitos o cumplirse los <%= info.diasPrueba %> días, podrás elegir los módulos que mejor se adapten a tu negocio.</p>
+      <p class="guia-pie-texto">No pedimos tarjeta. Al terminar los créditos o los <%= info.diasPrueba %> días, tu asistente deja de contestar hasta que elijas un plan; tus datos y conversaciones se conservan.</p>
       <button class="btn btn-primary guia-cta" type="submit" name="accion" value="continuar">Continuar</button>
       <p class="guia-nota">Sin compromiso de contratación.</p>
-      <p class="guia-nota">La prueba comienza al pulsar el botón final «Comenzar mi prueba gratuita».</p>
+      <p class="guia-nota">Los <%= info.diasPrueba %> días empiezan recién cuando actives tu asistente.</p>
 
     <% } else if (paso === 'whatsapp') { %>
       <% if (waConectado) { %>
@@ -101,20 +136,25 @@
       <% } else { %>
         <p class="guia-bajada">Conecta el número de WhatsApp Business que utilizas para atender a tus clientes.</p>
         <p class="guia-bajada">Podrás seguir utilizando WhatsApp desde tu celular mientras tu asistente de IA atiende las consultas de tus clientes, una vez activado.</p>
+        <p class="guia-info">Necesitas WhatsApp Business en tu celular y una cuenta de Facebook. Si no tienes alguno de los dos, o Meta muestra un error, <% if (info.contacto) { %><a href="<%= info.contacto %>" target="_blank" rel="noopener">escríbenos y lo conectamos contigo</a><% } else { %>escríbenos y lo conectamos contigo<% } %>. Si lo dejas para después, puedes seguir probando tu asistente en el panel; solo que aún no contestará tu WhatsApp.</p>
         <%- include('partials/whatsapp-opciones', { wa: info.wa }) %>
       <% } %>
 
     <% } else if (paso === 'ajustes') {
          var guardado = (c.horarioAtencion && c.horarioAtencion.dias) || null;
-         var dias = valor('diasAtencion', guardado ? 'personalizado' : 'lv');
+         var abiertos = (guardado || []).filter(function (x) { return !x.cerrado; });
+         var parejo = abiertos.length > 0 && abiertos.every(function (x) { return x.abre === abiertos[0].abre && x.cierra === abiertos[0].cierra; });
+         var clave = abiertos.map(function (x) { return x.dia; }).sort().join('');
+         var detectado = parejo ? ({ '12345': 'lv', '123456': 'ls', '0123456': 'todos' })[clave] : null;
+         var dias = valor('diasAtencion', guardado ? (detectado || 'personalizado') : 'lv');
          var sinLocal = valor('local', estado.hechos.indexOf('ajustes') !== -1 && !c.direccionTienda ? 'no' : 'si') === 'no';
          var lat = valor('tiendaLat', c.tiendaLat); var lng = valor('tiendaLng', c.tiendaLng);
          var porDia = {}; (guardado || []).forEach(function (x) { if (!x.cerrado) porDia[x.dia] = x; }); %>
       <p class="guia-bajada">Configura la información que tu asistente compartirá con tus clientes.</p>
 
       <fieldset class="guia-opciones"><legend>¿Atiendes en un local físico?</legend>
-        <label><input type="radio" name="local" value="si" <%= sinLocal ? '' : 'checked' %> /> Sí, atiendo en un local.</label>
-        <label><input type="radio" name="local" value="no" <%= sinLocal ? 'checked' : '' %> /> No, atiendo de forma virtual o a domicilio.</label>
+        <label><input type="radio" name="local" value="si" <%= sinLocal ? '' : 'checked' %> /> Sí, tengo un local (aunque también atienda a domicilio o virtual).</label>
+        <label><input type="radio" name="local" value="no" <%= sinLocal ? 'checked' : '' %> /> No, solo atiendo de forma virtual o a domicilio.</label>
       </fieldset>
 
       <div data-local>
@@ -140,8 +180,8 @@
             <% [['lv', 'Lunes a viernes'], ['ls', 'Lunes a sábado'], ['todos', 'Todos los días'], ['personalizado', 'Un horario por día']].forEach(function (o) { %><option value="<%= o[0] %>" <%= dias === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }); %>
           </select></div>
         <div class="guia-dos" data-horas="general">
-          <div class="field"><label for="apertura">Apertura</label><input id="apertura" name="apertura" type="time" value="<%= valor('apertura', '') %>" /></div>
-          <div class="field"><label for="cierre">Cierre</label><input id="cierre" name="cierre" type="time" value="<%= valor('cierre', '') %>" /></div>
+          <div class="field"><label for="apertura">Apertura</label><input id="apertura" name="apertura" type="time" value="<%= valor('apertura', detectado ? abiertos[0].abre : '') %>" /></div>
+          <div class="field"><label for="cierre">Cierre</label><input id="cierre" name="cierre" type="time" value="<%= valor('cierre', detectado ? abiertos[0].cierra : '') %>" /></div>
         </div>
         <div class="guia-semana" data-horas="personalizado">
           <% [[1, 'Lunes'], [2, 'Martes'], [3, 'Miércoles'], [4, 'Jueves'], [5, 'Viernes'], [6, 'Sábado'], [0, 'Domingo']].forEach(function (x) { var h = porDia[x[0]] || {}; %>
@@ -156,6 +196,8 @@
       <fieldset class="guia-rubros guia-bloque"><legend>Métodos de pago que aceptas</legend>
         <label class="guia-chip"><input type="checkbox" name="aceptaEfectivo" value="1" <%= c.aceptaEfectivo !== false ? 'checked' : '' %> /><span>Efectivo</span></label>
         <label class="guia-chip"><input type="checkbox" name="aceptaQr" id="aceptaQr" value="1" <%= c.aceptaQr ? 'checked' : '' %> /><span>QR</span></label>
+        <% mediosPago.extrasDe(e.pais).forEach(function (x) { %><label class="guia-chip"><input type="checkbox" name="mediosPago" value="<%= x[0] %>" <%= (c.mediosPago || []).indexOf(x[0]) !== -1 ? 'checked' : '' %> /><span><%= x[1] %></span></label><% }); %>
+        <% if (mediosPago.conTarjeta(e.pais)) { %><label class="guia-chip"><input type="checkbox" name="aceptaTarjeta" value="1" <%= c.aceptaTarjeta ? 'checked' : '' %> /><span>Tarjeta</span></label><% } %>
       </fieldset>
       <label class="guia-zona guia-subir" data-qr>
         <strong><%- include('partials/icono', { n: 'mas' }) %> Subir QR de cobro</strong>
@@ -183,10 +225,10 @@
         <% TONOS.forEach(function (t) { %><label><input type="radio" name="tono" value="<%= t %>" <%= valor('tono', c.tono || TONOS[0]) === t ? 'checked' : '' %> /> <%= t === 'divertido y casual' ? 'Casual y divertido' : t.charAt(0).toUpperCase() + t.slice(1) %></label><% }); %>
       </fieldset>
       <fieldset class="guia-rubros"><legend>¿Cómo debe dirigirse a tus clientes?</legend>
-        <% [['tu', 'Tú'], ['vos', 'Vos'], ['usted', 'Usted']].forEach(function (r) { %><label class="guia-chip"><input type="radio" name="registro" value="<%= r[0] %>" <%= trato === r[0] ? 'checked' : '' %> /><span><%= r[1] %></span></label><% }); %>
+        <% [['tu', 'Tú'], ['vos', 'Vos'], ['usted', 'Usted']].filter(function (r) { return r[0] !== 'vos' || ['AR', 'UY', 'PY', 'BO'].indexOf(e.pais) !== -1; }).forEach(function (r) { %><label class="guia-chip"><input type="radio" name="registro" value="<%= r[0] %>" <%= trato === r[0] ? 'checked' : '' %> /><span><%= r[1] %></span></label><% }); %>
       </fieldset>
       <input type="hidden" name="emojisCampo" value="1" />
-      <label class="guia-casilla"><input type="checkbox" name="emojis" value="1" <%= conEmojis ? 'checked' : '' %> /> Permitir el uso de emojis</label>
+      <label class="guia-casilla"><input type="checkbox" name="emojis" value="1" <%= conEmojis ? 'checked' : '' %> /> Permitir el uso de emojis 😊 👋 ✅</label>
       <div class="field"><label for="mensajeBienvenida">Mensaje de bienvenida <em class="opcional">(opcional)</em></label><textarea id="mensajeBienvenida" name="mensajeBienvenida" maxlength="200" rows="2" placeholder="Déjalo vacío para generar un saludo automático."><%= valor('mensajeBienvenida', c.mensajeBienvenida) %></textarea></div>
       <div class="guia-bloque">
         <h2 class="guia-sub">Vista previa en WhatsApp</h2>
@@ -199,25 +241,47 @@
         </div>
       </div>
 
-    <% } else { var saludo = c.mensajeBienvenida || ('¡Hola! Soy ' + (/^(Agente de |Mi agente$)/.test(info.agente.nombre) ? 'el asistente virtual' : info.agente.nombre + ', el asistente virtual') + ' de ' + e.nombre + '. ¿En qué puedo ayudarte?'); %>
-      <p class="guia-bajada">Ya puedes comenzar a explorar ProShop y probar tu asistente de IA.</p>
-      <div class="guia-cifras">
-        <div><strong><%= info.diasPrueba %> días</strong><small>De prueba gratuita</small></div>
-        <div><strong><%= num(info.creditosPrueba) %> créditos</strong><small>De inteligencia artificial</small></div>
-      </div>
-      <p class="guia-todos"><span class="guia-si"><%- include('partials/icono', { n: 'check' }) %></span> Todos los módulos disponibles</p>
+    <% } else if (paso === 'probar') { var saludo = c.mensajeBienvenida || ('¡Hola! Soy ' + (/^(Agente de |Mi agente$)/.test(info.agente.nombre) ? 'el asistente virtual' : info.agente.nombre + ', el asistente virtual') + ' de ' + e.nombre + '. ¿En qué puedo ayudarte?'); %>
+      <p class="guia-bajada">Escríbele como lo haría un cliente. Usa lo que acabas de cargar y no gasta tus créditos.</p>
       <div class="guia-bloque">
-        <h2 class="guia-sub">Prueba tu asistente</h2>
         <div class="guia-telefono-wa">
           <div class="guia-wa-cab guia-wa-cab-fila"><strong>Asistente de <%= e.nombre %></strong><small>Modo de prueba</small></div>
           <div class="guia-wa-cuerpo">
             <div class="guia-chat" id="guiaChat" aria-live="polite"><div class="guia-burbuja asistente"><%= saludo %></div></div>
+            <div class="guia-sugeridas">
+              <% (modeloNegocio.agendaCitas(e.modeloNegocio) ? ['¿Qué servicios ofrecen?', '¿Cuánto cuesta?', '¿Tienen cita el lunes?'] : ['¿Qué venden?', '¿Cuánto cuesta?', '¿Cómo puedo pagar?']).forEach(function (q) { %><button type="button" class="guia-sugerida"><%= q %></button><% }); %>
+            </div>
             <div class="guia-escribir"><input id="guiaMensaje" aria-label="Mensaje de prueba" placeholder="Escribe un mensaje de prueba…" maxlength="500" /><button type="button" class="guia-enviar" id="guiaEnviar">Enviar</button></div>
           </div>
         </div>
       </div>
-      <p class="guia-info">Podrás conectar WhatsApp, cargar tus productos y activar tu asistente desde el panel de control.</p>
-      <button class="btn btn-primary guia-cta" type="submit" name="accion" value="comenzar"><%= info.tienePrueba ? 'Ir a mi panel' : 'Comenzar mi prueba gratuita' %></button>
+    <% } else { var r = info.resumen; %>
+      <% if (r.activo) { %>
+        <p class="guia-bajada">Tu asistente ya está atendiendo.</p>
+      <% } else if (r.puedeActivar) { %>
+        <p class="guia-bajada">Todo listo. Al activar tu asistente empieza a contestar tu WhatsApp y empiezan tus <%= info.diasPrueba %> días gratis.</p>
+      <% } else { %>
+        <p class="guia-bajada">Te falta poco. Puedes completarlo ahora o desde tu panel; los <%= info.diasPrueba %> días no corren hasta que actives.</p>
+      <% } %>
+      <ul class="guia-modulos">
+        <% var citas = modeloNegocio.agendaCitas(e.modeloNegocio); var vende = modeloNegocio.vende(e.modeloNegocio);
+           var tareas = [].concat(vende ? [['Al menos un producto', r.productos > 0, '/panel/guia/oferta']] : [], citas ? [['Un servicio y tu horario', r.servicios > 0 && r.horarios > 0, '/panel/guia/oferta']] : [], [['WhatsApp conectado', r.whatsapp === 'CONECTADO', '/panel/guia/whatsapp']]);
+           tareas.forEach(function (t) { %>
+          <li><span><%= t[0] %></span><% if (t[1]) { %><span class="guia-si"><%- include('partials/icono', { n: 'check' }) %></span><% } else { %><a class="guia-enlace" href="<%= t[2] %>">Completar</a><% } %></li>
+        <% }); %>
+      </ul>
+      <% if (!info.tienePrueba) { %>
+        <div class="guia-cifras">
+          <div><strong><%= info.diasPrueba %> días</strong><small>De prueba gratuita</small></div>
+          <div><strong><%= num(info.creditosPrueba) %> créditos</strong><small>Unas <%= info.conversacionesAprox %> conversaciones</small></div>
+        </div>
+      <% } %>
+      <% if (r.puedeActivar && !r.activo) { %>
+        <button class="btn btn-primary guia-cta" type="submit" name="accion" value="activar"><%= info.tienePrueba ? 'Activar mi asistente' : 'Activar mi asistente y empezar mi prueba' %></button>
+        <button class="guia-enlace" type="submit" name="accion" value="salir">Lo activo después</button>
+      <% } else { %>
+        <button class="btn btn-primary guia-cta" type="submit" name="accion" value="salir">Ir a mi panel</button>
+      <% } %>
       <p class="guia-nota">Sin compromiso de contratación.</p>
     <% } %>
 

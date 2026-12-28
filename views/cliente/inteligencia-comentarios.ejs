@@ -2,9 +2,9 @@
 
 <div class="page-head">
   <h2>Buscador de comentarios</h2>
-  <p>Buscá por tema (ej. "talla", "caro", "demora") y encontrá lo que tus clientes escribieron por WhatsApp en los últimos 4 meses.</p>
+  <p>Busca por tema (ej. "talla", "caro", "demora") y encontrá lo que tus clientes escribieron por WhatsApp en los últimos 4 meses.</p>
   <p class="muted" style="font-size:.9rem;margin:.3rem 0 0">
-    Es una búsqueda por palabras: no distingue tildes ni singular o plural, pero no entiende sinónimos (si buscás "caro" no va a encontrar "costoso"). Probá con dos o tres palabras relacionadas.
+    Es una búsqueda por palabras: no distingue tildes ni singular o plural, pero no entiende sinónimos (si buscas "caro" no va a encontrar "costoso"). Prueba con dos o tres palabras relacionadas.
   </p>
 </div>
 
@@ -51,7 +51,7 @@
 
 <form method="GET" action="/panel/inteligencia/comentarios" class="form-card" style="max-width:640px;margin-bottom:1.4rem">
   <div class="field">
-    <label for="q">¿Qué querés buscar?</label>
+    <label for="q">¿Qué quieres buscar?</label>
     <input id="q" name="q" type="text" value="<%= q %>" maxlength="80" placeholder='Ej: "talla" o "demora entrega"' autocomplete="off" />
   </div>
   <div class="form-actions" style="justify-content:flex-start;border-top:none;padding-top:0;margin-top:.8rem">
@@ -90,11 +90,11 @@
 </div>
 
 <% if (!q) { %>
-  <div class="empty-state"><h3>Elegí un tema para buscar</h3><p>Escribí una palabra arriba o tocá una de las sugeridas.</p></div>
+  <div class="empty-state"><h3>Elige un tema para buscar</h3><p>Escribe una palabra arriba o toca una de las sugeridas.</p></div>
 <% } else if (!palabras.length) { %>
-  <div class="empty-state"><h3>Escribí una palabra más específica</h3><p>Las palabras muy cortas o comunes ("que", "con") se ignoran.</p></div>
+  <div class="empty-state"><h3>Escribe una palabra más específica</h3><p>Las palabras muy cortas o comunes ("que", "con") se ignoran.</p></div>
 <% } else if (!resultados.length) { %>
-  <div class="empty-state"><h3>No encontramos mensajes con "<%= q %>"</h3><p>Probá con otra palabra o con la raíz (por ejemplo "descuent" en vez de "descuentos").</p></div>
+  <div class="empty-state"><h3>No encontramos mensajes con "<%= q %>"</h3><p>Prueba con otra palabra o con la raíz (por ejemplo "descuent" en vez de "descuentos").</p></div>
 <% } else { %>
   <p class="muted" style="font-size:.86rem;margin:0 0 1rem">
     <%= resultados.length %> mensaje<%= resultados.length === 1 ? '' : 's' %> de clientes para "<%= q %>"<% if (palabras.length > 1) { %> · los primeros coinciden con más de tus palabras<% } %>
