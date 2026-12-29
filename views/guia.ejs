@@ -34,15 +34,15 @@
 
     <% if (paso === 'pais') { var elegido = valor('pais', e.pais || e.paisDetectado || 'BO'); var moneda = valor('moneda', e.pais ? e.moneda : ''); %>
       <p class="guia-bajada">Con esto proponemos tu moneda, código telefónico y hora.</p>
-      <fieldset class="guia-paises"><legend class="guia-oculto">País</legend>
-        <% paises.PAISES.slice().sort(function (a, b) { return (b.codigo === elegido) - (a.codigo === elegido); }).forEach(function (p) { %>
-          <label class="guia-tarjeta">
-            <input type="radio" name="pais" value="<%= p.codigo %>" data-moneda="<%= p.moneda %>" <%= elegido === p.codigo ? 'checked' : '' %> required />
-            <img src="<%= paises.bandera(p.codigo) %>" alt="" width="30" height="20" />
-            <span><%= p.nombre %></span>
-          </label>
-        <% }); %>
-      </fieldset>
+      <div class="field"><label for="pais">País</label>
+        <div class="guia-pais">
+          <img id="paisBandera" src="<%= paises.bandera(elegido) %>" alt="" width="30" height="20" />
+          <select id="pais" name="pais" required>
+            <% paises.PAISES.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }).forEach(function (p) { %>
+              <option value="<%= p.codigo %>" data-moneda="<%= p.moneda %>" data-bandera="<%= paises.bandera(p.codigo) %>" <%= elegido === p.codigo ? 'selected' : '' %>><%= p.nombre %></option>
+            <% }); %>
+          </select>
+        </div></div>
       <div class="guia-fila">
         <div class="field"><label for="moneda">Moneda de tus precios</label>
           <select id="moneda" name="moneda">
@@ -153,15 +153,15 @@
       <p class="guia-bajada">Configura la información que tu asistente compartirá con tus clientes.</p>
 
       <fieldset class="guia-opciones"><legend>¿Atiendes en un local físico?</legend>
-        <label><input type="radio" name="local" value="si" <%= sinLocal ? '' : 'checked' %> /> Sí, tengo un local (aunque también atienda a domicilio o virtual).</label>
+        <label><input type="radio" name="local" value="si" <%= sinLocal ? '' : 'checked' %> /> Sí, tengo un local (y puedo atender además a domicilio o virtual).</label>
         <label><input type="radio" name="local" value="no" <%= sinLocal ? 'checked' : '' %> /> No, solo atiendo de forma virtual o a domicilio.</label>
       </fieldset>
 
       <div data-local>
-        <div class="field"><label for="direccionTienda">Dirección del negocio</label>
+        <div class="field"><label for="direccionTienda">Dirección del negocio <em class="opcional">(opcional)</em></label>
           <input id="direccionTienda" name="direccionTienda" maxlength="200" placeholder="Calle, avenida, número y referencia" value="<%= valor('direccionTienda', c.direccionTienda) %>" /></div>
         <div class="guia-zona">
-          <strong><%- include('partials/icono', { n: 'pin' }) %> Ubicación en el mapa</strong>
+          <strong><%- include('partials/icono', { n: 'pin' }) %> Ubicación en el mapa <em class="opcional">(opcional)</em></strong>
           <small id="ubicacionTexto"><%= lat !== '' && lng !== '' ? 'Ubicación seleccionada.' : 'Selecciona el punto exacto de tu negocio.' %></small>
           <button type="button" class="btn btn-ghost guia-ancho" id="btnMapa">Seleccionar ubicación</button>
           <div id="mapaCaja" hidden>
@@ -285,6 +285,7 @@
       <p class="guia-nota">Sin compromiso de contratación.</p>
     <% } %>
 
+      <% if (paso === 'whatsapp' && !waConectado) { %><p class="guia-nota">Sin conectar el número ya pudiste probar el asistente en el chat de prueba; los clientes reales le escriben recién cuando lo conectes.</p><% } %>
       <div class="guia-acciones">
         <% if (anterior) { %><a class="btn btn-ghost guia-atras" href="/panel/guia/<%= anterior %>">Atrás</a><% } else { %><span class="btn btn-ghost guia-atras" aria-hidden="true">Atrás</span><% } %>
         <span class="guia-derecha">

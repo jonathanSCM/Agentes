@@ -255,7 +255,7 @@
           <p>Lo configuras en pocos pasos y, si te trabas, te ayudamos.</p>
         </header>
         <div class="lp-steps">
-          <div class="lp-step reveal"><h3>Conectás tu WhatsApp</h3><p>Usás tu número actual, sin cambiar cómo te escriben. Lo conectás vos en pocos minutos, sin dejar de usarlo en el celular.</p></div>
+          <div class="lp-step reveal"><h3>Conectas tu WhatsApp</h3><p>Usas tu número actual, sin cambiar cómo te escriben. Lo conectas tú en pocos minutos, sin dejar de usarlo en el celular.</p></div>
           <div class="lp-step reveal" data-d="1"><h3>Cargamos tu negocio</h3><p>Productos, precios, servicios, horarios y profesionales.</p></div>
           <div class="lp-step reveal" data-d="2"><h3>El agente atiende</h3><p>Responde, vende, agenda y registra todo por ti.</p></div>
           <div class="lp-step reveal" data-d="3"><h3>Tú decides</h3><p>Controlas pedidos, citas y resultados desde un solo panel.</p></div>
@@ -276,7 +276,7 @@
           <div class="categoria-card">
             <span class="categoria-eyebrow">Plan personal</span>
             <h3>Para emprendedores, vendedores y negocios chicos</h3>
-            <p>Empezá a vender por WhatsApp con un agente de IA, sin pagar de más por funciones que todavía no necesitás.</p>
+            <p>Empieza a vender por WhatsApp con un agente de IA, sin pagar de más por funciones que todavía no necesitas.</p>
             <ul class="categoria-checklist">
               <% destacadasPersonal.forEach(function (nombre) { %>
                 <li><%= nombre %></li>
@@ -334,9 +334,9 @@
               <span class="calc-step-num">3</span>
               <div class="calc-step-body">
                 <label for="calcPlan">¿Cuánto cuesta el plan mensual?</label>
-                <span class="calc-step-hint">Elegí uno de tus planes, o escribí otro monto vos mismo</span>
+                <span class="calc-step-hint">Elige uno de tus planes, o escribe otro monto</span>
                 <select id="calcPlan">
-                  <option value="" data-simbolo="<%= partesPrecio(0).simbolo %>">Elegí un plan...</option>
+                  <option value="" data-simbolo="<%= partesPrecio(0).simbolo %>">Elige un plan...</option>
                   <% planes.forEach(function (p) { %>
                     <% var v = partesPrecio(p.precio.mensualidad, p.precio.moneda); %>
                     <option value="<%= v.monto %>" data-simbolo="<%= v.simbolo %>"><%= p.nombre %> — <%= verPrecio(p.precio.mensualidad, p.precio.moneda) %>/mes</option>
@@ -369,7 +369,7 @@
 
         <div class="lp-armador">
           <h3>Armá tu plan</h3>
-          <p>Marcá solo lo que vas a usar y mirá el precio. Empezás gratis por 15 días, con todo el acceso.</p>
+          <p>Marca solo lo que vas a usar y mira el precio. Empiezas gratis por 15 días, con todo el acceso.</p>
           <%- include('partials/armador-plan', { armador: armador, enCreditos: U.activo }) %>
           <a class="btn btn-primary btn-block" href="/registro">Probar gratis</a>
         </div>
@@ -510,7 +510,7 @@
             return;
           }
           if (!costoPlan || costoPlan <= 0) {
-            elError.textContent = 'Elegí un plan o escribí el costo mensual para poder calcular.';
+            elError.textContent = 'Elige un plan o escribe el costo mensual para poder calcular.';
             elError.style.display = 'block';
             return;
           }
@@ -592,7 +592,7 @@
             </div>
             <div class="field">
               <label for="telefono">WhatsApp</label>
-              <input id="telefono" name="telefono" type="tel" placeholder="+591 ..." />
+              <input id="telefono" name="telefono" type="tel" placeholder="<%= prefijoTelefono %> ..." />
             </div>
           </div>
           <div class="field">

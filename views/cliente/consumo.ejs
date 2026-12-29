@@ -108,6 +108,15 @@
 <% } %>
 <% } %>
 
+<div class="page-head"><h2 style="font-size:1.2rem">Quién contestó (últimos 30 días)</h2></div>
+<% if (!quienContesto.total) { %><p class="muted">Todavía no hubo respuestas.</p><% } else { %>
+<div class="admin-stats">
+  <div class="stat-card"><span class="stat-num"><%= quienContesto.sistema %></span><span class="stat-label">Respuestas del sistema, con tus datos</span></div>
+  <div class="stat-card"><span class="stat-num"><%= quienContesto.ia %></span><span class="stat-label">Respuestas en las que ayudó la IA</span></div>
+</div>
+<p class="muted">Incluye los mensajes del chat de prueba.</p>
+<% } %>
+
 <div class="page-head"><h2 style="font-size:1.2rem">Mi plan</h2></div>
 <div class="table-wrap">
   <table class="leads-table">

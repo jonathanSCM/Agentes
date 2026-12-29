@@ -15,9 +15,13 @@
   });
 
   // Pais: propone la moneda y muestra la zona horaria si hay mas de una.
-  function zonas() { var p = marcado('pais'); todos('[data-zona]').forEach(function (d) { d.hidden = d.dataset.zona !== p; }); }
-  todos('input[name="pais"]').forEach(function (r) {
-    r.addEventListener('change', function () { id('moneda').value = r.dataset.moneda; zonas(); });
+  var pais = id('pais');
+  function zonas() { todos('[data-zona]').forEach(function (d) { d.hidden = !pais || d.dataset.zona !== pais.value; }); }
+  if (pais) pais.addEventListener('change', function () {
+    var op = pais.options[pais.selectedIndex];
+    id('moneda').value = op.dataset.moneda;
+    id('paisBandera').src = op.dataset.bandera;
+    zonas();
   });
   zonas();
 
@@ -119,7 +123,7 @@
       var emojis = form.querySelector('input[name="emojis"]').checked;
       var pregunta = trato === 'usted' ? '¿En qué puedo ayudarle?' : (trato === 'vos' ? '¿En qué te puedo ayudar?' : '¿En qué puedo ayudarte?');
       var entrada = tono === 'divertido y casual' ? '¡Holaa! ' : (tono === 'cercano y amable' ? '¡Hola! ' : 'Hola, ');
-      var cara = !emojis ? '' : (tono === 'divertido y casual' ? '👋 ' : (tono === 'cercano y amable' ? '😊 ' : ''));
+      var cara = !emojis ? '' : (tono === 'cordial y profesional' ? '✅ ' : (tono === 'cercano y amable' ? '😊 ' : '👋 '));
       var texto = saludo || (entrada + cara + (tono === 'cordial y profesional' ? 'soy ' : 'Soy ') + nombre + ', de ' + previa.dataset.negocio + '. ' + pregunta);
       previa.textContent = emojis ? texto : texto.replace(/\p{Extended_Pictographic}️?/gu, '').trim();
     };

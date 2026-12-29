@@ -142,12 +142,12 @@ app.get('/health', (_req, res) => {
 const site = {
   name: 'Proshop',
   tagline: 'Agente de ventas y citas por WhatsApp',
-  // Numero de WhatsApp en formato internacional SIN el signo +, ej: 51999888777
-  whatsapp: process.env.WHATSAPP_NUMBER || '51999888777',
-  whatsappUrl: process.env.WHATSAPP_URL || `https://wa.me/${process.env.WHATSAPP_NUMBER || '51999888777'}`,
+  // Numero de WhatsApp en formato internacional SIN el signo +, ej: 51900534161
+  whatsapp: process.env.WHATSAPP_NUMBER || '51900534161',
+  whatsappUrl: process.env.WHATSAPP_URL || `https://wa.me/${process.env.WHATSAPP_NUMBER || '51900534161'}`,
   email: process.env.CONTACT_EMAIL || 'soporte@proshop.lat',
   // Sin CONTACT_PHONE se muestra el mismo numero que abre el enlace: el texto y el destino nunca se contradicen.
-  phone: process.env.CONTACT_PHONE || `+${(/wa\.me\/(\d+)/.exec(process.env.WHATSAPP_URL || '') || [])[1] || process.env.WHATSAPP_NUMBER || '51999888777'}`,
+  phone: process.env.CONTACT_PHONE || `+${(/wa\.me\/(\d+)/.exec(process.env.WHATSAPP_URL || '') || [])[1] || process.env.WHATSAPP_NUMBER || '51900534161'}`,
   location: process.env.CONTACT_LOCATION || 'Lima, Peru',
   year: new Date().getFullYear(),
 };
@@ -317,6 +317,7 @@ app.get('/', async (req, res, next) => {
       title: `${site.name} - ${site.tagline}`, planes, paquetes, pais, simboloMoneda, tarifa,
       destacadasPersonal, destacadasEmpresarial,
       armador: await require('./lib/services/planModulos').combinaciones(),
+      prefijoTelefono: `+${(require('./lib/services/paises').porCodigo(res.locals.paisVisitante) || { telefono: '51' }).telefono}`,
     });
   } catch (err) { next(err); }
 });
@@ -1076,7 +1077,14 @@ app.use('/panel', async (req, res, next) => {
     res.locals.guiaPendiente = req.session.clienteRol === 'OWNER' && require('./lib/services/onboarding').pendiente(empresa);
     if (valoresPlan.pruebaCreditos) res.locals.U = require('./lib/services/unidad').unidad({ CREDITOS_MODO: 'ACTIVO' });
     res.locals.topeTexto = planesCliente.topeTexto; // 'Ilimitado' si no hay tope
+    // Solo importa en negocios de citas: si nunca cargo productos ni abrio caja, el menu queda corto.
+    let usaCobros = true;
+    if (res.locals.modeloNegocio === 'CITAS') {
+      const donde = { where: { empresaId: req.session.empresaId }, select: { id: true } };
+      usaCobros = Boolean(await prisma.producto.findFirst(donde) || await prisma.sesionCaja.findFirst(donde) || await prisma.venta.findFirst(donde));
+    }
     res.locals.menu = menuPanel.construirMenu({
+      usaCobros,
       esCitas: res.locals.modeloNegocio === 'CITAS', mixto: res.locals.modeloNegocio === 'MIXTO', rol: req.session.clienteRol,
       modulos: valoresPlan.modulos, vocab: res.locals.vocab, creditos: res.locals.U.activo, badges: { pedidos: pedidosNuevos, conversaciones: noLeidosMenu },
     });
@@ -1256,6 +1264,7 @@ app.get('/panel/consumo', requireCliente, requireRol('OWNER'), async (req, res, 
       plan: resumen.plan, suscripcion: resumen.suscripcion, consumo: resumen.consumo,
       valores: resumen.valores, nombresModulo: planesCliente.NOMBRES_MODULO, topeTexto: planesCliente.topeTexto,
       creditos: await require('./lib/services/creditosPanel').resumenCliente(req.session.empresaId),
+      quienContesto: await require('./lib/services/creditosPanel').quienContesto(req.session.empresaId),
       mensaje: req.query.ok || null,
     });
   } catch (err) { next(err); }
