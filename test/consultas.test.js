@@ -35,3 +35,12 @@ test('en citas detecta la pregunta que quedó sin cubrir', () => {
   assert.match(faltan[0], /estacionamiento/);
   assert.deepEqual(citasIA.sinCubrir('Quiero una cita el sábado a las 10, cuánto cuesta y puedo pagar con Yape?', { servicios: [], config: {} }), []);
 });
+
+test('«atienden» solo es una consulta de horario si habla de hora o de día', () => {
+  for (const q of ['¿A qué hora atienden?', '¿Atienden los sábados?', '¿Hasta qué hora atienden?', '¿Atienden mañana?', '¿Atienden por la tarde?', '¿Atienden el fin de semana?', '¿Qué días atienden?', '¿El domingo atienden?', '¿Atienden?']) {
+    assert.ok(citasIA.temasDe(q).includes('horario'), q);
+  }
+  for (const q of ['¿Atienden a niños con alergias al tinte?', '¿Atienden hombres?', '¿Atienden con seguro?']) {
+    assert.ok(!citasIA.temasDe(q).includes('horario'), q);
+  }
+});

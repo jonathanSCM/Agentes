@@ -65,3 +65,12 @@ test('vende y agenda: cada mensaje va a su camino', async () => {
   assert.equal(await vaACitas(empresa.id, { telefono, texto: 'x', idBoton: 'mx:productos' }), false);
   assert.equal(await vaACitas(empresa.id, { telefono, texto: 'x', idBoton: 'ct:agendar:0:0:1:0::' }), true);
 });
+
+test('«atienden a niños» no se contesta con el horario; «atienden los lunes» sí', async () => {
+  const otra = await di('¿Atienden a niños con alergias al tinte?');
+  assert.doesNotMatch(JSON.stringify(otra), /09:00/);
+  assert.equal(otra.pendienteIA, true, 'queda como pregunta sin contestar');
+  for (const q of ['¿Atienden los lunes?', '¿A qué hora atienden?', '¿Atienden por la tarde?']) {
+    assert.match((await di(q)).respuesta, /09:00/, q);
+  }
+});

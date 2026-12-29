@@ -39,9 +39,11 @@ describe('informe retroactivo', () => {
     assert.equal(r.totales.creditos, r.porEmpresa.reduce((a, x) => a + x.creditos, 0));
   });
   test('no escribe nada en el libro de créditos', async () => {
-    const antes = await prisma.creditoMovimiento.count();
+    // Solo los de esta empresa: otros tests corren en paralelo y escriben en el mismo libro.
+    const where = { empresaId: e.id };
+    const antes = await prisma.creditoMovimiento.count({ where });
     await H.informe({ meses: 3 });
-    assert.equal(await prisma.creditoMovimiento.count(), antes);
+    assert.equal(await prisma.creditoMovimiento.count({ where }), antes);
   });
   test('avisa desde cuándo hay registro de la IA', async () => {
     const r = await H.informe({ meses: 24 });
