@@ -139,15 +139,19 @@ app.get('/health', (_req, res) => {
 });
 
 // ---- Configuracion del negocio (editable por variables de entorno) ----
+// wa.me solo acepta digitos: un '+' o espacios en la variable dejan el enlace roto.
+const numeroWa = String(process.env.WHATSAPP_NUMBER || '').replace(/\D/g, '') || '51900534161';
+const enlaceWa = String(process.env.WHATSAPP_URL || '').trim()
+  .replace(/^(https:\/\/wa\.me\/)([^?]*)/, (_, base, numero) => base + decodeURIComponent(numero).replace(/\D/g, ''));
 const site = {
   name: 'Proshop',
   tagline: 'Agente de ventas y citas por WhatsApp',
   // Numero de WhatsApp en formato internacional SIN el signo +, ej: 51900534161
-  whatsapp: process.env.WHATSAPP_NUMBER || '51900534161',
-  whatsappUrl: process.env.WHATSAPP_URL || `https://wa.me/${process.env.WHATSAPP_NUMBER || '51900534161'}`,
+  whatsapp: numeroWa,
+  whatsappUrl: enlaceWa || `https://wa.me/${numeroWa}`,
   email: process.env.CONTACT_EMAIL || 'soporte@proshop.lat',
   // Sin CONTACT_PHONE se muestra el mismo numero que abre el enlace: el texto y el destino nunca se contradicen.
-  phone: process.env.CONTACT_PHONE || `+${(/wa\.me\/(\d+)/.exec(process.env.WHATSAPP_URL || '') || [])[1] || process.env.WHATSAPP_NUMBER || '51900534161'}`,
+  phone: process.env.CONTACT_PHONE || `+${(/wa\.me\/(\d+)/.exec(enlaceWa) || [])[1] || numeroWa}`,
   location: process.env.CONTACT_LOCATION || 'Lima, Peru',
   year: new Date().getFullYear(),
 };
